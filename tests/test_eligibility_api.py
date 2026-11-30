@@ -147,6 +147,17 @@ def test_parse_drops_facts_without_a_literal_span():
     assert out.dropped == ["citizenships", "degree_completed"]  # not in the text; a one-word span
 
 
+def test_a_one_word_span_counts_only_when_it_is_the_value_itself():
+    """Seen live (2026-11-30): a true country or credit total quoted as one word ("India", "180") was dropped."""
+    llm = FakeLLM(reply({"degree_country": "India", "total_credits": 180, "degree_completed": True},
+                        {"degree_country": "India", "total_credits": "180", "degree_completed": "finished"}))
+    out = parse_profile(TEXT, llm)
+    assert out.draft.degree_country == "India" and out.draft.total_credits == 180
+    assert out.dropped == ["degree_completed"]  # one word that is not the value: still dropped
+    wrong = FakeLLM(reply({"total_credits": 240}, {"total_credits": "180"}))  # the word is in the text, the value is not
+    assert parse_profile(TEXT, wrong).dropped == ["total_credits"]
+
+
 def test_parse_repairs_once_then_gives_up():
     bad = reply({"total_credits": "lots"}, {"total_credits": "180 ECTS"})
     assert parse_profile(TEXT, FakeLLM(bad, GOOD)).draft.total_credits == 180

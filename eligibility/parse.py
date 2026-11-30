@@ -5,6 +5,7 @@ output. The text is never logged or stored, and the draft is checked only
 after the student confirms it (plan section 5)."""
 
 import json
+from decimal import Decimal, InvalidOperation
 
 from pydantic import BaseModel
 
@@ -36,16 +37,28 @@ class ParsedProfile(BaseModel):
     confirmed: bool = False
 
 
-def _supported(span: object, text: str) -> bool:
-    """A literal span of at least MIN_SPAN_WORDS words, so " " or "I" cannot support a fact."""
-    return isinstance(span, str) and len(span.split()) >= MIN_SPAN_WORDS and span in text
+def _is_value(span: str, value: object) -> bool:
+    """The span is the filled value itself: "India" for "India", "180" for 180."""
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        return False
+    try:
+        return Decimal(span.strip()) == Decimal(str(value))
+    except InvalidOperation:
+        return span.strip().casefold() == str(value).strip().casefold()
+
+
+def _supported(span: object, text: str, value: object) -> bool:
+    """A literal span of at least MIN_SPAN_WORDS words, or one word that is the value itself, so " " or "I"
+    cannot support a fact but a country or a credit total quoted as one word can."""
+    return (isinstance(span, str) and bool(span.strip()) and span in text
+            and (len(span.split()) >= MIN_SPAN_WORDS or _is_value(span, value)))
 
 
 def _draft(raw: str, text: str) -> ParsedProfile:
     data = json.loads(raw)
     profile, spans = dict(data["profile"]), dict(data["spans"])
     profile.pop("schema_version", None)
-    dropped = sorted(k for k in profile if not _supported(spans.get(k), text))
+    dropped = sorted(k for k in profile if not _supported(spans.get(k), text, profile[k]))
     for key in dropped:
         profile.pop(key)
     missing = sorted(set(Profile.model_fields) - set(profile) - {"schema_version"})
