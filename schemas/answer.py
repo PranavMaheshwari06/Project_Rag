@@ -19,6 +19,22 @@ class Citation(BaseModel):
     section_path: str
 
 
+Scope = Literal["uncovered_university", "other_country"]
+
+
+class Link(BaseModel):
+    title: str
+    url: str
+
+
+class CoverageNote(BaseModel):
+    """A refused question about an uncovered university or another country: fixed text and official links
+    (generation.coverage)."""
+    scope: Scope
+    message: str
+    links: list[Link]
+
+
 class AnswerResponse(BaseModel):
     request_id: str
     query: str
@@ -31,3 +47,4 @@ class AnswerResponse(BaseModel):
     chunks: list[RetrievedChunk]
     latency_ms: dict[str, float]
     cached: bool = False  # served from the response cache: no retrieval, no LLM call
+    coverage: CoverageNote | None = None  # set only on a refusal that names an uncovered university or country

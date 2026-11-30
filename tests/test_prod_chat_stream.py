@@ -521,3 +521,34 @@ def test_without_a_key_the_pasted_text_is_quoted_under_its_label(make):
     llm.available = False
     answer = events(client.post("/chat/stream", json=PASTE))[-1][1]
     assert any(c["chunk_id"] == "user-source" for c in answer["citations"]) and "IELTS 6.5" in answer["text"]
+
+
+UNCOVERED = {**AUTO, "query": "what GPA do I need for the LMU Munich data science master?"}
+
+
+def test_a_refused_uncovered_university_question_gets_the_pointer_and_no_agent(make):
+    _, client, _, llm = make(REFUSAL_TEXT, SEARCH, FINAL)
+    out = events(client.post("/chat/stream", json=UNCOVERED))
+    assert [name for name, _ in out] == ["sources", "answer"] and len(llm.sent) == 1
+    answer = out[-1][1]
+    assert answer["refused"] and answer["refusal_reason"] == "model"
+    assert answer["coverage"]["scope"] == "uncovered_university" and answer["text"] == answer["coverage"]["message"]
+    assert answer["coverage"]["links"]
+
+
+def test_an_answered_question_carries_no_coverage(make):
+    _, client, _, _ = make(ANSWERED)
+    assert events(client.post("/chat/stream", json=AUTO))[-1][1]["coverage"] is None
+
+
+def test_an_agent_refusal_gets_the_pointer_too(make):
+    _, client, _, _ = make(SEARCH, GIVE_UP)
+    answer = events(client.post("/chat/stream", json={**UNCOVERED, "mode": "agent"}))[-1][1]
+    assert answer["answered_by"] == "agent" and answer["refused"]
+    assert answer["coverage"]["scope"] == "uncovered_university"
+
+
+def test_post_answer_returns_the_pointer_on_a_refusal(make):
+    _, client, _, _ = make(REFUSAL_TEXT)
+    body = client.post("/answer", json={"query": "how much proof of funds does Canada want for a study permit?"}).json()
+    assert body["refused"] and body["coverage"]["scope"] == "other_country" and body["coverage"]["links"] == []

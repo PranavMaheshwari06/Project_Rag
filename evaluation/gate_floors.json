@@ -38,6 +38,16 @@
     "metrics.doc_recall.diff_ci.0": {"min": 0.01},
     "metrics.fact_recall.agent": {"min": 0.7}
   },
+  "evaluation/results/auto_refusal.json": {
+    "answerable.refusal_rate": {"max": 0.05},
+    "expected_refusals.answered_anyway": {"max": 1}
+  },
+  "evaluation/results/coverage_probe.json": {
+    "items": {"min": 14},
+    "scope_matches": {"min": 9},
+    "scope_false_positives": {"max": 0},
+    "answered": {"max": 1}
+  },
   "evaluation/results/llm_refusal.json": {
     "answerable.n": {"min": 80},
     "answerable.refusal_rate": {"max": 0.22},

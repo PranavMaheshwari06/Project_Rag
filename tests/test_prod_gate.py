@@ -93,7 +93,8 @@ def test_the_committed_floors_keep_every_source_and_a_perfect_eligibility_bar():
     committed = json.loads(load_settings().resolve(check_gate.FLOORS).read_text(encoding="utf-8"))
     assert {k for k in committed if not k.startswith("_")} == {
         check_gate.LIVE, "frontend/public/benchmark.json", "evaluation/results/refusal_calibration.json",
-        "evaluation/results/agent_comparison.json", "evaluation/results/llm_refusal.json"}
+        "evaluation/results/agent_comparison.json", "evaluation/results/llm_refusal.json",
+        "evaluation/results/auto_refusal.json", "evaluation/results/coverage_probe.json"}
     live = committed[check_gate.LIVE]
     assert live["metrics.headline_agreement.rate"] == live["metrics.criterion_agreement.rate"] == {"min": 1.0}
     assert live["metrics.false_positive_headlines"] == {"max": 0}

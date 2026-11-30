@@ -18,6 +18,7 @@ from api.routes.answer import answer_steps
 from api.stream import Event, sse
 from core.config import get_settings
 from core.exceptions import BadRequestError, ServiceUnavailableError
+from generation.coverage import coverage_note
 from schemas.answer import AnswerResponse
 from schemas.chat import ChatRequest
 
@@ -34,17 +35,20 @@ def oneshot_events(body: ChatRequest, request: Request, cache: TTLCache | None) 
             yield "answer", {"answered_by": "oneshot", "text": item.answer, "refused": item.refused,
                              "refusal_reason": item.refusal_reason,
                              "citations": [c.model_dump() for c in item.citations], "cached": item.cached,
-                             "used_pasted_text": body.user_source is not None}
+                             "used_pasted_text": body.user_source is not None,
+                             "coverage": item.coverage.model_dump() if item.coverage else None}
         else:
             yield "sources", {"chunks": [{"chunk_id": rc.chunk.chunk_id, "doc_id": rc.chunk.doc_id,
                                           "title": rc.chunk.title, "section_path": rc.chunk.section_path,
                                           "url": rc.chunk.url, "rerank_score": rc.rerank_score} for rc in item]}
 
 
-def agent_answer(out: AgentAnswer) -> dict:
+def agent_answer(out: AgentAnswer, query: str) -> dict:
     reason = {"answered": None, "refused": "model"}.get(out.stop_reason, out.stop_reason)
-    return {"answered_by": "agent", "text": out.text, "refused": out.refused, "refusal_reason": reason,
-            "citations": [c.model_dump() for c in out.citations], "cached": False, "used_pasted_text": False}
+    note = coverage_note(query, get_settings()) if out.refused else None
+    return {"answered_by": "agent", "text": note.message if note else out.text, "refused": out.refused,
+            "refusal_reason": reason, "citations": [c.model_dump() for c in out.citations], "cached": False,
+            "used_pasted_text": False, "coverage": note.model_dump() if note else None}
 
 
 def agent_stream(body: ChatRequest, cache: TTLCache | None) -> Iterator[Event]:
@@ -60,7 +64,7 @@ def agent_stream(body: ChatRequest, cache: TTLCache | None) -> Iterator[Event]:
                       intake=body.intake, starting_year=body.starting_year)
     for event in agent_events(body.query, toolbox, llm):
         if isinstance(event, AgentAnswer):
-            data = agent_answer(event)
+            data = agent_answer(event, body.query)
             # a crashed tool may work next time, so such a run is not kept; the model's own bad arguments are
             if cache is not None and event.stop_reason not in AGENT_NOT_CACHED and not toolbox.crashed:
                 cache.put(key, {**data, "citations": [dict(c) for c in data["citations"]]}, gen)
@@ -82,6 +86,7 @@ def auto_events(body: ChatRequest, request: Request, cache: TTLCache | None) -> 
             top = data["chunks"][0]["rerank_score"] or 0.0  # the score the refusal gate looked at
         if (name == "answer" and get_llm_client().available
                 and not body.filters and body.user_source is None  # the agent sees neither
+                and data["coverage"] is None  # out of scope: the pointer is the answer, the agent would refuse too
                 and should_escalate(data["refusal_reason"], top, get_settings().agent.escalate_min_score)):
             yield "escalated", {"refusal_reason": data["refusal_reason"]}
             yield from agent_stream(body, cache)
