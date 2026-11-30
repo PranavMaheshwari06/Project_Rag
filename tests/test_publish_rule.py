@@ -13,7 +13,7 @@ PRIVATE_DIRS = ("docs/working/", "docs/agents/", "graphify-out/", "data/feedback
 PRIVATE_SUFFIXES = (".bundle",)
 # Top-level hidden entries a repo of this kind legitimately tracks. Anything else
 # hidden (local tool state, editor folders, caches) is build-only by default.
-ALLOWED_HIDDEN = {".github", ".gitignore", ".dockerignore", ".env.example", ".python-version"}
+ALLOWED_HIDDEN = {".github", ".gitignore", ".dockerignore", ".gitleaksignore", ".env.example", ".python-version"}
 
 def is_private(path: str) -> bool:
     top = path.split("/")[0]
