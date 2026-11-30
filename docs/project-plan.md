@@ -1,12 +1,12 @@
 # Project plan: Germany admissions and eligibility assistant
 
-Status: living document. Last updated 2026-11-16. Phases 1–6 are complete and merged (built in the order 1, 2, 3, 4, 6, 5). Phase 7 (the agent, its comparison harness and the real run) is done.
+Status: living document. Last updated 2026-11-30. Phases 1–8 are complete and merged (built in the order 1, 2, 3, 4, 6, 5, 7, 8), and Phase 8.5 (stabilization before the UI) is done.
 
-**Build order:** 1 → 2 → 3 → 4 → **6 → 5** → 7 → 8 → 9 → 10 → 11 → 12. Phase 6 (eligibility engine) runs before Phase 5 (retrieval upgrades) because the engine is the product and needs only the verified records (decided 2026-10-13).
+**Build order:** 1 → 2 → 3 → 4 → **6 → 5** → 7 → 8 → 8.5 → 9 → 10 → 11 → 12 → 13. Phase 6 (eligibility engine) runs before Phase 5 (retrieval upgrades) because the engine is the product and needs only the verified records (decided 2026-10-13).
 
 The eligibility engine is specified in [the engine spec](eligibility-engine-spec.md), including the schema gaps carried from Phase 3, the API and CLI, and its evaluation.
 
-**Goal of the build:** a deployed, working system, shipped as soon as possible without lowering data quality: a live URL, a README with real evaluation numbers and an architecture diagram, a CI eval gate, an agent and an MCP server. Visual polish comes after deploy (Phase 12).
+**Goal of the build:** a deployed, working system, shipped as soon as possible without lowering data quality: a live URL, a README with real evaluation numbers and an architecture diagram, a CI eval gate, an agent and an MCP server. Visual polish comes after deploy (Phase 13).
 
 This repository started as a hybrid RAG service over technical documentation. It is being turned into an admissions and eligibility assistant for international students applying to master's programmes in Germany. The hand-written retrieval core is kept; the corpus, extraction, eligibility logic, agent, UI and deployment are new. `DECISIONS.md` records the reasoning behind each major choice.
 
@@ -59,7 +59,7 @@ This is a scope decision, stated once on the coverage page and in the README:
 - Germany is one of the largest destinations for international master's students and most public universities charge little or no tuition (exceptions such as TUM and Baden-Württemberg's fees for non-EU students are exactly the kind of detail the report must cite).
 - Depth beats breadth for a verified product: every programme record is verified against its official pages (by hand, or by a second pass with a sampled audit), so a few countries done badly would be worse than one done well.
 
-A question about another country gets a coverage-aware refusal ("I currently cover Germany only") plus the official portal link. That behaviour is evaluated too. Adding a country later would mean new sources and a schema mapping; it is out of scope.
+A question about another country gets a coverage-aware refusal ("I only cover studying in Germany") and no foreign links: the product cannot vouch for another country's portals, so it names none (changed 2026-11-30 from "plus the official portal link"). The pointer is rule-based (`generation/coverage.py`) and evaluated in `evaluation/results/coverage_probe.json`. Adding a country later would mean new sources and a schema mapping; it is out of scope.
 
 ### 2.2 Eligibility report, not an admission probability
 - **Not offered: a probability of admission.** There is no public admissions-outcome data, and selection committees change their criteria from year to year. A number like "72% chance" would be invented.
@@ -100,7 +100,7 @@ Visa rules are national but connect to the university at specific points. Each s
 ### 2.5 "Show the whole process" view
 Each request streams its steps (SSE) into a process panel with a "simple / show the work" toggle:
 
-1. **Input understood**: each extracted profile field next to the phrase it came from, with a confidence score; low-confidence fields are flagged.
+1. **Input understood**: each extracted profile field next to the literal span of text it came from, and a list of the fields that were dropped because no span supported them (no model confidence score: a span either is in the text or is not).
 2. **Sources retrieved**: documents found, crawl dates, retrieval scores (the existing score trace on `RetrievedChunk`).
 3. **Rules checked**: per criterion, your value → required value → verdict → citation.
 4. **Explanation**: written answer pointing back to the rows above.
@@ -174,7 +174,8 @@ Engineering due diligence, not legal advice; have a lawyer review it before any 
   1. **Country rules** (APS, uni-assist, visa, blocked account, health insurance, residence permit, job-seeker permit) answer for any German university.
   2. **The full eligibility report** covers only verified programmes.
   3. **An uncovered programme or university** (for example Passau or Regensburg) gets a "not covered yet" notice, the tier-1 rules, a DAAD programme-database link and the paste-text unverified check. Its requirements are never invented.
-  4. **Another country** gets "I currently cover Germany only" plus the official portal link.
+  4. **Another country** gets "I only cover studying in Germany" and no foreign links (see 2.1).
+  - Built 2026-11-30 for refused questions: tiers 3 and 4 are a fixed note with registry links attached to the refusal (`coverage` in the answer event), detected by rules, never by the LLM; the answer stays refused and `auto` does not escalate it.
 - **No fragile scrapers.** Fetch registry URLs, cache raw HTML/PDF, convert to text, run LLM extraction over the text. Tables use pdfplumber. No per-site CSS selectors.
 
 **Demo reliability:** the frontend pings `/health` on load and shows an honest wake-up status. 2–3 precomputed demo profiles ship as static JSON so a full report renders even when the backend is asleep or the quota is hit.
@@ -230,11 +231,13 @@ Each phase ends runnable and measured. A phase starts only when the previous one
 | 6 | Eligibility engine | Profile schema, rules engine, grade conversion, funds check, hard/soft flags, margins, entrance-test country conditions, paste-to-fill; ~40 synthetic profiles with expected verdicts (moved from Phase 4) | Verdicts correct on the 5 profiles; engine fully unit-tested. Progress 2026-11-06: merged: engine primitives, grade conversion, the CLI, rule files for all 13 programmes, area summaries, an explicit "no GRE/GATE" answer, deadline and test-age checks, a cited visa funds rule, no-minimum-published info rules, a reported university assessment for TU Berlin and KIT CDS, the evaluation harness, the API and paste-to-fill. All 19 pending rules are now human-reviewed. 2026-11-12: the 40 frozen cases (5 maintainer, 35 assisted) agree 40/40 headlines, 213/213 criteria, 0 false-positive headlines; the TUM `english` field was corrected after the `<main>` parser fix and saved through the Save path, the rule hashes rebound and the inventory lock refreshed. 2026-11-13: deadline rules for ten more programmes reviewed by hand (TU Berlin has no deadline page in the registry). Done |
 | 5 | Retrieval upgrades | Metadata filters; query rewriting and parent-child only if time allows; ablation table; each kept only if the benchmark improves | Ablation table committed; only upgrades that beat the baseline remain. Done 2026-11-12: `<main>` parser fix, bootstrap intervals, metadata filters with a rule-based detector, multi-hop gold grown to 28, ablation committed; filters stay off (see the README ablation section); query rewriting and parent-child not built |
 | 7 | Small agent | Tool-use loop over the existing functions (search, get_requirements, check_eligibility, convert_grade; find_scholarships optional) with a step budget; compared with one-shot RAG on multi-hop questions | Agent beats one-shot RAG on the multi-hop eval subset. Progress 2026-11-13: tool loop with a six-call budget, four read-only tools and cited answers merged; `make compare-agent` scores both on the 28 human-reviewed multi-hop items (cited-document recall, paired bootstrap). Done 2026-11-20: real run on 28 pairs (second run, after the loop fix), doc_recall agent 0.786 vs one-shot 0.125, difference +0.661 [+0.482, +0.821]; most of the gap is one-shot refusals (22/28, made by the model rather than the score gate, mostly because the retrieval missed a page), see the README |
-| 8 | Production layer | SSE streaming of the process; answer contract (uncited output refused, one bounded repair); injection guardrails; response cache; rate and request caps including a global daily LLM-call cap; tracing as structured logs (no vendor); model fallback that recovers after a quota reset; chat mode `auto` (one-shot first, the agent only when one-shot refuses); user-source path; feedback queue; privacy notice; Docker; CI eval gate | Docker run verified; injection attempts handled; CI gate green. Measured, not promised: with the LLM on, one-shot refuses 28.7% of answerable questions (`evaluation/results/llm_refusal.json`); `auto` ships as default only if it lowers that and all 14 refusal probes stay refused |
-| 9 | Functional UI | Wireframes first (started during Phase 8), then a clean, working, plain UI: profile form, report, process panel, chat, coverage page, dashboard. No animation | Wireframes approved; form, report, process panel and chat working |
-| 10 | Deploy and showcase | HF Space and Cloudflare Pages config, weekly re-crawl workflow, README with real numbers, architecture diagram | Public URL serves a cited answer and an eligibility report |
+| 8 | Production layer | SSE streaming of the process; answer contract (uncited output refused, one bounded repair); injection guardrails; response cache; rate and request caps including a global daily LLM-call cap; tracing as structured logs (no vendor); model fallback that recovers after a quota reset; chat mode `auto` (one-shot first, the agent only when one-shot refuses); user-source path; feedback queue; privacy notice; Docker; CI eval gate | Docker run verified; injection attempts handled; CI gate green. Done 2026-11-25 (#53-#65): `make docker-smoke` 7/7; live injection probe 0/10 obeyed; `auto` default: 0 of 80 answerable refused as the script counts (12 of the 14 recovered replies give the fact), probes 13 refused plus d25 answered without a chance estimate |
+| 8.5 | Stabilization | Test-isolation fix; coverage pointer for out-of-scope questions; Docker and live-key check on main; paste-to-fill span fix; three data gaps closed; security and FastAPI review of the backend with fixes; load test; README rewrite | Done 2026-11-30 (#66-#70): full suite 913 passed; probes 9/9 pointers; gate 40 checks incl. `auto` and coverage blocks; eligibility 40/40; load test 5 clients 0 errors, 25 clients no crash (CPU queue recorded) |
+| 9 | Product UI | On the maintainer's templates and design system (not a throwaway plain UI): profile form with paste-to-fill (span highlights), eligibility report, live process panel (SSE steps), chat with citations, coverage page, dashboard. A local-first tracker (shortlist, saved reports, question history in the browser, export/import) with a typed schema that Phase 12 can sync unchanged. Demo profiles as static JSON. Wireframes approved before code; needs the product name | Wireframes approved; every screen works against the real API; the tracker survives a reload and round-trips through export/import |
+| 10 | Deploy and showcase | HF Space and Cloudflare Pages, weekly re-crawl, paid provider tier, model warm-up with `/ready` gated on it, hosted data delivery, Cloudflare security check (client-IP header only behind the edge), load test against the live URL | Public URL serves a cited answer and an eligibility report; load test re-run live |
 | 11 | MCP server (after deploy) | MCP server exposing the agent's tools | Same tools usable from an MCP client |
-| 12 | UI polish (after deploy) | The user-friendly UI with animations, as its own design pass | Polished UI deployed; no regression in the eval gate |
+| 12 | Accounts and tracker sync | Spec and threat model first. Managed auth (EU region), Postgres with row-level security, the shortlist and history synced from the Phase 9 schema, deadline reminders; GDPR export and delete, retention, privacy notice rewrite, data-processing agreements. The rules engine stays stateless | Threat model reviewed; a user's data is reachable only by that user (tested); export and delete work |
+| 13 | UI polish (after deploy) | Animation and UX pass | Polished UI deployed; no regression in the eval gate |
 
 ## 8. Carried over from the earlier review
 Items from the October review that still apply and are folded into the phases above:
@@ -262,10 +265,11 @@ Items from the October review that still apply and are folded into the phases ab
 - After deploy (Phase 11): the MCP server works from an MCP client.
 
 ## 11. Open items
-- Product name: to be chosen before Phase 9.
+- Product name: to be chosen before Phase 9 (N1, being decided).
 - Long tail of further German universities (LMU, Bonn, Tübingen, Mannheim first): after deploy.
 - Content-hash noise: some pages change their raw hash without a text change; hash the cleaned text before the Phase 10 re-crawl relies on it.
 - A cross-check file records no link to the draft it checked; it must be re-run after every re-extraction.
 - Privacy provider choice (before Phase 10): the hosted demo either runs on paid-tier terms or leaves `/profile/parse` off, because the free tier may use prompts.
 - Hosted data delivery (Phase 10): the corpus and indexes are gitignored, so the hosted Space needs a decided way to receive `data/processed` and `data/index`.
 - Cloudflare security check (headers, WAF and rate rules, TLS, origin lockdown) after the full platform is deployed in Phase 10.
+- Dependency advisories deferred to Phase 10 (2026-11-30): transformers 5, sentence-transformers 5, Pillow 13 and soupsieve 4 are major upgrades on model-loading, image and HTML paths the server does not expose to users; upgrade with a benchmark re-run, pin the base image by digest.
