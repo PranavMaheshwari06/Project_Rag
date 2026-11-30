@@ -31,7 +31,7 @@ Original values/quotes remain in the linked verified records. Source links ident
 
 [Verified values and original quotes](../data/verified/kit-m-sc-computational-and-data-science.json); tier `second_pass`; semantic review `accepted`.
 
-Canonical record SHA-256: `3d726ca23a10879cfea8b8e0803ecaf52103a97d1e7239acd1f97dc4218faab2`.
+Canonical record SHA-256: `96b05f635224d416f8893893365320585efdb958dac3b7ad31326642dbe3ec47`.
 
 | Original field | Classification | Comparison / boundary | Evidence and review |
 |---|---|---|---|
@@ -135,7 +135,7 @@ Canonical record SHA-256: `09f2c8e081e0830a38692bb8f3020e6c063c6b5a4ab257103bae0
 
 [Verified values and original quotes](../data/verified/saarland-university-m-sc-computer-science.json); tier `second_pass`; semantic review `accepted`.
 
-Canonical record SHA-256: `7dddd9fb5d34a431b215b29b75e62621ce5f75b2fa1e678f0c86407e9bea5d56`.
+Canonical record SHA-256: `efd07cf8606877ba0e58873eb7251d73430dc012372d6ad9893f7ed29eeb8bc3`.
 
 | Original field | Classification | Comparison / boundary | Evidence and review |
 |---|---|---|---|
@@ -265,7 +265,7 @@ Canonical record SHA-256: `b87f9260300eb3c064033b3fdd76663bcaf6c373bc1a928bb9b53
 
 [Verified values and original quotes](../data/verified/tu-dresden-m-sc-computer-science.json); tier `second_pass`; semantic review `accepted`.
 
-Canonical record SHA-256: `3c7460d2e1249d4929184c6d70ca649ebd091e58807fc7e653ca918376a11487`.
+Canonical record SHA-256: `0b34c4eb22520384960fe819c7906870bca59becf62eb7a372fc2cceb578af9b`.
 
 | Original field | Classification | Comparison / boundary | Evidence and review |
 |---|---|---|---|

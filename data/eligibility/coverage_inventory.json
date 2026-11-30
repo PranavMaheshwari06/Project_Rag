@@ -2,7 +2,7 @@
   "schema_version": "rule-inventory-v1",
   "created_on": "2026-10-27",
   "baseline_commit": "b85ae75",
-  "baseline_refreshed_on": "2026-11-12",
+  "baseline_refreshed_on": "2026-11-30",
   "status": "accepted",
   "author": "model_assisted",
   "reviewed_by": "human",
@@ -37,16 +37,16 @@
     "data/extracted/tum-m-sc-data-engineering-and-analytics.json": "0e7478b20acda48e79ff07fa76b48f8f337dabd4bd08d9336dedab06c4128b06",
     "data/extracted/tum-m-sc-informatics.json": "4d5330baa5007f8f1c78ef3d6cfa5b39206709c5e07e1ad22d4ee760022c5c20",
     "data/extracted/university-of-stuttgart-m-sc-computer-science.json": "e46a11e4c5e678b2a52c5f680dac71c79732b104da8acea90e367b18929e9416",
-    "data/verified/kit-m-sc-computational-and-data-science.json": "9c93542ac6dc35bfb6d86094fa6bef169af05030b2b76bfc7c29bebf91945a1d",
+    "data/verified/kit-m-sc-computational-and-data-science.json": "d01e2cbc1ad6e730c1832b08f86b8344a27b3ad958c439ad35c1666731eb1505",
     "data/verified/kit-m-sc-computer-science.json": "f673b8caad2996fc33c346243ce6342ce1230e2051b2e170f1d2458c5e06dded",
     "data/verified/rwth-aachen-m-sc-computer-science.json": "ab4cb429f8b1a9778cc89f0fb7d92efaf6684ca43664f9b74b8b5bd1690ce429",
     "data/verified/rwth-aachen-m-sc-data-science.json": "59a78534c0786e98c6705455c79c9cfa99f9a8e7011d970d0d5b2bdad4dad611",
-    "data/verified/saarland-university-m-sc-computer-science.json": "2c271fb78ff2dd91bbaac3473b3b488854dcf32576a758cae2ae9db3e79e3f0c",
+    "data/verified/saarland-university-m-sc-computer-science.json": "bb64fb1ab42bf9cc6e044d90e75402ffa431654b25b1537948906a4e41fc4312",
     "data/verified/saarland-university-m-sc-data-science-and-artificial-intelligence.json": "3b4dc22e313897594063058b3afd22a45c4026bd53af2e3c66da6f1c899aa908",
     "data/verified/tu-berlin-m-sc-computer-science.json": "8c5750776280234f4eb99f7d57618bcdb5b8aba38ee303c849cc6ede11991390",
     "data/verified/tu-darmstadt-m-sc-artificial-intelligence-and-machine-learning.json": "08877d3908a679c2c71404dfe6e9c710086bd109df9e4fa11fd51fe361bc3bfc",
     "data/verified/tu-darmstadt-m-sc-computer-science.json": "b179705a590cb1d9f18cc3f8b6e2fd841cbc7c7ee14eb396116751c573dce989",
-    "data/verified/tu-dresden-m-sc-computer-science.json": "a41f69955a14a95d033398403720eaed77e1065763c84ba0f79caf4933a0cfa7",
+    "data/verified/tu-dresden-m-sc-computer-science.json": "4390d4690ff80362b6d1b8d99d4ed7c426730fd55bc8d510effba47d0bda10ab",
     "data/verified/tum-m-sc-data-engineering-and-analytics.json": "c69214c688226cc862b5b7f84653b2f403154f00fa09469d1f25d8fbd983dc88",
     "data/verified/tum-m-sc-informatics.json": "f12889d8b0d808599e219261cc85e0f45f2616d37ccf22440855e1803999f5fb",
     "data/verified/university-of-stuttgart-m-sc-computer-science.json": "e9c0e7d2c49f1e64eebb43affa7d5338d1beaa8751af1fd4fbd5b16fb45f82bb",
@@ -972,7 +972,7 @@
       "university": "KIT",
       "programme": "M.Sc. Computational and Data Science",
       "verification_tier": "second_pass",
-      "record_sha256": "3d726ca23a10879cfea8b8e0803ecaf52103a97d1e7239acd1f97dc4218faab2",
+      "record_sha256": "96b05f635224d416f8893893365320585efdb958dac3b7ad31326642dbe3ec47",
       "fields": {
         "degree_requirement": {
           "classification": "manual_review",
@@ -1684,7 +1684,7 @@
       "university": "Saarland University",
       "programme": "M.Sc. Computer Science",
       "verification_tier": "second_pass",
-      "record_sha256": "7dddd9fb5d34a431b215b29b75e62621ce5f75b2fa1e678f0c86407e9bea5d56",
+      "record_sha256": "efd07cf8606877ba0e58873eb7251d73430dc012372d6ad9893f7ed29eeb8bc3",
       "fields": {
         "degree_requirement": {
           "classification": "manual_review",
@@ -2612,7 +2612,7 @@
       "university": "TU Dresden",
       "programme": "M.Sc. Computer Science",
       "verification_tier": "second_pass",
-      "record_sha256": "3c7460d2e1249d4929184c6d70ca649ebd091e58807fc7e653ca918376a11487",
+      "record_sha256": "0b34c4eb22520384960fe819c7906870bca59becf62eb7a372fc2cceb578af9b",
       "fields": {
         "degree_requirement": {
           "classification": "manual_review",

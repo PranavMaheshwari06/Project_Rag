@@ -1,7 +1,7 @@
 {
   "schema_version": "rules-v1",
   "slug": "tu-dresden-m-sc-computer-science",
-  "record_sha256": "3c7460d2e1249d4929184c6d70ca649ebd091e58807fc7e653ca918376a11487",
+  "record_sha256": "0b34c4eb22520384960fe819c7906870bca59becf62eb7a372fc2cceb578af9b",
   "rules": [
     {
       "id": "degree",

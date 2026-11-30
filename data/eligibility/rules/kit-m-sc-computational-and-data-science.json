@@ -1,7 +1,7 @@
 {
   "schema_version": "rules-v1",
   "slug": "kit-m-sc-computational-and-data-science",
-  "record_sha256": "3d726ca23a10879cfea8b8e0803ecaf52103a97d1e7239acd1f97dc4218faab2",
+  "record_sha256": "96b05f635224d416f8893893365320585efdb958dac3b7ad31326642dbe3ec47",
   "rules": [
     {
       "id": "degree",
