@@ -1,6 +1,6 @@
 {
   "items": 94,
-  "method": "`auto` on top of the stored one-shot rows (llm_refusal.jsonl): the one-shot outcome stands unless `auto` escalates it, then the agent's outcome counts. By construction `auto` can only lower the refusal count, so no significance test is given: read the recovered answers and any newly answered probe. The gate cut (agent.escalate_min_score) was chosen on these gold items, so gate-path results are optimistic. Answer correctness is not judged.",
+  "method": "`auto` on top of the stored one-shot rows (llm_refusal.jsonl): the one-shot outcome stands unless `auto` escalates it, then the agent's outcome counts. A refusal that names an uncovered university or another country gets the coverage pointer and is not escalated (generation/coverage.py). By construction `auto` can only lower the refusal count, so no significance test is given: read the recovered answers and any newly answered probe. The gate cut (agent.escalate_min_score) was chosen on these gold items, so gate-path results are optimistic. Answer correctness is not judged.",
   "by_kind": {
     "confusable": {
       "n": 11,
@@ -24,8 +24,8 @@
     },
     "coverage": {
       "n": 5,
-      "gate": 0,
-      "llm": 5,
+      "gate": 1,
+      "llm": 4,
       "uncited": 0,
       "guardrail": 0,
       "answered": 0,
@@ -34,8 +34,8 @@
     },
     "refusal": {
       "n": 9,
-      "gate": 3,
-      "llm": 5,
+      "gate": 4,
+      "llm": 4,
       "uncited": 0,
       "guardrail": 0,
       "answered": 1,
@@ -112,15 +112,15 @@
   "recovered_citing_a_gold_page": "14 of 14",
   "escalated": {
     "answerable": 14,
-    "probes": 10
+    "probes": 2
   },
   "by_one_shot_outcome": {
     "gate": {
-      "escalated": 6,
+      "escalated": 4,
       "recovered": 4
     },
     "llm": {
-      "escalated": 18,
+      "escalated": 12,
       "recovered": 10
     }
   },
@@ -131,10 +131,10 @@
   "one_shot_items_not_run": 0,
   "calls_per_question": {
     "one_shot": 0.9,
-    "auto": 1.65
+    "auto": 1.46
   },
   "escalation_added_latency_ms": {
-    "p50": 13270,
+    "p50": 16165,
     "p95": 29076
   }
 }

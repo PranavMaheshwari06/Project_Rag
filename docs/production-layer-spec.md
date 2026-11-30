@@ -80,6 +80,7 @@ is about the student's own case, since it costs the agent's calls. Otherwise:
 | answered (a partial answer included) | no | the cheap path worked |
 | any refusal of a request with `filters` | no | the agent ignores filters, so it could answer from outside them |
 | any refusal of a request with `user_source` | no | the agent does not see pasted text |
+| any refusal that gets a `coverage` pointer | no | the question is out of scope; the pointer is the answer |
 | `model` or `uncited` refusal | yes | mostly retrieval misses, which the agent's own lookups can recover |
 | `gate` refusal, best score 0.02 or more | yes | in scope, but the passages ranked low |
 | `gate` refusal, best score under 0.02 | no | out of scope; six calls would be spent to say so |
@@ -97,6 +98,7 @@ is about the student's own case, since it costs the agent's calls. Otherwise:
   "citations": [{"marker": 1, "chunk_id": "...", "url": "https://...", "title": "...", "section_path": "..."}],
   "cached": false,
   "used_pasted_text": false,
+  "coverage": null,
   "usage": {"llm_calls": 2, "prompt_tokens": 1830, "completion_tokens": 64, "model": "gemini-3.8-flash"}
 }
 ```
@@ -114,6 +116,23 @@ is about the student's own case, since it costs the agent's calls. Otherwise:
   `gate`/`model`/`extractive` refusals, for 24 h, per stage (one-shot or agent). Never cached: a request with a
   profile or pasted text, a refusal that a retry could change (`uncited`, `guardrail`, `budget`, `bad_output`), or an agent run in
   which a tool crashed. A cached agent answer comes with no `step` events.
+- `coverage` is set only on a refusal whose question names a German university outside the registry
+  (`uncovered_university`) or another country (`other_country`); it is detected by rules in
+  `generation/coverage.py`, with no LLM call. `refused` stays `true`, `text` is the note's fixed message and
+  `citations` is empty. Show `links` as plain links. `other_country` has no links: only Germany is covered.
+  `POST /answer` carries the same field.
+
+  ```json
+  "coverage": {
+    "scope": "uncovered_university",
+    "message": "I'm not sure about this one: that university isn't covered here yet. Kindly refer to the official programme database: https://www2.daad.de/deutschland/studienangebote/international-programmes/en/. The general German rules (APS, uni-assist, visa) still apply.",
+    "links": [
+      {"title": "DAAD international programmes database", "url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/"},
+      {"title": "DAAD: requirements for studying in Germany", "url": "https://www.daad.de/en/studying-in-germany/requirements/overview/"},
+      {"title": "uni-assist: apply in 6 steps", "url": "https://www.uni-assist.de/en/apply-in-6-steps/"}
+    ]
+  }
+  ```
 
 ## Feedback
 

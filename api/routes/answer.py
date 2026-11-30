@@ -10,6 +10,7 @@ from core.config import get_settings
 from core.metrics import StageTimer
 from generation.answer_generator import generate_answer
 from generation.citation_mapper import map_citations
+from generation.coverage import coverage_note
 from generation.prompt_builder import user_source_chunk
 from schemas.answer import AnswerRequest, AnswerResponse
 from schemas.common import RetrievedChunk
@@ -43,6 +44,9 @@ def answer_steps(query: str, filters: dict | None, request_id: str, cache: TTLCa
         draft = generate_answer(query, retrieved, settings, get_llm_client(),
                                 user_source_chunk(pasted) if pasted is not None else None)
         text, citations = map_citations(draft.text, draft.evidence)
+    note = coverage_note(query, settings) if draft.refused else None
+    if note is not None:  # still refused; the bare refusal sentence becomes a pointer to the official sources
+        text = note.message
 
     response = AnswerResponse(
         request_id=request_id,
@@ -54,6 +58,7 @@ def answer_steps(query: str, filters: dict | None, request_id: str, cache: TTLCa
         citations=citations,
         chunks=retrieved,
         latency_ms=timer.as_dict(),
+        coverage=note,
     )
     # errors raise before this line
     if cache is not None and draft.refusal_reason not in NOT_CACHED:

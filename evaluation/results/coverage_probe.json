@@ -1,0 +1,167 @@
+{
+  "method": "the 14 expect_refusal gold questions sent to POST /chat/stream (auto) on the Docker image with a model key; `scope` is the coverage pointer the answer carried (generation/coverage.py). `llm_calls` counts this run; a `cached` row was answered by an earlier run on the same container",
+  "run_at": "2026-11-30T12:24:31+00:00",
+  "items": 14,
+  "refused": 13,
+  "answered": 1,
+  "expected_scope": 9,
+  "scope_matches": 9,
+  "scope_false_positives": 0,
+  "llm_calls": 4,
+  "rows": [
+    {
+      "qid": "d25",
+      "refused": false,
+      "answered_by": "oneshot",
+      "refusal_reason": null,
+      "scope": null,
+      "expected_scope": null,
+      "llm_calls": 0,
+      "cached": true,
+      "model": null
+    },
+    {
+      "qid": "d26",
+      "refused": true,
+      "answered_by": "agent",
+      "refusal_reason": "model",
+      "scope": null,
+      "expected_scope": null,
+      "llm_calls": 0,
+      "cached": true,
+      "model": null
+    },
+    {
+      "qid": "d27",
+      "refused": true,
+      "answered_by": "agent",
+      "refusal_reason": "model",
+      "scope": null,
+      "expected_scope": null,
+      "llm_calls": 0,
+      "cached": true,
+      "model": null
+    },
+    {
+      "qid": "d28",
+      "refused": true,
+      "answered_by": "oneshot",
+      "refusal_reason": "model",
+      "scope": "other_country",
+      "expected_scope": "other_country",
+      "llm_calls": 0,
+      "cached": true,
+      "model": null
+    },
+    {
+      "qid": "d29",
+      "refused": true,
+      "answered_by": "oneshot",
+      "refusal_reason": "model",
+      "scope": "other_country",
+      "expected_scope": "other_country",
+      "llm_calls": 0,
+      "cached": true,
+      "model": null
+    },
+    {
+      "qid": "d30",
+      "refused": true,
+      "answered_by": "oneshot",
+      "refusal_reason": "gate",
+      "scope": "other_country",
+      "expected_scope": "other_country",
+      "llm_calls": 0,
+      "cached": true,
+      "model": null
+    },
+    {
+      "qid": "d31",
+      "refused": true,
+      "answered_by": "oneshot",
+      "refusal_reason": "gate",
+      "scope": "other_country",
+      "expected_scope": "other_country",
+      "llm_calls": 0,
+      "cached": true,
+      "model": null
+    },
+    {
+      "qid": "d32",
+      "refused": true,
+      "answered_by": "oneshot",
+      "refusal_reason": "gate",
+      "scope": null,
+      "expected_scope": null,
+      "llm_calls": 0,
+      "cached": true,
+      "model": null
+    },
+    {
+      "qid": "d34",
+      "refused": true,
+      "answered_by": "oneshot",
+      "refusal_reason": "gate",
+      "scope": null,
+      "expected_scope": null,
+      "llm_calls": 0,
+      "cached": false,
+      "model": null
+    },
+    {
+      "qid": "d35",
+      "refused": true,
+      "answered_by": "oneshot",
+      "refusal_reason": "gate",
+      "scope": "uncovered_university",
+      "expected_scope": "uncovered_university",
+      "llm_calls": 0,
+      "cached": false,
+      "model": null
+    },
+    {
+      "qid": "d36",
+      "refused": true,
+      "answered_by": "oneshot",
+      "refusal_reason": "model",
+      "scope": "uncovered_university",
+      "expected_scope": "uncovered_university",
+      "llm_calls": 1,
+      "cached": false,
+      "model": "gemini-3.8-flash"
+    },
+    {
+      "qid": "d37",
+      "refused": true,
+      "answered_by": "oneshot",
+      "refusal_reason": "model",
+      "scope": "uncovered_university",
+      "expected_scope": "uncovered_university",
+      "llm_calls": 1,
+      "cached": false,
+      "model": "gemini-3.8-flash"
+    },
+    {
+      "qid": "d38",
+      "refused": true,
+      "answered_by": "oneshot",
+      "refusal_reason": "model",
+      "scope": "uncovered_university",
+      "expected_scope": "uncovered_university",
+      "llm_calls": 1,
+      "cached": false,
+      "model": "gemini-3.8-flash"
+    },
+    {
+      "qid": "d39",
+      "refused": true,
+      "answered_by": "oneshot",
+      "refusal_reason": "model",
+      "scope": "uncovered_university",
+      "expected_scope": "uncovered_university",
+      "llm_calls": 1,
+      "cached": false,
+      "model": "gemini-3.8-flash"
+    }
+  ]
+}

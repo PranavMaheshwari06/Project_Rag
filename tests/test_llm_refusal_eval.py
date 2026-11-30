@@ -119,6 +119,14 @@ def test_auto_runs_the_agent_only_where_auto_would_escalate(settings, outcome, s
         assert row["outcome"] == outcome and row["answer"] == "one-shot answer"
 
 
+def test_auto_does_not_escalate_a_question_that_gets_the_coverage_pointer(settings):
+    llm = LLM(SEARCH, FINAL)
+    item = GoldItem(qid="d35", question="what GPA do I need for the LMU Munich data science master?",
+                    relevant_doc_ids=[], kind="coverage", expect_refusal=True)
+    row = run_auto_item(item, base("d35", "llm", True, "coverage"), settings, Scores(0.9), llm)
+    assert row["escalated"] is False and row["outcome"] == "llm" and len(llm.replies) == 2
+
+
 def test_a_call_cap_stops_a_run_between_items(settings, tmp_path):
     out = tmp_path / "rows.jsonl"
     written, stopped = run_items([gold("a"), gold("b")], settings, Pipeline(), LLM("Yes [1]."), out, max_calls=1)

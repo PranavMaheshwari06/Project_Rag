@@ -32,6 +32,7 @@ from evaluation.agent_eval import Metered, load_rows
 from evaluation.bootstrap import bootstrap_ci
 from evaluation.retrieval_eval import GoldItem
 from generation.answer_generator import generate_answer
+from generation.coverage import detect_scope
 from generation.llm_client import is_provider_error
 
 log = logging.getLogger(__name__)
@@ -57,7 +58,8 @@ def run_auto_item(item: GoldItem, base: dict, settings: Settings, pipeline, llm)
     if reason == "gate":  # the row keeps no score; retrieval is deterministic, so ask again (no LLM call)
         hits = pipeline.search(item.question, mode="hybrid_rerank", top_k=settings.retrieval.final_top_k)
         top = (hits[0].rerank_score or 0.0) if hits else 0.0
-    if not should_escalate(reason, top, settings.agent.escalate_min_score):
+    # as shipped (api/routes/chat.py): a refusal that gets the coverage pointer is not escalated
+    if detect_scope(item.question) is not None or not should_escalate(reason, top, settings.agent.escalate_min_score):
         return {"escalated": False, "outcome": base["outcome"], "answer": base["answer"], "cites_gold": None}
     toolbox = Toolbox(settings, pipeline, as_of=date.today())
     t0, slept = time.perf_counter(), llm.slept if isinstance(llm, Metered) else 0.0
@@ -138,7 +140,7 @@ def summarize_auto(base_rows: list[dict], auto_rows: list[dict], resamples: int 
     summary = summarize(list(auto.values()), resamples, seed, AUTO_OUTCOMES)
     summary["method"] = (
         "`auto` on top of the stored one-shot rows (llm_refusal.jsonl): the one-shot outcome stands unless `auto` "
-        "escalates it, then the agent's outcome counts. By construction `auto` can only lower the refusal count, so "
+        "escalates it, then the agent's outcome counts. A refusal that names an uncovered university or another country gets the coverage pointer and is not escalated (generation/coverage.py). By construction `auto` can only lower the refusal count, so "
         "no significance test is given: read the recovered answers and any newly answered probe. The gate cut "
         "(agent.escalate_min_score) was chosen on these gold items, so gate-path results are optimistic. Answer "
         "correctness is not judged.")
