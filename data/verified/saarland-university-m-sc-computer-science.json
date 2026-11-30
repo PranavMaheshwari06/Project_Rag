@@ -1,5 +1,5 @@
 {
-  "verified_at": "2026-10-27T20:31:31+00:00",
+  "verified_at": "2026-11-30T12:27:25+00:00",
   "tier": "second_pass",
   "draft_model": "gemini-3.8-flash",
   "record": {
@@ -77,7 +77,7 @@
       "value": [
         {
           "test": "GRE",
-          "min_scores": null,
+          "min_scores": "no minimum score",
           "requirement": "one_of",
           "applies_to_degree_countries": [],
           "exempt_degree_countries": [
@@ -89,7 +89,7 @@
         },
         {
           "test": "GATE",
-          "min_scores": null,
+          "min_scores": "no minimum score",
           "requirement": "one_of",
           "applies_to_degree_countries": [],
           "exempt_degree_countries": [
@@ -102,7 +102,12 @@
       ],
       "quote": "Applicants for Computer Science, Cybersecurity, DSAI, Embedded Systems and Visual Computing who have no degree certificate earned within the European Higher Education Area (EHEA) region, Switzerland, or the UK are required to upload the test result from the GRE General Test or the Indian GATE test .",
       "doc_id": "de/saarland/masters-application-guide",
-      "supporting_citations": []
+      "supporting_citations": [
+        {
+          "quote": "There is no minimum score requirement and we accept home editions of the GRE/GATE tests",
+          "doc_id": "de/saarland/masters-application-guide"
+        }
+      ]
     },
     "german": {
       "status": "stated",

@@ -287,9 +287,9 @@
       }
     },
     "latency_ms": {
-      "p50": 0.4451255008461885,
-      "p95": 0.660445999528747,
-      "max": 0.847352002892876
+      "p50": 0.5430059995887859,
+      "p95": 0.8079100007307716,
+      "max": 1.0313929997209925
     }
   },
   "disagreements": [],
@@ -311,8 +311,8 @@
         "tier": "human"
       },
       "kit-m-sc-computational-and-data-science": {
-        "ruleset_sha256": "df7dddf5ddda3ccaae1c05c665842b649c05b9f25687b951cf255b17fb72cc13",
-        "record_sha256": "3d726ca23a10879cfea8b8e0803ecaf52103a97d1e7239acd1f97dc4218faab2",
+        "ruleset_sha256": "3288086636c4a207f19bebcd4a35a39a3d44aaac3b7adc3526d98c0cc3e32639",
+        "record_sha256": "96b05f635224d416f8893893365320585efdb958dac3b7ad31326642dbe3ec47",
         "rules_stale": false,
         "tier": "second_pass"
       },
@@ -341,8 +341,8 @@
         "tier": "human"
       },
       "saarland-university-m-sc-computer-science": {
-        "ruleset_sha256": "761bd8e145aa91b90d2ca9963aaa620e9ceda94ec083a862174429066896f087",
-        "record_sha256": "7dddd9fb5d34a431b215b29b75e62621ce5f75b2fa1e678f0c86407e9bea5d56",
+        "ruleset_sha256": "cbe8581d2aff77bab1323026e952b6e0e8d2bbc8a64e688445ef7d00beb7bcfe",
+        "record_sha256": "efd07cf8606877ba0e58873eb7251d73430dc012372d6ad9893f7ed29eeb8bc3",
         "rules_stale": false,
         "tier": "second_pass"
       },
@@ -353,8 +353,8 @@
         "tier": "human"
       },
       "tu-dresden-m-sc-computer-science": {
-        "ruleset_sha256": "7977c222f8eecfce3a00d35e1bb3649e7ff2b448154f14671ffd2d23b7d18223",
-        "record_sha256": "3c7460d2e1249d4929184c6d70ca649ebd091e58807fc7e653ca918376a11487",
+        "ruleset_sha256": "e110fb6e5c5c334c0c7c4b52ced8e9ae2164186a22e4c712cff99ab9c262ed25",
+        "record_sha256": "0b34c4eb22520384960fe819c7906870bca59becf62eb7a372fc2cceb578af9b",
         "rules_stale": false,
         "tier": "second_pass"
       },

@@ -1,7 +1,7 @@
 {
   "schema_version": "rules-v1",
   "slug": "saarland-university-m-sc-computer-science",
-  "record_sha256": "7dddd9fb5d34a431b215b29b75e62621ce5f75b2fa1e678f0c86407e9bea5d56",
+  "record_sha256": "efd07cf8606877ba0e58873eb7251d73430dc012372d6ad9893f7ed29eeb8bc3",
   "rules": [
     {
       "id": "degree_field",
