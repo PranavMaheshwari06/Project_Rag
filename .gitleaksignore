@@ -1,0 +1,4 @@
+# Test sentinel strings named `secret` in the log-privacy tests, not credentials.
+2aa93b78f29247e75f590edd018e323296321667:tests/test_prod_limits.py:generic-api-key:325
+77b9637b21364de5376ad7b1debb4ce52cdb3618:tests/test_prod_limits.py:generic-api-key:325
+ba242a412b70c0fb9a99bb52f45b2d19d7a24a9b:tests/test_prod_limits.py:generic-api-key:199
