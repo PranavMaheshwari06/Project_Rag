@@ -1,0 +1,54 @@
+{
+  "method": "25 paced clients (one request per 3 s, own address via X-Forwarded-For) for 120 s over /health, /search, /eligibility/check and /chat/stream (one-shot, no model key: extractive); one client bursting /eligibility/check every 0.2 s; one client hanging up mid-stream every 12 s; Docker image, one uvicorn worker, 4 GB limit; the stream question repeats, so after the first answer streams are mostly response-cache hits: the model load is carried by /search, which is never cached",
+  "run_at": "2026-11-30T12:47:08+00:00",
+  "requests": 176,
+  "server_errors": 0,
+  "transport_errors": 1,
+  "paced_429": 0,
+  "incomplete_streams": 0,
+  "burst": {
+    "requests": 593,
+    "limited_429": 503,
+    "all_429_have_retry_after": true
+  },
+  "hang_ups": 9,
+  "statuses_seen": [
+    "200",
+    "429",
+    "error:ReadTimeout"
+  ],
+  "by_endpoint": {
+    "health": {
+      "requests": 56,
+      "ok": 56,
+      "p50_ms": 8,
+      "p95_ms": 48
+    },
+    "search": {
+      "requests": 55,
+      "ok": 54,
+      "p50_ms": 64190,
+      "p95_ms": 81233
+    },
+    "eligibility": {
+      "requests": 33,
+      "ok": 33,
+      "p50_ms": 16,
+      "p95_ms": 22
+    },
+    "stream": {
+      "requests": 32,
+      "ok": 32,
+      "p50_ms": 12,
+      "p95_ms": 23
+    }
+  },
+  "memory_mb": [
+    214.3,
+    1189.9,
+    1845.2,
+    1928.2,
+    2009.1,
+    1590.3
+  ]
+}

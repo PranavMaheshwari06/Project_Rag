@@ -130,6 +130,18 @@ def test_the_cap_cuts_a_request_off_mid_way_instead_of_overshooting(make):
     assert app.state.limits.cap.used == 1  # exactly the one call that was allowed, not three
 
 
+def test_one_client_can_spend_only_its_share_of_the_daily_cap(make):
+    """60 requests x up to 8 calls each would pass 300: a client gets a share of calls, not only of requests."""
+    llm = FakeLLM(calls_per_complete=2)
+    app, client = make(llm=llm, daily_llm_calls=100, llm_calls_per_client=3, client_ip_header="x-forwarded-for")
+    a, b = {"x-forwarded-for": "10.0.0.1"}, {"x-forwarded-for": "10.0.0.2"}
+    assert client.post("/profile/parse", json=PARSE, headers=a).status_code == 200  # 2 of its 3 calls
+    r = client.post("/profile/parse", json=PARSE, headers=a)  # the 4th call is over the share: cut off mid-way
+    assert r.status_code == 429 and "quota" in r.json()["detail"]
+    assert client.post("/profile/parse", json=PARSE, headers=b).status_code == 200  # another client is unaffected
+    assert app.state.limits.cap.used == 5  # 3 for the first client (the over-share call never went out), 2 for b
+
+
 # --- who the client is ----------------------------------------------------------------------
 def test_a_forwarded_header_is_ignored_unless_configured(make):
     _, client = make(rate_per_minute=2)
@@ -302,3 +314,53 @@ def test_a_crashing_route_is_still_logged_and_its_calls_are_counted(make, monkey
     with caplog.at_level(logging.INFO):
         assert client.post("/search", json=SEARCH).status_code == 500
     assert access_lines(caplog)[-1].extra_fields["status"] == 500
+
+
+# --- Phase 8.5 hardening (security and FastAPI reviews, 2026-11-30) ---------------------------
+CHECK = {"profile": {"total_credits": "180", "credit_unit": "ECTS"}, "profile_confirmed": True, "country": "Germany",
+         "intake": "winter", "starting_year": 2027, "as_of": "2027-05-01", "targets": ["kit-m-sc-computer-science"]}
+
+
+def test_an_unexpected_error_is_a_json_500_with_the_id_and_no_message_in_any_log(make, caplog, monkeypatch):
+    secret = "SENTINEL-crash-9931"
+    _, client = make()
+    capture(caplog)
+
+    def boom(*a, **k):
+        raise RuntimeError(f"bad value {secret}")
+
+    monkeypatch.setattr("api.routes.eligibility.check_eligibility", boom)
+    with caplog.at_level(logging.DEBUG):
+        r = client.post("/eligibility/check", json=CHECK)
+    assert r.status_code == 500 and r.json()["detail"] == "internal error" and r.json()["request_id"]
+    assert r.headers["x-request-id"] == r.json()["request_id"]
+    rendered = "\n".join(JsonFormatter().format(rec) for rec in caplog.records)
+    assert secret not in rendered and "RuntimeError" in rendered
+
+
+@pytest.mark.parametrize("change", [{"starting_year": 10**9}, {"starting_year": 0},
+                                    {"profile": {**CHECK["profile"], "total_credits": "1E+999999999"}}])
+def test_out_of_range_input_is_a_client_error_not_a_500(make, change):
+    _, client = make()
+    assert client.post("/eligibility/check", json={**CHECK, **change}).status_code in (400, 422)
+
+
+def test_the_api_schema_and_docs_are_not_served(make):
+    _, client = make()
+    assert all(client.get(p).status_code == 404 for p in ("/docs", "/redoc", "/openapi.json"))
+
+
+def test_admin_routes_are_rate_limited_before_the_token_is_checked(make, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", "x" * 40)
+    _, client = make(rate_per_minute=2)
+    codes = [client.post("/evaluate", headers={"authorization": "Bearer wrong"}).status_code for _ in range(3)]
+    assert codes == [401, 401, 429]
+
+
+def test_a_422_never_echoes_a_filter_value_or_a_typed_key(make):
+    _, client = make()
+    r = client.post("/search", json={"query": "q", "filters": {"university": ["SECRET-NAME"]}})
+    assert r.status_code == 422 and "SECRET-NAME" not in r.text
+    body = {**CHECK, "profile": {**CHECK["profile"], "subject_credits": {"SECRET-KEY": "x"}}}
+    r = client.post("/eligibility/check", json=body)
+    assert r.status_code == 422 and "SECRET-KEY" not in r.text

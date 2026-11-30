@@ -11,8 +11,8 @@ SearchMode = Literal["vector", "bm25", "hybrid", "hybrid_rerank"]
 
 def _known_values(filters: dict[str, list[str]]) -> dict[str, list[str]]:
     for key, values in filters.items():
-        if unknown := sorted(set(values) - KNOWN[key]):
-            raise ValueError(f"unknown {key} value(s): {unknown}")
+        if set(values) - KNOWN[key]:
+            raise ValueError(f"unknown {key} value: allowed are {sorted(KNOWN[key])}")  # never echo what was sent
     return filters
 
 

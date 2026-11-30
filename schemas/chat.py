@@ -14,7 +14,7 @@ class ChatRequest(BaseModel):
     profile: Profile | None = None
     profile_confirmed: bool = False
     intake: Literal["winter", "summer"] | None = None
-    starting_year: int | None = None
+    starting_year: int | None = Field(default=None, ge=2000, le=2100)
     # text the student pasted (a programme page, say): one unverified passage for one-shot, never cached, logged or
     # escalated to the agent. Its length limit (generation.user_source_max_chars) is checked by the route
     user_source: str | None = None

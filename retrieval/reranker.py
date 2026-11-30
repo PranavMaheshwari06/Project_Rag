@@ -6,6 +6,8 @@ activation happens to be."""
 import numpy as np
 from torch.nn import Identity
 
+from retrieval.embeddings import MODEL_LOCK
+
 
 class Reranker:
     def __init__(self, model_name: str, batch_size: int = 8):
@@ -15,21 +17,24 @@ class Reranker:
 
     def _load(self):
         if self._model is None:
-            from sentence_transformers import CrossEncoder
+            with MODEL_LOCK:  # see retrieval.embeddings
+                if self._model is None:
+                    from sentence_transformers import CrossEncoder
 
-            self._model = CrossEncoder(self.model_name, device="cpu", max_length=512)
+                    self._model = CrossEncoder(self.model_name, device="cpu", max_length=512)
         return self._model
 
     def score(self, query: str, texts: list[str]) -> list[float]:
         if not texts:
             return []
         model = self._load()
-        logits = model.predict(
-            [(query, t) for t in texts],
-            batch_size=self.batch_size,
-            activation_fct=Identity(),  # raw logits; sigmoid applied once, below
-            convert_to_numpy=True,
-            show_progress_bar=False,
-        )
+        with MODEL_LOCK:
+            logits = model.predict(
+                [(query, t) for t in texts],
+                batch_size=self.batch_size,
+                activation_fct=Identity(),  # raw logits; sigmoid applied once, below
+                convert_to_numpy=True,
+                show_progress_bar=False,
+            )
         logits = np.asarray(logits, dtype=np.float64).reshape(-1)
         return [float(p) for p in 1.0 / (1.0 + np.exp(-logits))]

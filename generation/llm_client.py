@@ -94,8 +94,9 @@ class LLMClient:
             return text
         if rejected:
             raise UpstreamError("the language model rejected the request")
-        if any(until > _now() for until in self._benched.values()):
-            log.warning("llm: no model answered; benched until %s", sorted(round(u - _now()) for u in self._benched.values()))
+        benched = list(self._benched.values())  # a copy: another request's thread may bench a model meanwhile
+        if any(until > _now() for until in benched):
+            log.warning("llm: no model answered; benched until %s", sorted(round(u - _now()) for u in benched))
             raise UpstreamError("the language model's quota is used up for now, try again later")
         raise UpstreamError("the language model is unavailable right now, try again later")
 

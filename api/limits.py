@@ -3,7 +3,8 @@ second worker would double the allowance (fine for one container; a shared store
 
 - Per-client request windows (per minute and per day), a stricter pair for the routes that call the LLM.
 - A global daily LLM-call cap: the cost ceiling in code, so spend stops whatever the provider budget alert does.
-  It is enforced per provider request (see `DailyCap.take`), so a request that reaches it is cut off mid-way.
+  It is enforced per provider request (see `Limits.take_call`), so a request that reaches it is cut off mid-way;
+  each client may spend only `llm_calls_per_client` of it, so one client cannot use it up for everyone.
 - Body-size cap: a POST must declare its length and stay under `serve.max_body_bytes`; chunked bodies are refused.
 - Client address: the socket address, or the header named by `serve.client_ip_header` when a trusted edge
   (Cloudflare, a proxy) sets it. IPv6 is keyed by its /64. Counters hold only a salted hash of it; it is never logged.
@@ -99,8 +100,16 @@ class Limits:
         self.llm = Window(cfg.llm_per_minute, cfg.llm_per_day)
         self.feedback = Window(cfg.feedback_per_day, cfg.feedback_per_day)
         self.cap = DailyCap(cfg.daily_llm_calls)
+        self.client_calls = Window(cfg.llm_calls_per_client, cfg.llm_calls_per_client)  # a per-day share only
         self.ip_header = cfg.client_ip_header
         self.deadline_s = cfg.request_deadline_s
+
+
+    def take_call(self, key: str) -> None:
+        """Before every provider request: the global cap, then this client's share of it, then spend both."""
+        self.cap.check()
+        self.client_calls.hit(key)
+        self.cap.take()
 
 
 def client_ip(request: Request) -> str:

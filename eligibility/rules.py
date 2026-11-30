@@ -14,7 +14,6 @@ import hashlib
 import json
 from datetime import date
 from decimal import Decimal
-from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -242,13 +241,13 @@ def uncited_quotes(rules: RuleSet, record: dict) -> list[tuple[str, str, str]]:
 
 
 def record_tier(settings: Settings, slug: str) -> Literal["human", "second_pass"]:
-    wrapper = json.loads((Path(settings.paths.verified_dir) / f"{slug}.json").read_text(encoding="utf-8"))
+    wrapper = json.loads((settings.resolve(settings.paths.verified_dir) / f"{slug}.json").read_text(encoding="utf-8"))
     return wrapper["tier"]
 
 
 def load_ruleset(settings: Settings, slug: str) -> tuple[RuleSet, bool]:
     """Return the rules and whether they are stale against the verified record."""
     rules = RuleSet.model_validate_json(
-        (Path(settings.paths.rules_dir) / f"{slug}.json").read_text(encoding="utf-8"))
-    wrapper = json.loads((Path(settings.paths.verified_dir) / f"{slug}.json").read_text(encoding="utf-8"))
+        (settings.resolve(settings.paths.rules_dir) / f"{slug}.json").read_text(encoding="utf-8"))
+    wrapper = json.loads((settings.resolve(settings.paths.verified_dir) / f"{slug}.json").read_text(encoding="utf-8"))
     return rules, rules.record_sha256 != record_hash(wrapper["record"])

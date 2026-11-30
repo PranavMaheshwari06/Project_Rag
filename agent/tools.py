@@ -10,7 +10,6 @@ import logging
 from datetime import date
 from decimal import Decimal
 from functools import cached_property
-from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -83,12 +82,12 @@ class Toolbox:
     @cached_property
     def programmes(self) -> list[str]:
         """Slugs with both a verified record and a rule file; never a path from the model."""
-        rules = {p.stem for p in Path(self.settings.paths.rules_dir).glob("*.json")}
-        return sorted(p.stem for p in Path(self.settings.paths.verified_dir).glob("*.json") if p.stem in rules)
+        rules = {p.stem for p in self.settings.resolve(self.settings.paths.rules_dir).glob("*.json")}
+        return sorted(p.stem for p in self.settings.resolve(self.settings.paths.verified_dir).glob("*.json") if p.stem in rules)
 
     @cached_property
     def _sources(self) -> dict[str, tuple[str, str]]:
-        entries = load_registry(Path(self.settings.paths.registry_path))
+        entries = load_registry(self.settings.resolve(self.settings.paths.registry_path))
         return {e.id: (str(e.url), e.title or e.id) for e in entries}
 
     def call(self, name: str, args: dict) -> ToolResult:
@@ -117,7 +116,7 @@ class Toolbox:
                           data={"hits": len(hits), "doc_ids": [h.chunk.doc_id for h in hits]})
 
     def _record(self, slug: str) -> dict:
-        path = Path(self.settings.paths.verified_dir) / f"{slug}.json"
+        path = self.settings.resolve(self.settings.paths.verified_dir) / f"{slug}.json"
         return json.loads(path.read_text(encoding="utf-8"))
 
     def _evidence(self, chunk_id: str, doc_id: str, title: str, section: str, text: str) -> Chunk:

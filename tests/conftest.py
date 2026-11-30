@@ -44,7 +44,7 @@ def built_corpus(tmp_path_factory):
     build_indexes(settings)
     yield stats
     get_settings.cache_clear()
-    dependencies.get_retrieval_pipeline.cache_clear()
+    dependencies.reset_pipeline()
 
 
 @pytest.fixture(scope="module")
@@ -54,6 +54,6 @@ def client(built_corpus):
     from api import dependencies
     from api.main import create_app
 
-    dependencies.get_retrieval_pipeline.cache_clear()
+    dependencies.reset_pipeline()
     with TestClient(create_app()) as tc:
         yield tc

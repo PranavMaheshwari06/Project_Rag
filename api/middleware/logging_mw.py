@@ -12,9 +12,13 @@ route crashed (status 500), so a failing request is not invisible."""
 
 import logging
 import time
+import traceback
+from pathlib import Path
 
 from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import JSONResponse
 
+from api.limits import client_key
 from core.logging import log_event
 from core.metrics import request_deadline, track_usage
 
@@ -22,7 +26,7 @@ log = logging.getLogger("api.access")
 
 # ponytail: add a name here only when a route needs it; never a value that carries user text or a profile
 _LOGGABLE = {"mode", "refused", "refusal_reason", "stages", "query_len", "n_targets", "text_len", "user_source_len",
-             "cached"}
+             "cached", "error", "at"}
 
 
 def trace(request, **fields) -> None:
@@ -39,10 +43,17 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         limits = request.app.state.limits
         request.state.trace = {}
         status = 500  # what an unhandled error in the route becomes
-        with track_usage(on_call=limits.cap.take) as usage, request_deadline(time.monotonic() + limits.deadline_s):
+        key = client_key(request)
+        with track_usage(on_call=lambda: limits.take_call(key)) as usage, request_deadline(time.monotonic() + limits.deadline_s):
             try:
                 response = await call_next(request)
                 status = response.status_code
+            except Exception as e:  # unexpected: a JSON 500 with the request id, inside CORS; the message may carry
+                # what the student sent, so the log gets the type and the place only (as api/stream.py does)
+                places = [f"{Path(f.filename).name}:{f.lineno} {f.name}" for f in traceback.extract_tb(e.__traceback__)]
+                request.state.trace.update(error=type(e).__name__, at=places[-3:])
+                response = JSONResponse(status_code=500, content={
+                    "detail": "internal error", "request_id": getattr(request.state, "request_id", "-")})
             finally:
                 path = request.url.path if request.url.path in request.app.state.known_paths else "unmatched"
                 log_event(
