@@ -16,8 +16,10 @@ os.environ["GEMINI_API_KEY"] = ""
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def built_corpus(tmp_path_factory):
+    """Repoints the shared cached settings for one test module, then drops them so later modules get a clean copy."""
+    from api import dependencies
     from core.config import get_settings
     from ingestion.pipeline import run_ingestion
     from retrieval.pipeline import build_indexes
@@ -40,10 +42,12 @@ def built_corpus(tmp_path_factory):
     settings.evaluation.audit_path = str(tmp / "audit.json")
     stats = run_ingestion(settings)
     build_indexes(settings)
-    return stats
+    yield stats
+    get_settings.cache_clear()
+    dependencies.get_retrieval_pipeline.cache_clear()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def client(built_corpus):
     from fastapi.testclient import TestClient
 
