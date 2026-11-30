@@ -1,13 +1,14 @@
 from fastapi import APIRouter, Depends, Request
 
 from api.dependencies import require_admin, reset_pipeline
+from api.limits import limit_any
 from core.config import get_settings
 from core.metrics import StageTimer
 from ingestion.pipeline import run_ingestion
 from retrieval.pipeline import build_indexes
 from schemas.ingest import IngestRequest, IngestResponse
 
-router = APIRouter(dependencies=[Depends(require_admin)])
+router = APIRouter(dependencies=[Depends(limit_any), Depends(require_admin)])  # limited: no free token guessing
 
 
 @router.post("/ingest", response_model=IngestResponse)

@@ -7,13 +7,13 @@ router = APIRouter()
 
 
 @router.get("/health")
-def health():
+async def health():  # async: never waits behind the LLM routes in the thread pool
     """Liveness: the process answers. Never checks data, so a platform does not restart a container that is only not ready."""
     return {"status": "ok"}
 
 
 @router.get("/ready")
-def ready():
+async def ready():
     """Readiness: 503 until the corpus and both indexes exist, so no traffic reaches an app that cannot answer."""
     settings = get_settings()
     index_dir = settings.resolve(settings.paths.index_dir)

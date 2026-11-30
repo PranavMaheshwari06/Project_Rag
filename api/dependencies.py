@@ -4,6 +4,7 @@ indexes."""
 
 import hmac
 import os
+import threading
 from functools import lru_cache
 
 from fastapi import Header, HTTPException
@@ -13,9 +14,20 @@ from generation.llm_client import LLMClient
 from retrieval.pipeline import RetrievalPipeline, build_pipeline
 
 
+_BUILD_LOCK = threading.Lock()
+
+
 @lru_cache
-def get_retrieval_pipeline() -> RetrievalPipeline:
+def _pipeline() -> RetrievalPipeline:
     return build_pipeline(get_settings())
+
+
+def get_retrieval_pipeline() -> RetrievalPipeline:
+    """One pipeline per process. lru_cache alone lets every cold concurrent request build its own (indexes and
+    models loaded once per request); the lock makes the others wait for the first."""
+    with _BUILD_LOCK:
+        return _pipeline()
+
 
 
 @lru_cache
@@ -24,7 +36,7 @@ def get_llm_client() -> LLMClient:
 
 
 def reset_pipeline() -> None:
-    get_retrieval_pipeline.cache_clear()
+    _pipeline.cache_clear()
 
 
 def require_admin(authorization: str | None = Header(default=None)) -> None:

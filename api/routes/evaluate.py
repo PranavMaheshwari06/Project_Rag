@@ -1,11 +1,13 @@
 from fastapi import APIRouter, Depends
 
+from api.limits import limit_any
+
 from api.dependencies import require_admin
 from core.config import get_settings
 from evaluation.runner import run_benchmark
 from schemas.eval import BenchmarkResult
 
-router = APIRouter(dependencies=[Depends(require_admin)])
+router = APIRouter(dependencies=[Depends(limit_any), Depends(require_admin)])  # limited: no free token guessing
 
 
 @router.post("/evaluate", response_model=BenchmarkResult)

@@ -139,6 +139,9 @@ class ServeCfg(BaseModel):
     llm_per_minute: int = 6
     llm_per_day: int = 60
     daily_llm_calls: int = 300  # global cost ceiling per UTC day, provider requests; env DAILY_LLM_CALL_CAP
+    # one client's share of daily_llm_calls, in provider requests: llm_per_day counts requests, and an agent request
+    # can make 8 calls, so without this one client could spend the whole cap (60 x 8 > 300)
+    llm_calls_per_client: int = 60
     max_body_bytes: int = 102_400  # a pasted text is at most eligibility.parse_max_chars (16,000)
     request_deadline_s: float = 120.0  # no LLM attempt starts after this, per request
     # name of the header the trusted edge sets with the client address (CF-Connecting-IP, X-Forwarded-For);

@@ -15,7 +15,10 @@ from core.logging import setup_logging
 
 def create_app() -> FastAPI:
     setup_logging()
-    app = FastAPI(title="Germany Masters Eligibility Assistant", version="0.1.0")
+    # no /docs, /redoc or /openapi.json on a public demo: the schema would list the admin routes, which are meant
+    # not to exist without ADMIN_TOKEN (docs/production-layer-spec.md documents the API instead)
+    app = FastAPI(title="Germany Masters Eligibility Assistant", version="0.1.0",
+                  docs_url=None, redoc_url=None, openapi_url=None)
 
     cfg = get_settings().serve
     app.state.limits = Limits(cfg)  # counters live per app, so every test app starts at zero
@@ -44,7 +47,8 @@ def create_app() -> FastAPI:
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(request: Request, exc: RequestValidationError):
         # FastAPI's default echoes the request body: a profile must never come back in an error
-        errors = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
+        # loc stops at the field: a deeper element can be a key the student typed (a subject_credits area)
+        errors = [{"loc": e["loc"][:3], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
         return JSONResponse(
             status_code=422,
             content={"detail": errors, "request_id": getattr(request.state, "request_id", "-")},

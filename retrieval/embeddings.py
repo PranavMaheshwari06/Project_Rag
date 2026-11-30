@@ -2,10 +2,19 @@
 deferred so modules that only need pure logic (chunker, RRF, tests) never pull
 in torch."""
 
+import threading
+
 import numpy as np
 
 # bge models want this prefix on queries but not on passages
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
+# One lock for every model load and every model call in the process (load test, 2026-11-30):
+# - loads: transformers builds weights on a process-wide meta device, so two loads at once (25 cold API requests, or
+#   embedder and reranker together) left broken models behind;
+# - calls: torch already uses every core for one forward pass, so parallel calls add no throughput, only activation
+#   memory (25 concurrent reranks were OOM-killed at 4 GB). Requests queue here instead.
+# ponytail: one lock per process; a second worker or a GPU would want a pool sized to the hardware
+MODEL_LOCK = threading.Lock()
 
 
 class Embedder:
@@ -16,20 +25,23 @@ class Embedder:
 
     def _load(self):
         if self._model is None:
-            from sentence_transformers import SentenceTransformer
+            with MODEL_LOCK:
+                if self._model is None:
+                    from sentence_transformers import SentenceTransformer
 
-            self._model = SentenceTransformer(self.model_name, device="cpu")
+                    self._model = SentenceTransformer(self.model_name, device="cpu")
         return self._model
 
     def encode_passages(self, texts: list[str]) -> np.ndarray:
         model = self._load()
-        vectors = model.encode(
-            texts,
-            batch_size=self.batch_size,
-            normalize_embeddings=True,
-            convert_to_numpy=True,
-            show_progress_bar=False,
-        )
+        with MODEL_LOCK:
+            vectors = model.encode(
+                texts,
+                batch_size=self.batch_size,
+                normalize_embeddings=True,
+                convert_to_numpy=True,
+                show_progress_bar=False,
+            )
         return vectors.astype(np.float32)
 
     def count_truncated(self, texts: list[str]) -> int:
