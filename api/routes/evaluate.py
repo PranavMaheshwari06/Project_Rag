@@ -7,7 +7,7 @@ from core.config import get_settings
 from evaluation.runner import run_benchmark
 from schemas.eval import BenchmarkResult
 
-router = APIRouter(dependencies=[Depends(limit_any), Depends(require_admin)])  # limited: no free token guessing
+router = APIRouter(dependencies=[Depends(limit_any), Depends(require_admin)], include_in_schema=False)  # limited: no free token guessing
 
 
 @router.post("/evaluate", response_model=BenchmarkResult)

@@ -19,7 +19,7 @@ jobs:
           tests/test_extraction_eval.py tests/test_review.py tests/test_validate_gold.py
           tests/test_refusal_eval.py tests/test_eval_runner.py tests/test_llm_client.py
           tests/test_rule_inventory.py tests/test_retrieval_filters.py tests/test_ablation.py tests/test_eligibility_*.py
-          tests/test_agent.py tests/test_agent_eval.py tests/test_llm_refusal_eval.py tests/test_publish_rule.py tests/test_prod_*.py tests/test_coverage.py tests/test_model_load.py tests/test_parse_eval.py
+          tests/test_agent.py tests/test_agent_eval.py tests/test_llm_refusal_eval.py tests/test_publish_rule.py tests/test_prod_*.py tests/test_coverage.py tests/test_model_load.py tests/test_parse_eval.py tests/test_api_programmes.py tests/test_api_next_steps.py tests/test_openapi.py
       - run: python scripts/validate_rule_inventory.py
       - run: python scripts/check_eligibility.py --validate
       # eligibility cases run live; the committed eval numbers must stay inside evaluation/gate_floors.json

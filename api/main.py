@@ -10,7 +10,7 @@ from api.limits import BodyLimitMiddleware, Limits
 from api.middleware.logging_mw import RequestLoggingMiddleware
 from api.middleware.request_id import RequestIdMiddleware
 from api.middleware.security_headers import SecurityHeadersMiddleware
-from api.routes import answer, chat, eligibility, evaluate, feedback, health, ingest, search
+from api.routes import answer, chat, eligibility, evaluate, feedback, health, ingest, next_steps, programmes, search
 from core.config import get_settings
 from core.exceptions import AppError
 from core.logging import setup_logging
@@ -68,7 +68,7 @@ def create_app() -> FastAPI:
         )
 
     feedback.purge()  # a restart removes feedback notes past their retention period
-    modules = (health, search, answer, chat, ingest, evaluate, eligibility, feedback)
+    modules = (health, search, answer, chat, ingest, evaluate, eligibility, feedback, next_steps, programmes)
     for module in modules:
         app.include_router(module.router)
     # the access log names a path only if it is one of ours; anything else was chosen by the client

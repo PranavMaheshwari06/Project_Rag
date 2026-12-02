@@ -94,7 +94,18 @@ def auto_events(body: ChatRequest, request: Request, cache: TTLCache | None) -> 
             yield name, data
 
 
-@router.post("/chat/stream")
+SSE_EVENTS = """Server-sent events: each is `event: <name>` plus one `data:` line of JSON. Events, in order:
+- `sources` (one-shot only): `{chunks: [{chunk_id, doc_id, title, section_path, url, rerank_score}]}`
+- `escalated` (`auto` only, before the agent runs): `{refusal_reason}`
+- `step` (agent only, one per tool call): the tool call and its result summary
+- `answer` (always last on success): `{answered_by, text, refused, refusal_reason, citations, cached,
+  used_pasted_text, coverage, usage}`
+- `error` (ends the stream instead of `answer`): `{detail}`, a fixed message that never echoes the question
+Full contract: docs/production-layer-spec.md."""
+
+
+@router.post("/chat/stream", responses={200: {
+    "description": SSE_EVENTS, "content": {"text/event-stream": {"schema": {"type": "string"}}}}})
 def chat_stream(body: ChatRequest, request: Request):
     trace(request, mode=body.mode, query_len=len(body.query))
     if body.user_source is not None:
