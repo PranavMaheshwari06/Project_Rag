@@ -4,7 +4,7 @@ files (gaps, deadlines) and the registry's stage pages. A date is given only whe
 for that intake and year; a step several programmes share is listed once, naming them."""
 
 import json
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
@@ -21,12 +21,13 @@ STAGES: list[Stage] = ["before_applying", "visa_document", "visa_funds", "arriva
 KINDS = ["requirement", "deadline", "page"]  # order inside a stage
 NO_DATE = "no date published"
 BY_GROUP = "depends on citizenship or degree country: the source gives one date per group"
+SLUG_MAX = 100  # longest programme slug is 65 characters; an unknown one is echoed back as not_covered
 
 
 class NextStepsRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")  # no profile field is accepted, so none can be echoed or logged
 
-    slugs: list[str] = Field(min_length=1)
+    slugs: list[Annotated[str, Field(max_length=SLUG_MAX)]] = Field(min_length=1)
     intake: Literal["winter", "summer"]
     starting_year: int = Field(ge=2000, le=2100)
     gaps: dict[str, list[str]] = {}  # slug -> rule ids the report marked does_not_meet or unknown
@@ -102,11 +103,14 @@ def next_steps(body: NextStepsRequest, request: Request) -> NextStepsResponse:
         return [Source(doc_id=c.doc_id, quote=c.quote, url=urls.get(c.doc_id)) for c in rule.citations]
 
     universities: dict[str, list[str]] = {}
+    stale_slugs: list[str] = []
     not_covered = [s for s in slugs if s not in covered]
     for slug in (s for s in slugs if s in covered):
         record = json.loads((verified / f"{slug}.json").read_text(encoding="utf-8"))["record"]
         universities.setdefault(record["university"], []).append(slug)
-        rules, _ = load_ruleset(settings, slug)
+        rules, stale = load_ruleset(settings, slug)
+        if stale:
+            stale_slugs.append(slug)
         gaps = set(body.gaps.get(slug, []))
         if gaps - {r.id for r in rules.rules}:
             raise BadRequestError("a requirement id is not one of this programme's rules")  # never echo it
@@ -137,4 +141,6 @@ def next_steps(body: NextStepsRequest, request: Request) -> NextStepsResponse:
     for s in ordered:
         s.programmes.sort()
     notices = [f"{s} is not covered yet: no steps are borrowed from a similar programme." for s in not_covered]
+    notices += [f"{s}: the official page changed and its rules are being re-reviewed; check the dates on the "
+                "official page before relying on them." for s in stale_slugs]
     return NextStepsResponse(steps=ordered, not_covered=not_covered, notices=notices)
