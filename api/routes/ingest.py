@@ -8,7 +8,7 @@ from ingestion.pipeline import run_ingestion
 from retrieval.pipeline import build_indexes
 from schemas.ingest import IngestRequest, IngestResponse
 
-router = APIRouter(dependencies=[Depends(limit_any), Depends(require_admin)])  # limited: no free token guessing
+router = APIRouter(dependencies=[Depends(limit_any), Depends(require_admin)], include_in_schema=False)  # limited: no free token guessing
 
 
 @router.post("/ingest", response_model=IngestResponse)
