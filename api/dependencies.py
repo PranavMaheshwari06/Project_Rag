@@ -39,10 +39,21 @@ def reset_pipeline() -> None:
     _pipeline.cache_clear()
 
 
+ADMIN_PATHS = {"/ingest", "/evaluate"}
+ADMIN_TOKEN_MIN = 32  # shorter is guessable within the rate limit: treated as unset
+
+
+def admin_token() -> str | None:
+    """ADMIN_TOKEN if it is long enough to use; blank, whitespace or short = unset. Read per request, not cached,
+    so a restart is not needed to change it."""
+    token = (os.environ.get("ADMIN_TOKEN") or "").strip()
+    return token if len(token) >= ADMIN_TOKEN_MIN else None
+
+
 def require_admin(authorization: str | None = Header(default=None)) -> None:
-    """Gate for /ingest and /evaluate. No ADMIN_TOKEN on the server = the routes do not exist (404),
-    so a deployed app never exposes them by accident. Read per request, not cached, so a restart is not needed to change it."""
-    token = (os.environ.get("ADMIN_TOKEN") or "").strip()  # blank or whitespace = unset, never a guessable token
+    """Gate for /ingest and /evaluate. No usable ADMIN_TOKEN on the server = the routes do not exist (404),
+    so a deployed app never exposes them by accident (api/main.py also turns their 405 into a 404)."""
+    token = admin_token()
     if not token:
         raise HTTPException(status_code=404, detail="Not Found")
     # bytes compare: hmac.compare_digest raises TypeError on non-ASCII str, which would be a 500

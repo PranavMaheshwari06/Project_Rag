@@ -1,12 +1,14 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from eligibility.profile import Profile
 from schemas.search import Filters
 
 
 class ChatRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # a misspelt field is an error, not dropped
+
     query: str = Field(min_length=1, max_length=1000)
     filters: Filters | None = None  # one-shot retrieval only; the agent chooses its own lookups
     mode: Literal["oneshot", "agent", "auto"] = "auto"  # auto: one-shot, then the agent if it refuses

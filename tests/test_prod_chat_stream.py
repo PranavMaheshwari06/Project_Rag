@@ -255,7 +255,7 @@ def test_answers_are_cached_per_mode(make):
     client.post("/chat/stream", json=ASK)
     again = events(client.post("/chat/stream", json=ASK))
     assert again[-1][1]["cached"] and again[-1][1]["usage"]["llm_calls"] == 0 and pipeline.calls == 1
-    assert client.post("/answer", json=ASK).json()["cached"]  # one-shot shares entries with /answer
+    assert client.post("/answer", json={"query": ASK["query"]}).json()["cached"]  # one-shot shares entries with /answer
     client.post("/chat/stream", json=AGENT)
     (name, data), = events(client.post("/chat/stream", json=AGENT))
     assert name == "answer" and data["cached"] and data["answered_by"] == "agent"

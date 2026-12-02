@@ -1,12 +1,14 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from schemas.common import RetrievedChunk
 from schemas.search import Filters
 
 
 class AnswerRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # a misspelt field is an error, not dropped
+
     query: str = Field(min_length=1, max_length=1000)
     filters: Filters | None = None
 

@@ -38,6 +38,7 @@
         "type": "object"
       },
       "AnswerRequest": {
+        "additionalProperties": false,
         "properties": {
           "filters": {
             "anyOf": [
@@ -172,6 +173,7 @@
         "type": "object"
       },
       "ChatRequest": {
+        "additionalProperties": false,
         "properties": {
           "filters": {
             "anyOf": [
@@ -280,6 +282,7 @@
         "type": "object"
       },
       "CheckRequest": {
+        "additionalProperties": false,
         "properties": {
           "as_of": {
             "format": "date",
@@ -314,6 +317,7 @@
           },
           "targets": {
             "items": {
+              "maxLength": 100,
               "type": "string"
             },
             "minItems": 1,
@@ -1358,6 +1362,7 @@
         "type": "object"
       },
       "ParseRequest": {
+        "additionalProperties": false,
         "properties": {
           "text": {
             "minLength": 1,
@@ -2348,6 +2353,7 @@
         "type": "object"
       },
       "SearchRequest": {
+        "additionalProperties": false,
         "properties": {
           "filters": {
             "anyOf": [
