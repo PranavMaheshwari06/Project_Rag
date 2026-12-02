@@ -1,0 +1,79 @@
+{
+  "cases": 20,
+  "facts": 180,
+  "correct": 154,
+  "wrong": 0,
+  "missing": 26,
+  "false_fills": 2,
+  "errors": 0,
+  "recall": 0.856,
+  "precision": 1.0,
+  "by_field": {
+    "citizenships": {
+      "correct": 19,
+      "wrong": 0,
+      "missing": 0
+    },
+    "degree_country": {
+      "correct": 15,
+      "wrong": 0,
+      "missing": 4
+    },
+    "degree_title": {
+      "correct": 15,
+      "wrong": 0,
+      "missing": 0
+    },
+    "degree_completed": {
+      "correct": 9,
+      "wrong": 0,
+      "missing": 10
+    },
+    "grade": {
+      "correct": 30,
+      "wrong": 0,
+      "missing": 12
+    },
+    "gre": {
+      "correct": 16,
+      "wrong": 0,
+      "missing": 0
+    },
+    "gate": {
+      "correct": 14,
+      "wrong": 0,
+      "missing": 0
+    },
+    "language": {
+      "correct": 30,
+      "wrong": 0,
+      "missing": 0
+    },
+    "german_level": {
+      "correct": 5,
+      "wrong": 0,
+      "missing": 0
+    },
+    "english_instruction_share": {
+      "correct": 1,
+      "wrong": 0,
+      "missing": 0
+    }
+  },
+  "wrong_or_false": [
+    {
+      "id": "p14",
+      "wrong": [],
+      "false_fills": [
+        "gre"
+      ]
+    },
+    {
+      "id": "p20",
+      "wrong": [],
+      "false_fills": [
+        "degree_completed"
+      ]
+    }
+  ]
+}
