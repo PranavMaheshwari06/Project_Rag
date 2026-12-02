@@ -1303,6 +1303,7 @@
           },
           "slugs": {
             "items": {
+              "maxLength": 100,
               "type": "string"
             },
             "minItems": 1,
