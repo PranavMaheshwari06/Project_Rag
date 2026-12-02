@@ -62,6 +62,9 @@ eval-eligibility:
 validate-rule-inventory:
 	$(PY) scripts/validate_rule_inventory.py $(ARGS)
 
+openapi:
+	$(PY) scripts/export_openapi.py
+
 gate:
 	$(PY) scripts/check_gate.py $(ARGS)
 
@@ -87,4 +90,4 @@ fmt:
 up:
 	docker compose up --build
 
-.PHONY: venv install crawl ingest index extract review eval ablation compare-agent eval-llm-refusal eval-parse eval-eligibility eligibility parse-profile validate-rule-inventory gate test run fmt up
+.PHONY: venv install crawl ingest index extract review eval ablation compare-agent eval-llm-refusal eval-parse eval-eligibility eligibility parse-profile validate-rule-inventory openapi gate test run fmt up
