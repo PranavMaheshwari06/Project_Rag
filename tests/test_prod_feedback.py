@@ -118,6 +118,13 @@ def test_one_client_cannot_fill_the_box(make):
     assert [client.post("/feedback", json=GOOD).status_code for _ in range(3)] == [201, 201, 429]
 
 
+def test_an_invalid_note_does_not_spend_the_daily_allowance(make):
+    client, _ = make(feedback_per_day=2)
+    bad = {**GOOD, "consent": False}
+    assert [client.post("/feedback", json=bad).status_code for _ in range(3)] == [422, 422, 422]
+    assert [client.post("/feedback", json=GOOD).status_code for _ in range(3)] == [201, 201, 429]
+
+
 def test_a_half_written_file_is_removed_at_startup(make):
     _, path = make()
     path.parent.mkdir(parents=True)

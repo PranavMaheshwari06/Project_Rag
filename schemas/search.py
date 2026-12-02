@@ -1,6 +1,6 @@
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from retrieval.filters import KNOWN
 
@@ -24,6 +24,8 @@ Filters = Annotated[
 
 
 class SearchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # a misspelt field is an error, not dropped
+
     query: str = Field(min_length=1, max_length=1000)
     mode: SearchMode = "hybrid_rerank"
     top_k: int | None = Field(default=None, ge=1, le=50)

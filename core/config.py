@@ -195,6 +195,8 @@ def load_settings(config_path: Path | None = None) -> Settings:
     origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
     if origins:
         settings.serve.cors_origins = origins
+    if any("*" in o for o in settings.serve.cors_origins):  # a deploy typo must not open the API to every site
+        raise ValueError("CORS_ORIGINS must list exact origins; a wildcard is refused")
     if cap := os.environ.get("DAILY_LLM_CALL_CAP"):
         settings.serve.daily_llm_calls = int(cap)  # a typo fails at startup, not at the first request
     settings.serve.client_ip_header = os.environ.get("CLIENT_IP_HEADER") or settings.serve.client_ip_header

@@ -9,7 +9,7 @@ import re
 from schemas.answer import Citation
 from schemas.common import Chunk
 
-CITE_RE = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
+CITE_RE = re.compile(r"\[(\d{1,6}(?:\s*,\s*\d{1,6})*)\]")  # bounded: int() refuses 4300+ digits
 
 
 def map_citations(text: str, evidence: list[Chunk]) -> tuple[str, list[Citation]]:

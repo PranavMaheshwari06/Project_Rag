@@ -29,10 +29,7 @@ def test_ready_is_503_until_corpus_and_both_indexes_exist(settings, tmp_path):
     client = TestClient(create_app())
     r = client.get("/ready")
     assert r.status_code == 503
-    assert r.json() == {
-        "ready": False, "corpus_ingested": False, "bm25_index": False,
-        "dense_index": False, "vector_backend": "memory",
-    }
+    assert r.json() == {"ready": False}  # which part is missing goes to the server log, not to the public
 
     (tmp_path / "chunks.jsonl").write_text("{}\n")
     (tmp_path / "index").mkdir()
@@ -80,19 +77,19 @@ def test_a_blank_admin_token_counts_as_unset(monkeypatch, blank):
 
 @pytest.mark.parametrize("path", ["/ingest", "/evaluate"])
 def test_admin_routes_reject_a_wrong_or_missing_token(monkeypatch, path):
-    monkeypatch.setenv("ADMIN_TOKEN", "s3cret")
+    monkeypatch.setenv("ADMIN_TOKEN", "s3cret-0123456789abcdef0123456789abcdef")
     client = TestClient(create_app())
     assert client.post(path).status_code == 401
     assert client.post(path, headers={"Authorization": "Bearer nope"}).status_code == 401
-    assert client.post(path, headers={"Authorization": "s3cret"}).status_code == 401  # no scheme
+    assert client.post(path, headers={"Authorization": "s3cret-0123456789abcdef0123456789abcdef"}).status_code == 401  # no scheme
     # non-ASCII must be a clean 401, not a TypeError 500
     assert client.post(path, headers={"Authorization": "Bearer café".encode("latin-1")}).status_code == 401
 
 
 def test_admin_token_opens_the_gate(monkeypatch):
     # a bad body is 422 behind the gate; 422 (not 401/404) proves auth passed
-    monkeypatch.setenv("ADMIN_TOKEN", "s3cret")
+    monkeypatch.setenv("ADMIN_TOKEN", "s3cret-0123456789abcdef0123456789abcdef")
     r = TestClient(create_app()).post(
-        "/ingest", headers={"Authorization": "Bearer s3cret"}, json={"rebuild_indexes": "not-a-bool"}
+        "/ingest", headers={"Authorization": "Bearer s3cret-0123456789abcdef0123456789abcdef"}, json={"rebuild_indexes": "not-a-bool"}
     )
     assert r.status_code == 422

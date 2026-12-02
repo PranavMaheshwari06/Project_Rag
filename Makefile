@@ -72,7 +72,7 @@ test:
 	$(PY) -m pytest -q
 
 run:
-	$(PY) -m uvicorn api.main:app --port 8000
+	$(PY) -m uvicorn api.main:app --port 8000 --no-server-header
 
 # needs `make ingest index` first; runs the image with no key (no model calls, no cost) and smoke-tests it over HTTP
 docker-smoke:

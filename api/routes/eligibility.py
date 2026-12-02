@@ -4,10 +4,10 @@ into an unconfirmed draft. Neither logs nor stores profile text or fields."""
 
 import logging
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from api.dependencies import get_llm_client
 from api.limits import limit_any, limit_llm
@@ -23,16 +23,19 @@ from eligibility.rules import load_ruleset, record_tier
 
 log = logging.getLogger(__name__)
 router = APIRouter()
+SLUG_MAX = 100  # longest programme slug is 65 characters; an unknown one is echoed back as not_covered
 
 
 class CheckRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # a misspelt field is an error, not dropped
+
     profile: Profile
     profile_confirmed: Literal[True]  # a parsed draft is checked only after the student confirms it
     country: str
     intake: Literal["winter", "summer"]
     starting_year: int = Field(ge=2000, le=2100)
     as_of: date
-    targets: list[str] = Field(min_length=1)
+    targets: list[Annotated[str, Field(max_length=SLUG_MAX)]] = Field(min_length=1)
 
 
 class TargetResult(BaseModel):
@@ -49,6 +52,8 @@ class CheckResponse(BaseModel):
 
 
 class ParseRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # a misspelt field is an error, not dropped
+
     text: str = Field(min_length=1)
 
 

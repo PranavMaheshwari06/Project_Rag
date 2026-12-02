@@ -13,8 +13,7 @@ def test_ready(client):
     resp = client.get("/ready")
     assert resp.status_code == 200
     body = resp.json()
-    assert body["ready"] is True
-    assert body["corpus_ingested"] is True
+    assert body == {"ready": True}  # the public body names no internals
 
 
 def test_search(client):
@@ -54,11 +53,11 @@ def test_answer(client):
     assert "generation" in body["latency_ms"]
 
 
-ADMIN = {"Authorization": "Bearer test-admin"}
+ADMIN = {"Authorization": "Bearer test-admin-0123456789abcdef0123456789ab"}
 
 
 def test_ingest(client, monkeypatch):
-    monkeypatch.setenv("ADMIN_TOKEN", "test-admin")
+    monkeypatch.setenv("ADMIN_TOKEN", "test-admin-0123456789abcdef0123456789ab")
     resp = client.post("/ingest", json={"rebuild_indexes": False}, headers=ADMIN)
     assert resp.status_code == 200
     body = resp.json()
@@ -67,7 +66,7 @@ def test_ingest(client, monkeypatch):
 
 
 def test_evaluate(client, monkeypatch):
-    monkeypatch.setenv("ADMIN_TOKEN", "test-admin")
+    monkeypatch.setenv("ADMIN_TOKEN", "test-admin-0123456789abcdef0123456789ab")
     resp = client.post("/evaluate", headers=ADMIN)
     assert resp.status_code == 200
     body = resp.json()
