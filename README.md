@@ -310,7 +310,7 @@ make eligibility ARGS="--validate --check-cache"   # rule files bound to their r
 | `POST /profile/parse` | pasted text to an unconfirmed draft profile with source spans | yes |
 | `POST /feedback` | one note about an answer, stored only with consent, kept 90 days | no |
 | `GET /health`, `GET /ready` | liveness; readiness (corpus and indexes present) | no |
-| `POST /ingest`, `POST /evaluate` | admin only; 404 unless `ADMIN_TOKEN` is set | no |
+| `POST /ingest`, `POST /evaluate` | admin only; 404 unless `ADMIN_TOKEN` (32+ characters) is set | no |
 
 <details>
 <summary>Example: POST /eligibility/check</summary>

@@ -13,15 +13,15 @@ import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 
-from api.limits import DAY, limit_feedback
+from api.limits import DAY, limit_any, spend_feedback
 from core.config import get_settings
 from core.exceptions import ServiceUnavailableError, TooManyRequestsError
 
 log = logging.getLogger(__name__)
-router = APIRouter(dependencies=[Depends(limit_feedback)])
+router = APIRouter(dependencies=[Depends(limit_any)])
 _lock = threading.Lock()  # sync routes run in a thread pool
 
 
@@ -94,7 +94,8 @@ def purge() -> None:
 
 
 @router.post("/feedback", status_code=201)
-def feedback(body: Feedback) -> dict:
+def feedback(body: Feedback, request: Request) -> dict:
+    spend_feedback(request)  # after validation: a rejected note costs no allowance
     cfg = get_settings().serve
     entry = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "answer_request_id": body.request_id,
              "doc_id": body.doc_id, "note": body.note}

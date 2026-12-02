@@ -129,7 +129,7 @@ def client_key(request: Request) -> str:
             addr = addr.ipv4_mapped or ipaddress.ip_network((addr, 64), strict=False)  # one household, one budget
         ip = str(addr)
     except ValueError:
-        pass  # not an address: used as is
+        ip = request.client.host if request.client else "-"  # junk in a forwarded header must not pick a new budget
     return hashlib.blake2b(ip.encode(), key=_SALT, digest_size=8).hexdigest()
 
 
@@ -138,9 +138,9 @@ def limit_any(request: Request) -> None:
     request.app.state.limits.any.hit(client_key(request))
 
 
-def limit_feedback(request: Request) -> None:
-    """Dependency for /feedback: the general limits, then a small daily allowance of notes."""
-    limit_any(request)
+def spend_feedback(request: Request) -> None:
+    """For /feedback, inside the route: a small daily allowance of notes, spent only by a note that passed
+    validation (the route's dependency, limit_any, has already counted the request)."""
     request.app.state.limits.feedback.hit(client_key(request))
 
 

@@ -1,7 +1,9 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class IngestRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # a misspelt field is an error, not dropped
+
     # index rebuild embeds the whole corpus, so it's opt-in
     rebuild_indexes: bool = False
 

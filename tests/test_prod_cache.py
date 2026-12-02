@@ -116,12 +116,12 @@ def test_a_zero_size_cache_is_off(make):
 
 
 def test_a_rebuild_through_ingest_empties_the_cache(make, monkeypatch):
-    monkeypatch.setenv("ADMIN_TOKEN", "t")
+    monkeypatch.setenv("ADMIN_TOKEN", "t-0123456789abcdef0123456789abcdef0123")
     monkeypatch.setattr("api.routes.ingest.run_ingestion", lambda s: {"docs": 0, "chunks": 0})
     monkeypatch.setattr("api.routes.ingest.build_indexes", lambda s: None)
     _, client, pipeline, _ = make()
     client.post("/answer", json=Q)
-    assert client.post("/ingest", json={"rebuild_indexes": True}, headers={"Authorization": "Bearer t"}).status_code == 200
+    assert client.post("/ingest", json={"rebuild_indexes": True}, headers={"Authorization": "Bearer t-0123456789abcdef0123456789abcdef0123"}).status_code == 200
     assert client.post("/answer", json=Q).json()["cached"] is False and pipeline.calls == 2
 
 
