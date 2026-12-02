@@ -90,6 +90,34 @@ def test_no_profile_field_is_accepted_echoed_or_logged(client, caplog):
     assert ok.status_code == 200 and SENTINEL not in caplog.text
 
 
+def test_a_programme_whose_record_changed_after_review_gets_a_notice(monkeypatch, tmp_path):
+    import json
+
+    import api.routes.next_steps as route
+
+    s = load_settings()
+    verified = tmp_path / "verified"
+    verified.mkdir()
+    for f in s.resolve(s.paths.verified_dir).glob("*.json"):
+        (verified / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+    wrapper = json.loads((verified / f"{TUM_INF}.json").read_text(encoding="utf-8"))
+    wrapper["record"]["programme"] += " (edited)"
+    (verified / f"{TUM_INF}.json").write_text(json.dumps(wrapper), encoding="utf-8")
+    s.paths.verified_dir = str(verified)
+    monkeypatch.setattr(route, "get_settings", lambda: s)
+    body = TestClient(create_app()).post("/next-steps", json={
+        "slugs": [TUM_INF, TUM_DEA], "intake": "winter", "starting_year": 2027}).json()
+    stale = [n for n in body["notices"] if "re-reviewed" in n]
+    assert len(stale) == 1 and TUM_INF in stale[0]
+    assert body["steps"]  # the cited steps stay; the notice says to check the dates on the official page
+
+
+def test_a_slug_is_bounded_before_it_can_be_echoed(client):
+    assert post(client, slugs=["x" * 100]).json()["not_covered"] == ["x" * 100]
+    r = post(client, slugs=["x" * 101])
+    assert r.status_code == 422 and "x" * 101 not in r.text
+
+
 def test_rate_limited_like_the_other_read_routes(client):
     client[1].state.limits.any = Window(per_minute=1, per_day=100)
     assert post(client).status_code == 200
