@@ -50,6 +50,9 @@ compare-agent:
 eval-llm-refusal:
 	$(PY) scripts/llm_refusal.py $(ARGS)
 
+eval-parse:
+	$(PY) scripts/parse_eval.py $(ARGS)
+
 ablation:
 	$(PY) scripts/run_ablation.py
 
@@ -84,4 +87,4 @@ fmt:
 up:
 	docker compose up --build
 
-.PHONY: venv install crawl ingest index extract review eval ablation compare-agent eval-llm-refusal eval-eligibility eligibility parse-profile validate-rule-inventory gate test run fmt up
+.PHONY: venv install crawl ingest index extract review eval ablation compare-agent eval-llm-refusal eval-parse eval-eligibility eligibility parse-profile validate-rule-inventory gate test run fmt up
