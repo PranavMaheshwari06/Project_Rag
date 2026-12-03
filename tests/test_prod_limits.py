@@ -84,6 +84,16 @@ def test_over_the_minute_limit_is_429_with_retry_after_and_resets(make, clock):
     assert not any("testclient" in key for key in app.state.limits.any._hits)
 
 
+def test_a_page_on_another_origin_can_read_the_wait_time(make):
+    origin = "http://localhost:5173"
+    _, client = make(rate_per_minute=1, cors_origins=[origin])
+    client.post("/search", json=SEARCH, headers={"Origin": origin})
+    r = client.post("/search", json=SEARCH, headers={"Origin": origin})
+    assert r.status_code == 429 and r.headers["access-control-allow-origin"] == origin
+    # Retry-After is not CORS-safelisted: unless it is exposed, a browser hides it from the page
+    assert "retry-after" in r.headers["access-control-expose-headers"].lower()
+
+
 def test_the_day_limit_says_demo_quota_and_resets_at_utc_midnight(make, clock):
     _, client = make(rate_per_minute=100, rate_per_day=2)
     assert client.post("/search", json=SEARCH).status_code == 200

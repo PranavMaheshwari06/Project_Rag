@@ -33,7 +33,7 @@ chat UI calls. `POST /answer` stays as the plain JSON version of one-shot.
 | status | when |
 |---|---|
 | 422 | invalid request (including a profile without `profile_confirmed: true`, blank `user_source`, or `user_source` with a profile or `mode: "agent"`) |
-| 429 | per-client limit or the global daily LLM-call cap; body `{"detail", "request_id"}`, header `Retry-After` |
+| 429 | per-client limit or the global daily LLM-call cap; body `{"detail", "request_id"}`, header `Retry-After` (readable by a page on an allowed origin, like `x-request-id`) |
 | 400 / 411 / 413 | pasted text over its limit, a malformed `Content-Length`, a missing one, or a body over the size cap |
 
 ## Pasted text

@@ -36,7 +36,9 @@ def create_app() -> FastAPI:
         allow_origins=get_settings().serve.cors_origins,  # never a wildcard: core.config refuses one at startup
         allow_methods=["GET", "POST"],  # what the UI sends; no credentials, so no cookie rides along
         allow_headers=["content-type"],
-        expose_headers=["x-request-id"],  # the UI needs an answer's id to send or delete feedback about it
+        # x-request-id: the UI needs an answer's id to send or delete feedback about it.
+        # Retry-After: the UI shows how long to wait after a 429; browsers hide it from a page unless exposed
+        expose_headers=["x-request-id", "Retry-After"],
     )
     app.add_middleware(SecurityHeadersMiddleware)  # outermost: preflights and middleware rejections get them too
 
