@@ -1,0 +1,6 @@
+event: sources
+data: {"chunks": [{"chunk_id": "c1", "doc_id": "de/tum/fees-1", "title": "Fees and charges (1)", "section_path": "Semester fee", "url": "https://www.tum.de/en/fees-1", "rerank_score": 0.9}, {"chunk_id": "c2", "doc_id": "de/tum/fees-2", "title": "Fees and charges (2)", "section_path": "Semester fee", "url": "https://www.tum.de/en/fees-2", "rerank_score": 0.9}]}
+
+event: answer
+data: {"answered_by": "oneshot", "text": "The semester fee is 85 EUR [3].", "refused": false, "refusal_reason": null, "citations": [{"marker": 3, "chunk_id": "user-source", "url": "", "title": "Pasted by you (user-provided, not verified)", "section_path": "pasted text"}], "cached": false, "used_pasted_text": true, "coverage": null, "usage": {"llm_calls": 1, "prompt_tokens": 0, "completion_tokens": 0, "model": null}}
+

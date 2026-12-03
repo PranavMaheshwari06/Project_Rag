@@ -57,6 +57,8 @@ CASES: dict[str, tuple[list[dict], float, tuple[str, ...], bool]] = {
     "oneshot-answered": ([{"query": FEE, "mode": "oneshot"}], 0.9, ("The semester fee is 85 EUR [1].",), True),
     "oneshot-cached": ([{"query": FEE, "mode": "oneshot"}] * 2, 0.9, ("The semester fee is 85 EUR [1].",), True),
     "oneshot-gate-refusal": ([{"query": FEE, "mode": "oneshot"}], 0.01, (), True),
+    "oneshot-pasted": ([{"query": FEE, "mode": "oneshot", "user_source": "The semester fee at TUM is 85 EUR."}], 0.9,
+                       ("The semester fee is 85 EUR [3].",), True),
     "oneshot-no-key": ([{"query": FEE, "mode": "oneshot"}], 0.9, (), False),
     "auto-escalated": ([{"query": FEE}], 0.9, (REFUSAL_TEXT, SEARCH, FINAL), True),
     "agent-answered": ([{"query": FEE, "mode": "agent"}], 0.9, (SEARCH, FINAL), True),
