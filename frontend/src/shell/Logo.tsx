@@ -1,9 +1,9 @@
-// Logo B, "Threshold" (Q-L, 2026-12-03): your score as a bar stopping short of the university's minimum line.
+// Logo A, "The gap" (Q-L, changed from B to A on 2026-12-03): you on the left, the requirement on the right, the gap between.
 export default function Logo() {
   return (
     <svg className="logo" viewBox="0 0 32 32" aria-hidden="true">
-      <rect className="logo-bar" x="3" y="13" width="18" height="6" rx="3" />
-      <rect className="logo-line" x="25" y="5" width="4" height="22" rx="2" />
+      <polygon className="logo-you" points="4,5 19,5 11,27 4,27" />
+      <polygon className="logo-req" points="23,5 28,5 28,27 15,27" />
     </svg>
   )
 }

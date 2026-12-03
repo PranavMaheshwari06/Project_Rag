@@ -39,8 +39,8 @@
   text-decoration: none;
 }
 .logo { width: var(--logo); height: var(--logo); flex: none; }
-.logo-bar { fill: var(--fg); }
-.logo-line { fill: var(--hl); }
+.logo-you { fill: var(--fg); }
+.logo-req { fill: var(--hl); }
 .wordmark { font-size: var(--fs-24); line-height: 1; color: var(--fg); }
 .wordmark-de { color: var(--faint); }
 
