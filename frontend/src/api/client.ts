@@ -3,7 +3,7 @@
 import * as z from 'zod/mini'
 import { DEFAULT_API_BASE } from '../../csp'
 import type { components } from './schema'
-import { answerEvent, errorBody, errorEvent, escalatedEvent, programmes, readiness, sourcesEvent, stepEvent } from './schemas'
+import { answerEvent, checkResponse, errorBody, errorEvent, escalatedEvent, programmes, readiness, sourcesEvent, stepEvent } from './schemas'
 import { readSse, SseError } from './sse'
 
 // a production build refuses to run without VITE_API_BASE (vite.config.ts); the default is for the dev server
@@ -142,6 +142,10 @@ export async function getJson<T>(path: string, schema: z.ZodMiniType<T>, opts?: 
 }
 
 export const getProgrammes = (opts?: RequestOptions) => getJson('/programmes', programmes, opts)
+
+/** The engine's verdicts for a confirmed profile; no LLM, so it answers in milliseconds once the server is awake. */
+export const postCheck = (body: components['schemas']['CheckRequest'], opts?: Omit<RequestOptions, 'body' | 'method'>) =>
+  request('/eligibility/check', { ...opts, method: 'POST', body }, (res) => parsed(res, checkResponse))
 
 /** /ready answers 503 with the same body while it is not ready: both are a stage, not an error. */
 export async function getReady(opts?: RequestOptions): Promise<z.infer<typeof readiness>> {

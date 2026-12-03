@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
-import { ApiError, API_BASE, chatStream, getProgrammes, getReady, parseRetryAfter, request } from './client'
+import { ApiError, API_BASE, chatStream, getProgrammes, getReady, parseRetryAfter, postCheck, request } from './client'
+import demo from '../generated/demo/india-cs.json'
 import { useCountdown } from './useCountdown'
 import oneshot from '../../fixtures/chat/oneshot-answered.sse?raw'
 
@@ -201,5 +202,29 @@ describe('chat stream', () => {
     })()
     await expect(run).rejects.toMatchObject({ kind: 'aborted' })
     expect(seen).toEqual(['error'])
+  })
+})
+
+describe('eligibility check', () => {
+  const body = {
+    profile: { schema_version: 'profile-v5' as const, degree_country: 'India' }, profile_confirmed: true as const,
+    country: 'Germany', intake: 'winter' as const, starting_year: 2027, as_of: '2026-12-03', targets: ['tum-m-sc-informatics'],
+  }
+
+  it('posts the request and reads a real engine response (the bundled demo, written by the backend)', async () => {
+    const fetchFn = stubFetch(() => json(demo))
+    const res = await postCheck(body)
+    expect(res.results.map((r) => r.slug)).toEqual(demo.results.map((r) => r.slug))
+    const [url, init] = fetchFn.mock.calls[0]
+    expect(url).toBe(`${API_BASE}/eligibility/check`)
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(init.body as string)).toEqual(body)
+  })
+
+  it('refuses a response whose verdict is not one the UI knows', async () => {
+    const broken = structuredClone(demo)
+    ;(broken.results[0].report.criteria[0] as { verdict: string }).verdict = 'probably'
+    stubFetch(() => json(broken))
+    await expect(postCheck(body)).rejects.toMatchObject({ kind: 'bad_response' })
   })
 })

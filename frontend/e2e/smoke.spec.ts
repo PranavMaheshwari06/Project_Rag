@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 
 const ROUTES = ['/', '/check', '/ask', '/example', '/tracker', '/trust', '/technical', '/nope']
 // the build points at this API (`VITE_API_BASE=http://localhost:8000 npm run build`); every test answers /ready itself
@@ -128,6 +129,25 @@ test('Check: a reload keeps the programmes (URL) and what was typed (tab storage
   expect(await page.evaluate(() => (window as unknown as { firstValue?: string }).firstValue)).toBe('India')
   await expect(page.getByRole('button', { name: 'Remove Technical University of Munich M.Sc. Informatics' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Summer', pressed: true })).toBeVisible()
+})
+
+test('Check: submitting shows the engine result, accessible, and sends no empty box', async ({ page }) => {
+  // a real engine response for a synthetic profile, written by the backend (scripts/export_ui_demo.py)
+  const demo = readFileSync(new URL('../src/generated/demo/india-cs.json', import.meta.url), 'utf8')
+  let sent: Record<string, unknown> = {}
+  await page.route(`${API}/eligibility/check`, (route) => {
+    sent = route.request().postDataJSON()
+    return route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: demo })
+  })
+  await page.goto('/check?programme=tum-m-sc-informatics')
+  await page.getByLabel('Country of your degree').fill('India')
+  await page.getByRole('button', { name: 'Check 1 programme' }).click()
+  const result = page.getByRole('region', { name: 'Your result' })
+  await expect(result).toContainText('M.Sc. Informatics')
+  await expect(result.getByRole('heading', { name: 'Your result' })).toBeFocused()
+  expect(sent.profile).toEqual({ schema_version: 'profile-v5', degree_country: 'India' })
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(axe.violations).toEqual([])
 })
 
 test('a cold server: Waking follows the real stages, is accessible, then Continue opens the screen', async ({ page }) => {

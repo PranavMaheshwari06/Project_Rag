@@ -18,11 +18,13 @@
 /* raised: gradient face + lit edge + drop shadow (tokens); hover lifts, press sinks */
 .btn:hover { transform: translateY(var(--lift)); }
 .btn:active { transform: translateY(var(--press)); }
-.btn:disabled { cursor: not-allowed; opacity: .55; transform: none; }
+.btn:disabled,
+.btn[aria-disabled='true'] { cursor: not-allowed; opacity: .55; transform: none; }
 .btn-hl { background: var(--btn-hl-face); color: var(--hl-ink); box-shadow: var(--btn-hl-shadow); }
 .btn-hl:hover { background: var(--btn-hl-face-hover); color: var(--hl-ink); }
 .btn-hl:active { box-shadow: var(--btn-hl-shadow-press); }
-.btn-hl:disabled { background: var(--btn-hl-face); box-shadow: none; }
+.btn-hl:disabled,
+.btn-hl[aria-disabled='true'] { background: var(--btn-hl-face); box-shadow: none; }
 .btn-ghost { background: var(--btn-ghost-face); color: var(--fg); border-color: var(--line2); box-shadow: var(--btn-ghost-shadow); }
 .btn-ghost:hover { color: var(--fg); border-color: var(--line3); }
 .btn-ghost:active { box-shadow: var(--btn-ghost-shadow-press); }

@@ -196,3 +196,149 @@ describe('Check: tab-lifetime state', () => {
     set.mockRestore()
   })
 })
+
+// --- submitting (POST /eligibility/check) ---
+
+const TUM = 'tum-m-sc-informatics'
+const RESULT = {
+  request_id: 'r1',
+  notices: ['made-up is not covered yet: no requirements are borrowed from a similar programme. Check the university’s own page.'],
+  results: [{ slug: TUM, status: 'checked', headline: 'needs_information_or_review', report: null }],
+}
+
+/** /programmes answers the list; /eligibility/check answers `check` (called with the request init) */
+function serve(check: (init: RequestInit) => Promise<Response> | Response) {
+  fetchMock.mockImplementation(async (url: string, init: RequestInit) => (url.endsWith('/programmes') ? ok(PROGRAMMES) : check(init)))
+}
+const checkCalls = () => fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/eligibility/check'))
+const today = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+const checkButton = () => screen.getByRole('button', { name: /^(Check \d|Check again|Checking|Choose a programme)/ })
+
+describe('Check: submitting', () => {
+  it('needs a programme first, and names how many and which intake', async () => {
+    await show()
+    expect(checkButton().textContent).toBe('Choose a programme first')
+    expect((checkButton() as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: /M\.Sc\. Informatics/ }))
+    expect(checkButton().textContent).toBe('Check 1 programme')
+    fireEvent.click(screen.getByRole('button', { name: 'Summer' }))
+    expect(checkButton().textContent).toBe('Check 1 programme for summer')
+  })
+
+  it('sends the confirmed profile with the URL choices and today, then shows each programme’s headline', async () => {
+    serve(() => ok(RESULT))
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ degree_country: 'India', gre: 'none' }))
+    await show(`/check?programme=${TUM}&intake=winter&year=${new Date().getFullYear() + 1}`)
+    fireEvent.click(checkButton())
+    const results = await screen.findByRole('region', { name: 'Your result' })
+    expect(JSON.parse(checkCalls()[0][1].body as string)).toEqual({
+      profile: { schema_version: 'profile-v5', degree_country: 'India', gre: 'none' },
+      profile_confirmed: true,
+      country: 'Germany',
+      intake: 'winter',
+      starting_year: new Date().getFullYear() + 1,
+      as_of: today(),
+      targets: [TUM],
+    })
+    expect(within(results).getByText('M.Sc. Informatics')).toBeTruthy()
+    expect(within(results).getByText('Needs information or review')).toBeTruthy()
+    expect(within(results).getByText(/made-up is not covered yet/)).toBeTruthy()
+    expect(document.activeElement).toBe(within(results).getByRole('heading', { name: 'Your result' }))
+  })
+
+  it('a problem in the form stops the request, opens its section and focuses the box', async () => {
+    serve(() => ok(RESULT))
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ gre: 'taken', gre_quant: 'lots' }))
+    await show(`/check?programme=${TUM}`)
+    fireEvent.click(checkButton())
+    expect(checkCalls()).toHaveLength(0)
+    const box = screen.getByLabelText('GRE quantitative')
+    expect(box.getAttribute('aria-invalid')).toBe('true')
+    await act(async () => {})
+    expect(document.activeElement).toBe(box)
+  })
+
+  it('a 422 puts the server’s message beside its box and keeps everything typed', async () => {
+    serve(() => new Response(JSON.stringify({ detail: [{ loc: ['body', 'profile', 'grade', 'best'], msg: 'Input should be greater than 0' }] }), { status: 422 }))
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ degree_country: 'India', grade_obtained: '8', grade_best: '0', grade_passing: '5' }))
+    await show(`/check?programme=${TUM}`)
+    fireEvent.click(section('English'))
+    fireEvent.click(checkButton())
+    const box = await screen.findByLabelText('Best possible grade')
+    expect(document.getElementById(box.getAttribute('aria-describedby')!)?.textContent).toBe('Input should be greater than 0')
+    expect((screen.getByLabelText('Country of your degree') as HTMLInputElement).value).toBe('India')
+    fireEvent.change(box, { target: { value: '10' } })
+    expect(box.getAttribute('aria-invalid')).toBeNull()
+  })
+
+  it('a new check cancels the one still running, and only the newer answer shows', async () => {
+    let first: (r: Response) => void = () => {}
+    let n = 0
+    serve((init) => (++n === 1 ? new Promise((resolve) => { first = resolve; init.signal?.addEventListener('abort', () => resolve(ok(RESULT))) }) : ok({ ...RESULT, notices: ['second'] })))
+    await show(`/check?programme=${TUM}`)
+    fireEvent.click(checkButton())
+    expect(checkButton().textContent).toBe('Checking…')
+    fireEvent.click(checkButton())
+    expect((checkCalls()[0][1].signal as AbortSignal).aborted).toBe(true)
+    await screen.findByText('second')
+    first(ok(RESULT))
+    await act(async () => {})
+    expect(screen.queryByText(/made-up/)).toBeNull()
+  })
+
+  it('a 429 shows the wait and holds the button until it is over', async () => {
+    serve(() => new Response('{}', { status: 429, headers: { 'Retry-After': '30' } }))
+    await show(`/check?programme=${TUM}`)
+    fireEvent.click(checkButton())
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Too many requests/)
+    expect(checkButton().textContent).toBe('Check again in 30 s')
+    // aria-disabled, not disabled: the focused button keeps the keyboard's place
+    expect(checkButton().getAttribute('aria-disabled')).toBe('true')
+    fireEvent.click(checkButton())
+    expect(checkCalls()).toHaveLength(1)
+    fireEvent.change(screen.getByLabelText('Country of your degree'), { target: { value: 'India' } })
+    expect(checkButton().textContent).toBe('Check again in 30 s')
+  })
+
+  it('a result no longer shows once the details it was for change', async () => {
+    serve(() => ok(RESULT))
+    await show(`/check?programme=${TUM}`)
+    fireEvent.click(checkButton())
+    await screen.findByRole('region', { name: 'Your result' })
+    fireEvent.change(screen.getByLabelText('Country of your degree'), { target: { value: 'Nepal' } })
+    expect(screen.queryByRole('region', { name: 'Your result' })).toBeNull()
+    fireEvent.click(checkButton())
+    await screen.findByRole('region', { name: 'Your result' })
+    fireEvent.click(screen.getByRole('button', { name: 'Summer' }))
+    expect(screen.queryByRole('region', { name: 'Your result' })).toBeNull()
+  })
+
+  it('a check still running is cancelled when the details change', async () => {
+    serve((init) => new Promise((resolve) => init.signal?.addEventListener('abort', () => resolve(ok(RESULT)))))
+    await show(`/check?programme=${TUM}`)
+    fireEvent.click(checkButton())
+    fireEvent.change(screen.getByLabelText('Country of your degree'), { target: { value: 'Nepal' } })
+    expect((checkCalls()[0][1].signal as AbortSignal).aborted).toBe(true)
+    expect(checkButton().textContent).toBe('Check 1 programme')
+  })
+
+  it('a network failure says so and keeps the form', async () => {
+    serve(() => Promise.reject(new TypeError('Failed to fetch')))
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ degree_country: 'India' }))
+    await show(`/check?programme=${TUM}`)
+    fireEvent.click(checkButton())
+    expect((await screen.findByRole('alert')).textContent).toBe('Could not reach the server.')
+    expect((screen.getByLabelText('Country of your degree') as HTMLInputElement).value).toBe('India')
+  })
+
+  it('Clear the form empties every box and the tab storage', async () => {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ degree_country: 'India' }))
+    await show()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear the form' }))
+    expect((screen.getByLabelText('Country of your degree') as HTMLInputElement).value).toBe('')
+    expect(JSON.parse(sessionStorage.getItem(STORAGE_KEY)!).degree_country).toBe('')
+  })
+})
