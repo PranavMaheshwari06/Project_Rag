@@ -39,6 +39,11 @@ for (const route of ROUTES) {
   })
 }
 
+test('/design is not in the production build', async ({ page }) => {
+  await page.goto('/design')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
+})
+
 test('keyboard: skip link reaches the content, navigation moves focus there', async ({ page }) => {
   await page.goto('/')
   await page.keyboard.press('Tab')

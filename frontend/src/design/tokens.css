@@ -37,6 +37,19 @@
   --tint-current: rgba(255, 240, 220, .07);
   --fg-soft: #DDD8CF;
 
+  /* colour: the canvas components (buttons, cards, chips, meter, toast, motion demos) */
+  --tint-pill: rgba(255, 240, 220, .03);
+  --tint-ghost: rgba(255, 240, 220, .04);
+  --tint-ghost-hover: rgba(255, 240, 220, .08);
+  --meter-track: rgba(255, 240, 220, .07);
+  --card-edge: rgba(255, 240, 220, .075);
+  --card-sheen: linear-gradient(180deg, rgba(255, 240, 220, .028), rgba(255, 240, 220, 0) 42%);
+  --shadow-card: inset 0 1px 0 rgba(255, 240, 220, .055), 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px -18px rgba(0, 0, 0, .6);
+  --shadow-toast: 0 20px 60px -10px rgba(0, 0, 0, .6);
+  --ok-ink: #0B7A4F;
+  --spin-track: rgba(255, 240, 220, .15);
+  --ring-fill: rgba(230, 199, 122, .5);
+
   /* type */
   --serif: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, 'Times New Roman', serif;
   --sans: Inter, 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -45,16 +58,26 @@
   --fs-13: 13px;
   --fs-14: 14px;
   --fs-15: 15px;
+  --fs-18: 18px;
   --fs-24: 24px;
   --fs-26: 26px;
+  --fs-30: 30px;
+  --fs-34: 34px;
+  --fs-56: 56px;
+  --fs-display: clamp(44px, 5.4vw, 72px);
   --fs-wordmark: clamp(64px, 13vw, 190px);
 
   /* space */
   --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
   --space-8: 8px;
   --space-10: 10px;
+  --space-12: 12px;
   --space-14: 14px;
   --space-16: 16px;
+  --space-18: 18px;
+  --space-22: 22px;
   --space-24: 24px;
   --space-28: 28px;
   --space-32: 32px;
@@ -72,10 +95,33 @@
   --col-nav: 140px;
   --col-nav-wide: 160px;
   --col-note: 220px;
+  --col-intro: 760px;
+  --col-swatch: 200px;
+  --col-motion: 260px;
+  --col-type: 320px;
+  --swatch-h: 88px;
+  --stage-h: 72px;
+  --btn-h: 48px;
+  --pill-h: 32px;
+  --chip-h: 30px;
+  --chip-icon: 22px;
+  --hl-pad: 1px 3px;
+  --meter-h: 26px;
+  --meter-bar: 8px;
+  --meter-bar-top: 9px;
+  --meter-line-top: 2px;
+  --meter-line-h: 22px;
+  --col-meter-label: 140px;
+  --col-meter-text: 130px;
+  --lift: -2px;
+  --press: 1px;
 
   /* radius */
+  --r-3: 3px;
+  --r-4: 4px;
   --r-6: 6px;
   --r-10: 10px;
+  --r-14: 14px;
   --r-pill: 999px;
 
   /* motion */
@@ -86,4 +132,31 @@
   --t-beat: 700ms;
   --t-none: 1ms;
   --t-zero: 0ms;
+  /* the motion library (src/design/motion.css): durations, stagger steps and distances */
+  --t-slide: 450ms;
+  --t-pop: 500ms;
+  --t-grow-y: 800ms;
+  --t-grow: 900ms;
+  --t-sweep: 900ms;
+  --t-spin: 900ms;
+  --t-caret: 1s;
+  --t-draw: 1.4s;
+  --t-ring: 1.6s;
+  --t-live: 1.8s;
+  --t-scan: 2.4s;
+  --t-toast: 3.2s;
+  --t-drift: 6s;
+  --t-breathe: 7s;
+  --t-marquee: 38s;
+  --stagger-pop: 60ms;
+  --stagger-rise: 70ms;
+  --stagger-grow: 90ms;
+  --stagger-draw: 120ms;
+  --move-rise: 22px;
+  --move-slide: -14px;
+  --move-toast-in: 12px;
+  --move-toast-out: 6px;
+  --move-arrow: 3px;
+  --move-drift: 64px;
+  --perspective: 600px;
 }

@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router'
+import { Button } from '../ui/primitives'
 import Logo, { Wordmark } from './Logo'
 
 const SCREENS = [
@@ -23,9 +24,9 @@ export default function Header() {
             </NavLink>
           ))}
         </nav>
-        <Link className="cta" to="/check">
+        <Button to="/check" small>
           Check a programme
-        </Link>
+        </Button>
       </div>
     </header>
   )
