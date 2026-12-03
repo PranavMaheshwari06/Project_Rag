@@ -194,14 +194,4 @@
 .check-actions { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .check-error-line { color: var(--no); }
 .check-notice { margin: 0; font-size: var(--fs-14); color: var(--fg-body); }
-.check-results { list-style: none; margin: 0; padding: 0; }
-.check-results li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8) var(--space-16);
-  padding: var(--space-12) 0;
-  border-top: var(--hairline) solid var(--line);
-}
 .check-h2:focus { outline: none; }

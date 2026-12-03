@@ -131,11 +131,13 @@ test('Check: a reload keeps the programmes (URL) and what was typed (tab storage
   await expect(page.getByRole('button', { name: 'Summer', pressed: true })).toBeVisible()
 })
 
-test('Check: submitting shows the engine result, accessible, and sends no empty box', async ({ page }) => {
+test('Check: submitting shows the report, accessible, kept on reload, and sends no empty box', async ({ page }) => {
   // a real engine response for a synthetic profile, written by the backend (scripts/export_ui_demo.py)
   const demo = readFileSync(new URL('../src/generated/demo/india-cs.json', import.meta.url), 'utf8')
   let sent: Record<string, unknown> = {}
+  let checks = 0
   await page.route(`${API}/eligibility/check`, (route) => {
+    checks++
     sent = route.request().postDataJSON()
     return route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: demo })
   })
@@ -146,8 +148,24 @@ test('Check: submitting shows the engine result, accessible, and sends no empty 
   await expect(result).toContainText('M.Sc. Informatics')
   await expect(result.getByRole('heading', { name: 'Your result' })).toBeFocused()
   expect(sent.profile).toEqual({ schema_version: 'profile-v5', degree_country: 'India' })
+
+  // the report: a quoted sentence opens on request, its official page links out from the allow-list
+  const aps = result.getByRole('article').filter({ hasText: 'APS certificate' })
+  await aps.getByRole('button', { name: 'Show the sentence' }).click()
+  await expect(aps.locator('mark')).toContainText('German Evaluation Center')
+  await expect(aps.getByRole('link', { name: /www\.cit\.tum\.de/ })).toHaveAttribute('href', /^https:\/\/www\.cit\.tum\.de\//)
+  await page.getByRole('button', { name: /Data Science/, pressed: false }).click()
+  await expect(result.getByRole('region', { name: 'M.Sc. Data Science and Artificial Intelligence' })).toContainText('Window closed')
+  // axe reads colours mid-animation; the chips and the sentence settle first
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   expect(axe.violations).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+
+  // the report lives as long as the tab: a reload shows it again without a new request
+  await page.reload()
+  await expect(page.getByRole('region', { name: 'Your result' })).toContainText('M.Sc. Informatics')
+  expect(checks).toBe(1)
 })
 
 test('a cold server: Waking follows the real stages, is accessible, then Continue opens the screen', async ({ page }) => {

@@ -1,0 +1,92 @@
+/* The report (canvas board "Report"). Colours of the ring and dots are the status chip colours. */
+.report { display: flex; flex-direction: column; gap: var(--space-16); }
+.report-switch, .report-filters { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.report-switch .btn { max-width: 100%; white-space: normal; text-align: left; padding-block: var(--space-8); }
+.report-filters { padding-bottom: var(--space-12); border-bottom: var(--hairline) solid var(--line); }
+.report-n { font-size: var(--fs-12); color: var(--muted); }
+
+.report-card { display: flex; flex-direction: column; gap: var(--space-24); padding: var(--space-24); }
+.report-head { display: flex; flex-wrap: wrap; gap: var(--space-24) var(--space-48); align-items: center; }
+.report-head-text { flex: 999 1 var(--col-copy); display: flex; flex-direction: column; gap: var(--space-10); align-items: flex-start; }
+.report-name { margin: 0; font-size: var(--fs-30); line-height: 1.1; }
+.report-headline { margin: 0; font-size: var(--fs-24); font-weight: 600; line-height: 1.25; }
+.report-muted { color: var(--muted); font-size: var(--fs-14); }
+p.report-muted { margin: 0; }
+.report-warn {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border: var(--hairline) solid var(--no-line);
+  border-radius: var(--r-10);
+  background: var(--no-bg);
+  color: var(--no);
+}
+.report-notices { margin: 0; padding-left: var(--space-18); color: var(--fg-body); }
+
+/* the ring: one arc per group, in group order */
+.report-tally { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-24); }
+.report-ring { position: relative; flex: none; width: calc(var(--space-48) * 3); height: calc(var(--space-48) * 3); }
+.report-ring svg { display: block; width: 100%; height: 100%; }
+.report-ring circle { fill: none; stroke-width: 7; }
+.report-ring-track { stroke: var(--meter-track); }
+.report-ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.report-ring-text strong { font-size: var(--fs-56); font-weight: 400; }
+.report-ring-text span { font-size: var(--fs-13); color: var(--muted); }
+.report-arc-meets { stroke: var(--ok); }
+.report-arc-does_not_meet { stroke: var(--no); }
+.report-arc-need_details { stroke: var(--need); }
+.report-arc-university_decides { stroke: var(--uni); }
+.report-dot-meets { background: var(--ok); }
+.report-dot-does_not_meet { background: var(--no); }
+.report-dot-need_details { background: var(--need); }
+.report-dot-university_decides { background: var(--uni); }
+.report-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); font-size: var(--fs-15); }
+.report-legend li { display: flex; align-items: center; gap: var(--space-10); }
+.report-dot { width: var(--space-10); height: var(--space-10); border-radius: 50%; }
+
+.report-block { display: flex; flex-direction: column; gap: var(--space-12); }
+.report-block-head { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-16); align-items: baseline; }
+.report-block-title { margin: 0; font-size: var(--fs-26); }
+
+.report-row { display: flex; flex-direction: column; gap: var(--space-14); padding: var(--space-18) var(--space-22); }
+.report-row-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--col-field), 100%), 1fr)); gap: var(--space-14) var(--space-24); align-items: start; }
+.report-cell { display: flex; flex-direction: column; gap: var(--space-6); align-items: flex-start; min-width: 0; }
+.report-ask { font-weight: 600; line-height: 1.45; }
+.report-entered { font-size: var(--fs-14); color: var(--fg-body); overflow-wrap: anywhere; }
+.report-row-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-18);
+  align-items: center;
+  padding-top: var(--space-10);
+  border-top: var(--hairline) solid var(--line);
+}
+.report-row-foot .btn { margin-left: auto; }
+.report-toggle {
+  min-height: var(--tap);
+  padding: 0 var(--space-14) 0 var(--space-10);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  border: var(--hairline) solid var(--hl);
+  border-radius: var(--r-pill);
+  background: var(--hl-soft);
+  color: var(--hl);
+  font: 600 var(--fs-14) var(--sans);
+  cursor: pointer;
+}
+.report-toggle-mark { width: var(--space-14); height: var(--space-8); border-radius: var(--r-3); background: var(--hl); }
+.report-source { font-size: var(--fs-14); color: var(--muted); min-height: var(--tap); display: inline-flex; align-items: center; }
+.report-drawer { display: flex; flex-direction: column; gap: var(--space-10); }
+.report-drawer blockquote {
+  margin: 0;
+  padding: var(--space-16) var(--space-18);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--r-10);
+  background: var(--bg);
+  font-size: var(--fs-15);
+  line-height: 1.75;
+}
+
+.report-na summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; color: var(--muted); }
+.report-na ul { margin: 0; padding-left: var(--space-18); color: var(--muted); }
+.report-when { font-size: var(--fs-12); }
