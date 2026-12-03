@@ -12,6 +12,7 @@ import './check.css'
 type Programme = components['schemas']['Programme']
 
 const THIS_YEAR = new Date().getFullYear()
+const GRADE: FieldKey[] = ['grade_obtained', 'grade_best', 'grade_passing']
 const YEARS = [THIS_YEAR, THIS_YEAR + 1, THIS_YEAR + 2]
 
 function fromUrl(params: URLSearchParams) {
@@ -60,20 +61,28 @@ export default function Check() {
 
   const errors = problems(form)
   const set = (key: FieldKey, value: string) => setForm((f) => ({ ...f, [key]: value }))
-  const touch = (key: FieldKey) => setTouched((t) => (t.has(key) ? t : new Set(t).add(key)))
+  // the three grade boxes are one answer: leaving any of them shows the grade message (it sits on the first box)
+  const touch = (key: FieldKey) =>
+    setTouched((t) => {
+      const keys = GRADE.includes(key) ? GRADE : [key]
+      return keys.every((k) => t.has(k)) ? t : new Set([...t, ...keys])
+    })
   const filledCount = SECTIONS.filter((s) => s.done(form)).length
 
   const known = Array.isArray(list) ? list : []
   const chosen = slugs.flatMap((s) => known.filter((p) => p.slug === s))
-  const toggle = (slug: string) => (
-    setActed(true),
+  // rebuilt from the known programmes, so a stale slug in a shared link leaves the URL on the first change
+  const toggle = (slug: string) => {
+    setActed(true)
+    const now = chosen.map((p) => p.slug)
     setUrl((p) => {
-      const now = p.getAll('programme')
       p.delete('programme')
       for (const s of now.includes(slug) ? now.filter((x) => x !== slug) : [...now, slug]) p.append('programme', s)
     })
-  )
+  }
   const openSection = (i: number) => (setActed(true), setOpen(i))
+  // the control the keyboard was on goes away: keep the reader next to where they were
+  const focus = (id: string) => document.getElementById(id)?.focus()
 
   return (
     <div className="check">
@@ -85,18 +94,8 @@ export default function Check() {
         <p>Four short sections. Leave anything you don’t know empty: you get “We need your details” for it, never a fail.</p>
       </div>
 
-      {list === 'error' && (
-        <Card className="check-card">
-          <p role="alert" className="check-alert">
-            Could not load the list of programmes. Please try again.
-          </p>
-          <Button variant="ghost" small onClick={() => (setList(null), setAttempt((a) => a + 1))}>
-            Try again
-          </Button>
-        </Card>
-      )}
-
-      {Array.isArray(list) && (
+      {/* the whole form appears with the list (nothing arrives later above it); a failed list keeps the form usable */}
+      {list !== null && (
         <>
           <Card as="section" aria-labelledby="prog-title" className="check-card">
             <div className="check-row">
@@ -121,21 +120,32 @@ export default function Check() {
                 </label>
               </div>
             </div>
-            <div className="check-chips">
+            {list === 'error' && (
+              <div className="check-chips">
+                <p role="alert" className="check-alert">
+                  Could not load the list of programmes. Please try again.
+                </p>
+                <Button variant="ghost" small onClick={() => (setList(null), setAttempt((a) => a + 1))}>
+                  Try again
+                </Button>
+              </div>
+            )}
+            {list !== 'error' && <div className="check-chips">
               {chosen.map((p) => (
                 <span key={p.slug} className={`check-chip${motion('m-pop')}`}>
                   {p.university} · {p.programme}
-                  <button type="button" aria-label={`Remove ${p.university} ${p.programme}`} onClick={() => toggle(p.slug)}>
+                  <button type="button" aria-label={`Remove ${p.university} ${p.programme}`} onClick={() => (toggle(p.slug), focus('picker-toggle'))}>
                     ×
                   </button>
                 </span>
               ))}
               {chosen.length === 0 && <span className="check-need">Choose at least one programme.</span>}
-              <Button variant="ghost" small aria-expanded={picker} aria-controls="picker" onClick={() => (setActed(true), setPicker((v) => !v))}>
+              <Button id="picker-toggle" variant="ghost" small aria-expanded={picker} aria-controls={picker ? 'picker' : undefined}
+                onClick={() => (setActed(true), setPicker((v) => !v))}>
                 {picker ? 'Done' : '+ Add a programme'}
               </Button>
-            </div>
-            {picker && (
+            </div>}
+            {picker && list !== 'error' && (
               <div id="picker" role="group" aria-label="All programmes" className={`check-picker${motion('m-rise')}`}>
                 {known.map((p) => {
                   const on = slugs.includes(p.slug)
@@ -157,8 +167,10 @@ export default function Check() {
 
           <div className="check-progress">
             <div className="check-progress-row">
-              <span role="status">{filledCount} of 4 sections filled</span>
-              {!stored && <span>This browser does not let the page keep the form, so a reload will clear the form.</span>}
+              <span role="status">
+                {filledCount} of 4 sections filled
+                {!stored && '. This browser does not let the page keep the form, so a reload will clear the form.'}
+              </span>
             </div>
             <div className="check-bar">
               <div style={{ transform: `scaleX(${filledCount / SECTIONS.length})` }} />
@@ -173,7 +185,8 @@ export default function Check() {
               return (
                 <section key={s.title} className={`check-section${isOpen ? ' is-open' : ''}`}>
                   <h2 className="check-section-h">
-                    <button type="button" aria-expanded={isOpen} aria-controls={`section-${i}`} onClick={() => openSection(isOpen ? -1 : i)}>
+                    <button id={`section-btn-${i}`} type="button" aria-expanded={isOpen} aria-controls={isOpen ? `section-${i}` : undefined}
+                      onClick={() => openSection(isOpen ? -1 : i)}>
                       <span aria-hidden="true" className={`check-badge${isOpen ? ' is-open' : done ? ' is-done' : ''}`}>
                         {done && !isOpen ? '✓' : i + 1}
                       </span>
@@ -200,7 +213,7 @@ export default function Check() {
                       </div>
                       {i < SECTIONS.length - 1 && (
                         <div className="check-next">
-                          <Button variant="ghost" small onClick={() => openSection(i + 1)}>
+                          <Button variant="ghost" small onClick={() => (openSection(i + 1), focus(`section-btn-${i + 1}`))}>
                             Next section
                           </Button>
                         </div>

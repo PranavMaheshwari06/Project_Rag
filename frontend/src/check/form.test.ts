@@ -86,6 +86,12 @@ describe('problems', () => {
     expect(Object.keys(problems(form({ total_credits: '1e9', funds: 'blocked_account', funds_amount: '-5' })))).toEqual(['total_credits', 'funds_amount'])
   })
 
+  it('an amount or a credit count with a thousands separator is asked again, not read as a decimal', () => {
+    const p = problems(form({ total_credits: '1,200', funds: 'blocked_account', funds_amount: '11,904' }))
+    expect(p).toEqual({ total_credits: expect.stringMatching(/digits only/), funds_amount: expect.stringMatching(/digits only/) })
+    expect(problems(form({ funds: 'blocked_account', funds_amount: '11904', total_credits: '180.5', grade_obtained: '8,125', grade_best: '10', grade_passing: '5' }))).toEqual({})
+  })
+
   it('a grade needs all three boxes or none', () => {
     expect(problems(form({ grade_obtained: '8.1' }))).toEqual({ grade_obtained: expect.stringMatching(/all three/) })
   })
@@ -122,6 +128,20 @@ describe('sections', () => {
     const keys = SECTIONS.flatMap((s) => s.fields.map((f) => f.key))
     expect(new Set(keys).size).toBe(keys.length)
     expect(keys.sort()).toEqual(Object.keys(EMPTY).sort())
+  })
+})
+
+describe('a section is done only with facts that are sent', () => {
+  const done = (title: string, f: Partial<Form>) => SECTIONS.find((s) => s.title === title)!.done(form(f))
+  it('English: a grade left over from a Cambridge test does not count for IELTS', () => {
+    expect(done('English', { english_test: 'IELTS', english_grade: 'B' })).toBe(false)
+    expect(done('English', { english_test: 'IELTS', english_score: '7' })).toBe(true)
+    expect(done('English', { english_test: 'CAE', english_grade: 'B' })).toBe(true)
+    expect(done('English', { english_test: 'none' })).toBe(true)
+  })
+  it('entrance tests: "I took it" needs a result', () => {
+    expect(done('Entrance tests', { gre: 'taken', gate: 'none' })).toBe(false)
+    expect(done('Entrance tests', { gre: 'taken', gre_quant: '166', gate: 'none' })).toBe(true)
   })
 })
 

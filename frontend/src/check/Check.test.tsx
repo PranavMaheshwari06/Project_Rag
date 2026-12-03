@@ -72,6 +72,13 @@ describe('Check: programmes', () => {
     expect((screen.getByLabelText('Starting year') as HTMLSelectElement).value).toBe(later)
   })
 
+  it('removing a programme keeps the keyboard in the picker, and drops unknown slugs from the URL', async () => {
+    await show('/check?programme=made-up&programme=tum-m-sc-informatics')
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Technical University of Munich M.Sc. Informatics' }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '+ Add a programme' }))
+    expect(search().getAll('programme')).toEqual([])
+  })
+
   it('the intake and year go into the URL', async () => {
     await show()
     fireEvent.click(screen.getByRole('button', { name: 'Summer' }))
@@ -80,10 +87,12 @@ describe('Check: programmes', () => {
     expect(search().get('year')).toBe(String(new Date().getFullYear()))
   })
 
-  it('a failed list offers a retry', async () => {
+  it('a failed list offers a retry and keeps the form usable', async () => {
     fetchMock.mockResolvedValueOnce(new Response('{}', { status: 500 }))
     render(<MemoryRouter initialEntries={['/check']}><Check /></MemoryRouter>)
-    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+    expect(await screen.findByRole('alert')).toBeTruthy()
+    expect(screen.getByLabelText('Country of your degree')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('region', { name: /Programmes to check/ })).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
@@ -105,6 +114,7 @@ describe('Check: sections', () => {
     expect(section('English').getAttribute('aria-expanded')).toBe('false')
     expect(screen.getByLabelText('Country of your degree')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Next section' }))
+    expect(document.activeElement).toBe(section('English'))
     expect(section('Your degree').getAttribute('aria-expanded')).toBe('false')
     expect(section('English').getAttribute('aria-expanded')).toBe('true')
     expect(screen.queryByLabelText('Country of your degree')).toBeNull()
@@ -155,6 +165,17 @@ describe('Check: sections', () => {
   })
 })
 
+describe('Check: grade boxes', () => {
+  it('the "all three" message shows once any grade box is left, even if it is not the first', async () => {
+    await show()
+    const best = screen.getByLabelText('Best possible grade')
+    fireEvent.change(best, { target: { value: '10' } })
+    fireEvent.blur(best)
+    const obtained = screen.getByLabelText('Your grade')
+    expect(document.getElementById(obtained.getAttribute('aria-describedby')!)?.textContent).toMatch(/all three/)
+  })
+})
+
 describe('Check: tab-lifetime state', () => {
   it('restores what this tab typed, and saves every change', async () => {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ degree_country: 'India' }))
@@ -171,7 +192,7 @@ describe('Check: tab-lifetime state', () => {
     })
     await show()
     await act(async () => {})
-    expect(screen.getByText(/a reload will clear the form/)).toBeTruthy()
+    expect(screen.getByText(/a reload will clear the form/).getAttribute('role')).toBe('status')
     set.mockRestore()
   })
 })

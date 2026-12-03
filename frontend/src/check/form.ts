@@ -55,7 +55,10 @@ export const SECTIONS: Section[] = [
   {
     title: 'English',
     why: 'Every programme here is taught in English and asks for a test result, and some accept a degree taught in English instead. Leave the test empty if you would rather not say; choose "No test" only if you have none.',
-    done: (f) => f.english_test === 'none' || (filled(f.english_test) && (filled(f.english_score) || filled(f.english_grade))),
+    done: (f) =>
+      f.english_test === 'none' ||
+      (SCORE_TESTS.includes(f.english_test) && filled(f.english_score)) ||
+      (GRADE_TESTS.includes(f.english_test) && filled(f.english_grade)),
     fields: [
       {
         key: 'english_test', label: 'English test', kind: 'choice', path: 'profile.language',
@@ -69,7 +72,10 @@ export const SECTIONS: Section[] = [
   {
     title: 'Entrance tests',
     why: 'Some programmes ask for GRE or GATE results, often only for degrees from certain countries. "I have not taken it" and leaving it empty are different answers: leave it empty if you would rather not say.',
-    done: (f) => filled(f.gre) && filled(f.gate),
+    // "I took it" counts only with a result: without one nothing is sent
+    done: (f) =>
+      (f.gre === 'none' || [f.gre_quant, f.gre_verbal, f.gre_writing, f.gre_quant_percentile, f.gre_verbal_percentile].some(filled)) &&
+      (f.gate === 'none' || [f.gate_paper, f.gate_year, f.gate_qualified].some(filled)),
     fields: [
       { key: 'gre', label: 'GRE General Test', kind: 'choice', path: 'profile.gre', options: [['taken', 'I took it'], ['none', 'I have not taken it']] },
       { key: 'gre_quant', label: 'GRE quantitative', kind: 'number', path: 'profile.gre.quant', placeholder: 'For example 166', when: greTaken },
@@ -112,6 +118,9 @@ function decimal(s: string): string | undefined {
 }
 
 const NOT_A_NUMBER = 'Enter a number, like 8.1, or leave it empty.'
+// a whole amount written with a thousands separator ("11,904") must not be read as 11.904; grades keep the decimal comma
+const WHOLE: FieldKey[] = ['total_credits', 'funds_amount']
+const THOUSANDS = /^\d{1,3}([.,]\d{3})+$/
 
 /** Messages keyed by field, for the boxes in use; an empty object means the form can be sent. */
 export function problems(f: Form): Partial<Record<FieldKey, string>> {
@@ -120,6 +129,7 @@ export function problems(f: Form): Partial<Record<FieldKey, string>> {
     const v = f[field.key]
     if (!shown(field, f) || !filled(v)) continue
     if (field.kind === 'number' && decimal(v) === undefined) out[field.key] = NOT_A_NUMBER
+    if (WHOLE.includes(field.key) && THOUSANDS.test(v.trim())) out[field.key] = 'Enter digits only, without separators, like 11904.'
     if (field.kind === 'year' && !(/^\d{4}$/.test(v.trim()) && +v >= 1900 && +v <= 2100)) out[field.key] = 'Enter a year, like 2026.'
   }
   if (!out.english_share && filled(f.english_share) && Number(decimal(f.english_share)) > 100) out.english_share = 'Enter a share from 0 to 100.'
