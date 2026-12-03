@@ -21,6 +21,15 @@ a:hover { color: var(--hl); }
   color: var(--muted);
 }
 .num { font-variant-numeric: tabular-nums; }
+/* read by screen readers, not shown */
+.sr-only {
+  position: absolute;
+  width: var(--hairline);
+  height: var(--hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -59,7 +59,9 @@
 }
 .main-nav a[aria-current='page'] { color: var(--fg); font-weight: 600; background: var(--tint-current); }
 
-.site-main { display: block; max-width: var(--wrap); margin: 0 auto; padding: var(--space-48) var(--space-24); }
+/* fills the screen below the header: content that arrives late (the 800 ms server check, a lazy screen) moves only
+   the footer, which starts below the fold, so nothing visible shifts */
+.site-main { display: block; box-sizing: border-box; min-height: calc(100svh - var(--header-h)); max-width: var(--wrap); margin: 0 auto; padding: var(--space-48) var(--space-24); }
 .site-main:focus { outline: none; }
 .screen-title { margin: 0; font-weight: 400; }
 

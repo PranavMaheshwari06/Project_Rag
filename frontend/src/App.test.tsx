@@ -1,10 +1,19 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { forgetReady } from './waking/useServerReady'
 
-afterEach(cleanup)
+// a warm server: /check and /ask open after one /ready answer (the Waking cases are in waking/Waking.test.tsx)
+beforeEach(() => {
+  forgetReady()
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ready: true, stage: 'ready' }))))
+})
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 const at = (path: string) =>
   render(
@@ -31,9 +40,10 @@ describe('routes', () => {
     ['/trust', 'Can I trust it?', 'Can I trust it? · MastersGapDE'],
     ['/technical', 'Technical results', 'Technical results · MastersGapDE'],
     ['/nope', 'Page not found', 'Page not found · MastersGapDE'],
-  ])('%s shows its heading and tab title', (path, heading, title) => {
+    ['/example', 'Example report', 'Example report · MastersGapDE'],
+  ])('%s shows its heading and tab title', async (path, heading, title) => {
     at(path)
-    expect(within(main()).getByRole('heading', { level: 1 }).textContent).toBe(heading)
+    expect((await within(main()).findByRole('heading', { level: 1 })).textContent).toBe(heading)
     expect(screen.getByRole('main', { name: heading })).toBe(main())
     expect(document.title).toBe(title)
   })
@@ -80,11 +90,11 @@ describe('header and footer', () => {
     expect(main().id).toBe('main')
   })
 
-  it('moves focus to the main content on page change, not on first load', () => {
+  it('moves focus to the main content on page change, not on first load', async () => {
     at('/')
     expect(document.activeElement).toBe(document.body)
     fireEvent.click(screen.getByRole('link', { name: 'Check a programme' }))
-    expect(within(main()).getByRole('heading', { level: 1 }).textContent).toBe('Check')
+    expect((await within(main()).findByRole('heading', { level: 1 })).textContent).toBe('Check')
     expect(document.activeElement).toBe(main())
   })
 })

@@ -1,0 +1,54 @@
+{
+  "kit-m-sc-computational-and-data-science": {
+    "university": "KIT",
+    "programme": "M.Sc. Computational and Data Science"
+  },
+  "kit-m-sc-computer-science": {
+    "university": "KIT",
+    "programme": "M.Sc. Computer Science"
+  },
+  "rwth-aachen-m-sc-computer-science": {
+    "university": "RWTH Aachen",
+    "programme": "M.Sc. Computer Science"
+  },
+  "rwth-aachen-m-sc-data-science": {
+    "university": "RWTH Aachen",
+    "programme": "M.Sc. Data Science"
+  },
+  "saarland-university-m-sc-computer-science": {
+    "university": "Saarland University",
+    "programme": "M.Sc. Computer Science"
+  },
+  "saarland-university-m-sc-data-science-and-artificial-intelligence": {
+    "university": "Saarland University",
+    "programme": "M.Sc. Data Science and Artificial Intelligence"
+  },
+  "tu-berlin-m-sc-computer-science": {
+    "university": "TU Berlin",
+    "programme": "M.Sc. Computer Science"
+  },
+  "tu-darmstadt-m-sc-artificial-intelligence-and-machine-learning": {
+    "university": "TU Darmstadt",
+    "programme": "M.Sc. Artificial Intelligence and Machine Learning"
+  },
+  "tu-darmstadt-m-sc-computer-science": {
+    "university": "TU Darmstadt",
+    "programme": "M.Sc. Computer Science"
+  },
+  "tu-dresden-m-sc-computer-science": {
+    "university": "TU Dresden",
+    "programme": "M.Sc. Computer Science"
+  },
+  "tum-m-sc-data-engineering-and-analytics": {
+    "university": "TUM",
+    "programme": "M.Sc. Data Engineering and Analytics"
+  },
+  "tum-m-sc-informatics": {
+    "university": "TUM",
+    "programme": "M.Sc. Informatics"
+  },
+  "university-of-stuttgart-m-sc-computer-science": {
+    "university": "University of Stuttgart",
+    "programme": "M.Sc. Computer Science"
+  }
+}
