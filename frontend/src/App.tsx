@@ -8,17 +8,17 @@ import { NeedsServer } from './waking/Waking'
 // placeholder screens until F4-F13 replace them; each sets the tab title
 const SCREENS = [
   ['/', 'Home'],
-  ['/check', 'Check'],
   ['/ask', 'Ask'],
   ['/tracker', 'Tracker'],
   ['/trust', 'Can I trust it?'],
   ['/technical', 'Technical results'],
 ] as const
 
-// screens that cannot work without the API wait behind the Waking screen
-const NEEDS_SERVER = new Set(['/check', '/ask'])
+// screens that cannot work without the API wait behind the Waking screen (Check has its own route below)
+const NEEDS_SERVER = new Set(['/ask'])
 // bundles the example report's JSON, so it loads only when opened
 const Example = lazy(() => import('./example/Example'))
+const Check = lazy(() => import('./check/Check'))
 
 // dev-only design board; `import.meta.env.DEV` is false in a build, so the chunk and route are left out
 const DesignBoard = import.meta.env.DEV ? lazy(() => import('./design/DesignBoard')) : null
@@ -60,6 +60,16 @@ export default function App() {
             const element = NEEDS_SERVER.has(path) ? <NeedsServer key={path} to={heading}>{screen}</NeedsServer> : screen
             return <Route key={path} path={path} element={element} />
           })}
+          <Route
+            path="/check"
+            element={
+              <NeedsServer to="Check">
+                <Suspense fallback={null}>
+                  <Check />
+                </Suspense>
+              </NeedsServer>
+            }
+          />
           <Route
             path="/example"
             element={

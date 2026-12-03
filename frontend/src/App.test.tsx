@@ -34,7 +34,7 @@ const current = () =>
 describe('routes', () => {
   it.each([
     ['/', 'Home', 'MastersGapDE'],
-    ['/check', 'Check', 'Check · MastersGapDE'],
+    ['/check', 'Am I eligible?', 'Check · MastersGapDE'],
     ['/ask', 'Ask', 'Ask · MastersGapDE'],
     ['/tracker', 'Tracker', 'Tracker · MastersGapDE'],
     ['/trust', 'Can I trust it?', 'Can I trust it? · MastersGapDE'],
@@ -94,7 +94,7 @@ describe('header and footer', () => {
     at('/')
     expect(document.activeElement).toBe(document.body)
     fireEvent.click(screen.getByRole('link', { name: 'Check a programme' }))
-    expect((await within(main()).findByRole('heading', { level: 1 })).textContent).toBe('Check')
+    expect((await within(main()).findByRole('heading', { level: 1 })).textContent).toBe('Am I eligible?')
     expect(document.activeElement).toBe(main())
   })
 })
