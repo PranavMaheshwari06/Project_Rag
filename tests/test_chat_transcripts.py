@@ -16,6 +16,13 @@ def test_committed_transcripts_match_the_route():
     assert committed == fresh, "stale: run `make transcripts` and commit frontend/fixtures/chat"
 
 
+def test_the_pasted_page_case_says_it_used_the_pasted_text():
+    text = render()["oneshot-pasted.sse"]
+    answer = json.loads(text.rstrip().rsplit("data: ", 1)[1])
+    assert answer["used_pasted_text"] and not answer["cached"]
+    assert [c["chunk_id"] for c in answer["citations"]] == ["user-source"]
+
+
 def test_every_event_is_covered_and_matches_the_contract():
     seen = set()
     for text in render().values():

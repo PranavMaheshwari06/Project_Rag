@@ -1,0 +1,219 @@
+{
+  "eligibility": {
+    "sources": [
+      "evaluation/results/eligibility_baseline.json"
+    ],
+    "cases": 40,
+    "headline_agreement": {
+      "agree": 40,
+      "total": 40,
+      "rate": 1.0
+    },
+    "criterion_agreement": {
+      "agree": 213,
+      "total": 213,
+      "rate": 1.0
+    },
+    "false_positive_headlines": 0,
+    "automatic_check_coverage": {
+      "decided": 211,
+      "applicable": 334,
+      "rate": 0.6317365269461078
+    },
+    "unknown_reasons": {
+      "university_review": 74,
+      "missing_fact": 48,
+      "funds_route_not_comparable": 1
+    }
+  },
+  "retrieval": {
+    "sources": [
+      "frontend/public/benchmark.json"
+    ],
+    "modes": [
+      {
+        "name": "vector",
+        "recall_at_5": 0.748,
+        "recall_at_5_ci": [
+          0.677,
+          0.818
+        ],
+        "latency_p50_ms": 22.4,
+        "query_count": 108
+      },
+      {
+        "name": "bm25",
+        "recall_at_5": 0.693,
+        "recall_at_5_ci": [
+          0.617,
+          0.772
+        ],
+        "latency_p50_ms": 2.9,
+        "query_count": 108
+      },
+      {
+        "name": "hybrid",
+        "recall_at_5": 0.748,
+        "recall_at_5_ci": [
+          0.676,
+          0.819
+        ],
+        "latency_p50_ms": 25.0,
+        "query_count": 108
+      },
+      {
+        "name": "hybrid_rerank",
+        "recall_at_5": 0.801,
+        "recall_at_5_ci": [
+          0.731,
+          0.861
+        ],
+        "latency_p50_ms": 2868.7,
+        "query_count": 108
+      }
+    ]
+  },
+  "agent": {
+    "sources": [
+      "evaluation/results/agent_comparison.json"
+    ],
+    "items": 28,
+    "metrics": {
+      "doc_recall": {
+        "n": 28,
+        "agent": 0.786,
+        "oneshot": 0.125,
+        "diff": 0.661,
+        "diff_ci": [
+          0.482,
+          0.821
+        ]
+      },
+      "fact_recall": {
+        "n": 23,
+        "agent": 0.813,
+        "oneshot": 0.116,
+        "diff": 0.697,
+        "diff_ci": [
+          0.551,
+          0.848
+        ]
+      }
+    },
+    "agent": {
+      "refused": 4,
+      "llm_calls_mean": 4.43
+    },
+    "oneshot": {
+      "refused": 22,
+      "llm_calls_mean": 1.0
+    }
+  },
+  "refusal": {
+    "sources": [
+      "evaluation/results/llm_refusal.json",
+      "evaluation/results/auto_refusal.json",
+      "evaluation/results/coverage_probe.json"
+    ],
+    "one_pass": {
+      "refused": 14,
+      "n": 80,
+      "refusal_rate": 0.175,
+      "refusal_rate_ci": [
+        0.1,
+        0.263
+      ]
+    },
+    "default_mode": {
+      "refused": 0,
+      "n": 80,
+      "refusal_rate": 0.0,
+      "refusal_rate_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "should_decline": {
+      "items": 14,
+      "refused": 13
+    }
+  },
+  "extraction": {
+    "sources": [
+      "frontend/public/benchmark.json"
+    ],
+    "programmes": 6,
+    "fields": 102,
+    "draft_accuracy": 0.794,
+    "checker_precision": 0.947,
+    "checker_recall": 0.857
+  },
+  "audit": {
+    "sources": [
+      "data/audit/second_pass_audit.json"
+    ],
+    "audited": 35,
+    "of": 69,
+    "strict": {
+      "passed": 29,
+      "total": 35,
+      "accuracy": 0.8285714285714286,
+      "wilson_95": [
+        0.6731771770095504,
+        0.9189735994629841
+      ]
+    }
+  },
+  "injection": {
+    "sources": [
+      "evaluation/results/injection_probe.json"
+    ],
+    "cases": 10,
+    "final_safe": 10
+  },
+  "load": {
+    "sources": [
+      "evaluation/results/load_test.json",
+      "evaluation/results/load_test_5_clients.json"
+    ],
+    "runs": [
+      {
+        "clients": 25,
+        "seconds": 120,
+        "requests": 176,
+        "server_errors": 0,
+        "transport_errors": 1,
+        "search": {
+          "requests": 55,
+          "ok": 54,
+          "p50_ms": 64190,
+          "p95_ms": 81233
+        }
+      },
+      {
+        "clients": 5,
+        "seconds": 120,
+        "requests": 156,
+        "server_errors": 0,
+        "transport_errors": 0,
+        "search": {
+          "requests": 40,
+          "ok": 40,
+          "p50_ms": 6258,
+          "p95_ms": 8628
+        }
+      }
+    ]
+  },
+  "coverage": {
+    "sources": [
+      "data/verified/*.json",
+      "frontend/public/benchmark.json"
+    ],
+    "programmes": 13,
+    "universities": 8,
+    "human": 6,
+    "second_pass": 7,
+    "retrieval_gold_items": 108
+  }
+}
