@@ -2301,7 +2301,8 @@
             "enum": [
               "starting",
               "loading_models",
-              "ready"
+              "ready",
+              "failed"
             ],
             "title": "Stage",
             "type": "string"

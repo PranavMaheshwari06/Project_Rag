@@ -16,8 +16,9 @@ WARM_UP_QUERY = "admission requirements"  # any question works: it only has to r
 
 class Readiness(BaseModel):
     ready: bool
-    # starting: the corpus or an index is missing; loading_models: the warm-up search has not finished; ready: it has
-    stage: Literal["starting", "loading_models", "ready"]
+    # starting: the corpus or an index is missing; loading_models: the warm-up search has not finished; ready: it has;
+    # failed: the warm-up raised (logged); only a restart retries it
+    stage: Literal["starting", "loading_models", "ready", "failed"]
 
 
 @router.get("/health")
@@ -32,8 +33,9 @@ def warm_up(app: FastAPI) -> None:
     try:
         get_retrieval_pipeline().search(WARM_UP_QUERY, mode="hybrid_rerank", top_k=1)
     except Exception:
-        # ponytail: no retry; the image healthcheck turns this unhealthy, and a restart is the retry
+        # ponytail: no retry in process; the stage says so and the operator (or platform) restarts
         log.exception("model warm-up failed: /ready stays 503")
+        app.state.warm_up_failed = True
         return
     app.state.models_warm = True
     log.info("model warm-up done")
@@ -54,6 +56,7 @@ async def ready(request: Request):
         log.warning("not ready: missing %s", sorted(k for k, v in state.items() if not v))
         stage = "starting"
     else:
-        stage = "ready" if request.app.state.models_warm else "loading_models"
+        state = request.app.state
+        stage = "ready" if state.models_warm else "failed" if state.warm_up_failed else "loading_models"
     ok = stage == "ready"
     return JSONResponse(status_code=200 if ok else 503, content={"ready": ok, "stage": stage})

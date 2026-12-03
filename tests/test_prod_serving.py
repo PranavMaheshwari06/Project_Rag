@@ -91,7 +91,7 @@ def test_ready_waits_for_the_warm_up_search(settings, tmp_path, monkeypatch):
     assert fake.calls and fake.calls[0][1] == "hybrid_rerank"
 
 
-def test_a_failed_warm_up_is_logged_and_never_ready(settings, tmp_path, monkeypatch, caplog):
+def test_a_failed_warm_up_is_logged_and_reported(settings, tmp_path, monkeypatch, caplog):
     settings.serve.warm_up_models = True
     _with_files(tmp_path)
     fake = FakePipeline(error=RuntimeError("model file corrupt"))
@@ -103,7 +103,8 @@ def test_a_failed_warm_up_is_logged_and_never_ready(settings, tmp_path, monkeypa
             time.sleep(0.02)
         r = client.get("/ready")
     assert "warm-up failed" in caplog.text
-    assert r.status_code == 503 and r.json() == {"ready": False, "stage": "loading_models"}
+    # a distinct stage, so the UI shows an error instead of an endless loader
+    assert r.status_code == 503 and r.json() == {"ready": False, "stage": "failed"}
 
 
 def test_warm_up_is_off_unless_the_environment_turns_it_on(monkeypatch):

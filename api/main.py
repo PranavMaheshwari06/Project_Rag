@@ -37,6 +37,7 @@ def create_app() -> FastAPI:
     # warm-up off = nothing to wait for: the models load on the first search, as before
     # ponytail: /ingest swaps in a fresh pipeline whose models load lazily again; admin-only, so /ready ignores it
     app.state.models_warm = not cfg.warm_up_models
+    app.state.warm_up_failed = False
     app.state.limits = Limits(cfg)  # counters live per app, so every test app starts at zero
     app.state.answer_cache = TTLCache(cfg.answer_cache_entries, cfg.answer_cache_ttl_s)
 
