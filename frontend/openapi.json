@@ -37,6 +37,88 @@
         "title": "AdmissionSummary",
         "type": "object"
       },
+      "AnswerEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "answered_by": {
+            "enum": [
+              "oneshot",
+              "agent"
+            ],
+            "title": "Answered By",
+            "type": "string"
+          },
+          "cached": {
+            "title": "Cached",
+            "type": "boolean"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverageNote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refusal_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gate",
+                  "model",
+                  "uncited",
+                  "extractive",
+                  "guardrail",
+                  "budget",
+                  "bad_output"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal Reason"
+          },
+          "refused": {
+            "title": "Refused",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          },
+          "used_pasted_text": {
+            "title": "Used Pasted Text",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answered_by",
+          "text",
+          "refused",
+          "refusal_reason",
+          "citations",
+          "cached",
+          "used_pasted_text",
+          "coverage",
+          "usage"
+        ],
+        "title": "AnswerEvent",
+        "type": "object"
+      },
       "AnswerRequest": {
         "additionalProperties": false,
         "properties": {
@@ -281,6 +363,36 @@
         "title": "ChatRequest",
         "type": "object"
       },
+      "ChatStreamEvents": {
+        "additionalProperties": false,
+        "description": "Event name -> its data. Not sent as such: it names each event's type for the UI's generated client.",
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/AnswerEvent"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ErrorEvent"
+          },
+          "escalated": {
+            "$ref": "#/components/schemas/EscalatedEvent"
+          },
+          "sources": {
+            "$ref": "#/components/schemas/SourcesEvent"
+          },
+          "step": {
+            "$ref": "#/components/schemas/StepEvent"
+          }
+        },
+        "required": [
+          "sources",
+          "escalated",
+          "step",
+          "answer",
+          "error"
+        ],
+        "title": "ChatStreamEvents",
+        "type": "object"
+      },
       "CheckRequest": {
         "additionalProperties": false,
         "properties": {
@@ -480,6 +592,39 @@
         "title": "Chunk",
         "type": "object"
       },
+      "Citation": {
+        "properties": {
+          "chunk_id": {
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "marker": {
+            "title": "Marker",
+            "type": "integer"
+          },
+          "section_path": {
+            "title": "Section Path",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "marker",
+          "chunk_id",
+          "url",
+          "title",
+          "section_path"
+        ],
+        "title": "Citation",
+        "type": "object"
+      },
       "CoverageNote": {
         "description": "A refused question about an uncovered university or another country: fixed text and official links\n(generation.coverage).",
         "properties": {
@@ -623,6 +768,50 @@
           "verdict"
         ],
         "title": "Criterion",
+        "type": "object"
+      },
+      "ErrorEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorEvent",
+        "type": "object"
+      },
+      "EscalatedEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "refusal_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gate",
+                  "model",
+                  "uncited",
+                  "extractive",
+                  "guardrail",
+                  "budget",
+                  "bad_output"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal Reason"
+          }
+        },
+        "required": [
+          "refusal_reason"
+        ],
+        "title": "EscalatedEvent",
         "type": "object"
       },
       "Feedback": {
@@ -2505,6 +2694,69 @@
         "title": "Source",
         "type": "object"
       },
+      "SourceChunk": {
+        "additionalProperties": false,
+        "properties": {
+          "chunk_id": {
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "doc_id": {
+            "title": "Doc Id",
+            "type": "string"
+          },
+          "rerank_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rerank Score"
+          },
+          "section_path": {
+            "title": "Section Path",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chunk_id",
+          "doc_id",
+          "title",
+          "section_path",
+          "url",
+          "rerank_score"
+        ],
+        "title": "SourceChunk",
+        "type": "object"
+      },
+      "SourcesEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "chunks": {
+            "items": {
+              "$ref": "#/components/schemas/SourceChunk"
+            },
+            "title": "Chunks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "chunks"
+        ],
+        "title": "SourcesEvent",
+        "type": "object"
+      },
       "Step": {
         "properties": {
           "date": {
@@ -2578,6 +2830,54 @@
         "title": "Step",
         "type": "object"
       },
+      "StepEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "additionalProperties": true,
+            "title": "Args",
+            "type": "object"
+          },
+          "markers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Markers",
+            "type": "array"
+          },
+          "ms": {
+            "title": "Ms",
+            "type": "number"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "tool": {
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "n",
+          "tool",
+          "args",
+          "ok",
+          "summary",
+          "markers",
+          "ms"
+        ],
+        "title": "StepEvent",
+        "type": "object"
+      },
       "TargetResult": {
         "properties": {
           "headline": {
@@ -2614,6 +2914,42 @@
           "headline"
         ],
         "title": "TargetResult",
+        "type": "object"
+      },
+      "Usage": {
+        "additionalProperties": false,
+        "properties": {
+          "completion_tokens": {
+            "title": "Completion Tokens",
+            "type": "integer"
+          },
+          "llm_calls": {
+            "title": "Llm Calls",
+            "type": "integer"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "prompt_tokens": {
+            "title": "Prompt Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "llm_calls",
+          "prompt_tokens",
+          "completion_tokens",
+          "model"
+        ],
+        "title": "Usage",
         "type": "object"
       },
       "ValidationError": {

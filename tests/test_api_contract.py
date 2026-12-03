@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from api.dependencies import get_llm_client
 from api.main import create_app
 from core.config import load_settings
+from tests.test_prod_chat_stream import events  # validates each event against the published contract
 from tests.test_prod_limits import FakePipeline
 
 KIT, TUM = "kit-m-sc-computer-science", "tum-m-sc-informatics"
@@ -64,12 +65,6 @@ def make(monkeypatch, tmp_path):
 
 def call(client, method, path, body=None):
     return client.get(path) if method == "get" else client.post(path, json=body)
-
-
-def events(r):
-    frames = [f for f in r.text.split("\n\n") if f.strip()]
-    return [(f.split("\n")[0].removeprefix("event: "), json.loads(f.split("\n")[1].removeprefix("data: ")))
-            for f in frames]
 
 
 # --- happy path --------------------------------------------------------------------------------------------
