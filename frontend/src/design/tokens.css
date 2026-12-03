@@ -36,6 +36,10 @@
   --edge: rgba(255, 240, 220, .07);
   --tint-current: rgba(255, 240, 220, .07);
   --fg-soft: #DDD8CF;
+  --fg-body: #CBC6BD;
+  --asleep: #5A5F6E;
+  --glow-blue: radial-gradient(closest-side, rgba(142, 155, 224, .35), rgba(142, 155, 224, 0));
+  --waking-blue: #AAB4FF;
 
   /* colour: the canvas components (buttons, cards, chips, meter, toast, motion demos) */
   --tint-pill: rgba(255, 240, 220, .03);
@@ -115,6 +119,19 @@
   --col-meter-text: 130px;
   --lift: -2px;
   --press: 1px;
+  --col-status: 380px;
+  --header-h: 76px; /* the header's rendered height (canvas hint-size); keeps the footer just below the fold */
+  --col-waking: 480px;
+  --glow-size: 520px;
+  --glow-left: -120px;
+  --glow-top: 60px;
+  --beat-h: 48px;
+  --beat-move: -100px;
+  --step-col: 36px;
+  --step-dot: 26px;
+  --step-line-min: 40px;
+  --bar-h: 6px;
+  --gap-waking: 72px;
 
   /* radius */
   --r-3: 3px;
@@ -147,6 +164,7 @@
   --t-toast: 3.2s;
   --t-drift: 6s;
   --t-breathe: 7s;
+  --t-beat-line: 1.6s;
   --t-marquee: 38s;
   --stagger-pop: 60ms;
   --stagger-rise: 70ms;

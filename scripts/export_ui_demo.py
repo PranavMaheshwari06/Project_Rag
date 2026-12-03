@@ -1,5 +1,6 @@
-"""Write frontend/public/demo/*.json: real POST /eligibility/check responses for synthetic demo profiles, so the UI
-can show an example report while the server sleeps. The engine, rules and records are the real ones; no key, no
+"""Write frontend/src/generated/demo/*.json: real POST /eligibility/check responses for synthetic demo profiles, so
+the UI can show an example report while the server sleeps, and programmes.json (GET /programmes cut to slug ->
+university and programme) for the names the report shows. The engine, rules and records are the real ones; no key, no
 corpus, no LLM. `request_id` is set to "demo" so the files are stable. tests/test_ui_demo.py fails when stale.
 
 Usage: export_ui_demo.py (or `make ui-contract`)."""
@@ -18,7 +19,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from api.main import create_app  # noqa: E402
 from core.config import load_settings  # noqa: E402
 
-OUT = "frontend/public/demo"
+OUT = "frontend/src/generated/demo"
 PROFILE = "data/eligibility/examples/synthetic_india_cs.json"  # synthetic: a four-year B.Tech applicant from India
 REQUEST = {"profile_confirmed": True, "country": "Germany", "intake": "winter", "starting_year": 2027,
            "as_of": "2026-12-01",  # fixed: the deadline lines must not move with the build date
@@ -29,10 +30,15 @@ def render() -> dict[str, str]:
     profile = json.loads((ROOT / PROFILE).read_text(encoding="utf-8"))
     # a fresh settings copy: the shared cached one may point at test fixtures
     with patch("api.routes.eligibility.get_settings", load_settings):
-        r = TestClient(create_app()).post("/eligibility/check", json={"profile": profile, **REQUEST})
-    r.raise_for_status()
+        client = TestClient(create_app())
+        r = client.post("/eligibility/check", json={"profile": profile, **REQUEST})
+        r.raise_for_status()
+        listed = client.get("/programmes")
+        listed.raise_for_status()
     body = {**r.json(), "request_id": "demo"}
-    return {"india-cs.json": json.dumps(body, indent=2, ensure_ascii=False) + "\n"}
+    names = {p["slug"]: {"university": p["university"], "programme": p["programme"]} for p in listed.json()["programmes"]}
+    dump = lambda x: json.dumps(x, indent=2, ensure_ascii=False) + "\n"  # noqa: E731
+    return {"india-cs.json": dump(body), "programmes.json": dump(names)}
 
 
 if __name__ == "__main__":

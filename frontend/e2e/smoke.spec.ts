@@ -1,14 +1,34 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
-const ROUTES = ['/', '/check', '/ask', '/tracker', '/trust', '/technical', '/nope']
+const ROUTES = ['/', '/check', '/ask', '/example', '/tracker', '/trust', '/technical', '/nope']
+// the build points at this API (`VITE_API_BASE=http://localhost:8000 npm run build`); every test answers /ready itself
+const API = 'http://localhost:8000'
+
+/** /ready answers these in turn (the last repeats); a warm server by default */
+async function serveReady(page: Page, ...stages: string[]) {
+  const answers = stages.length ? stages : ['ready']
+  await page.route(`${API}/ready`, (route) => {
+    const stage = answers.length > 1 ? answers.shift()! : answers[0]
+    const ready = stage === 'ready'
+    return route.fulfill({
+      status: ready ? 200 : 503,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ ready, stage }),
+    })
+  })
+}
+
+test.beforeEach(({ page }) => serveReady(page))
 
 for (const route of ROUTES) {
   test(`${route}: accessible, same-origin only, no layout shift`, async ({ page, baseURL }) => {
     const problems: string[] = []
     page.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
     page.on('pageerror', (e) => problems.push(e.message))
-    page.on('request', (r) => !r.url().startsWith(`${baseURL}/`) && problems.push(`off-origin: ${r.url()}`))
+    const own = (url: string) => url.startsWith(`${baseURL}/`) || url.startsWith(`${API}/`)
+    page.on('request', (r) => !own(r.url()) && problems.push(`off-origin: ${r.url()}`))
     await page.addInitScript(() => {
       const w = window as unknown as { cls: number }
       w.cls = 0
@@ -56,4 +76,45 @@ test('keyboard: skip link reaches the content, navigation moves focus there', as
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Ask' }).press('Enter')
   await expect(page).toHaveURL('/ask')
   await expect(page.getByRole('main')).toBeFocused()
+})
+
+test('a warm server never shows the Waking screen', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { sawWaking: boolean }
+    w.sawWaking = false
+    new MutationObserver(() => {
+      if (document.querySelector('[aria-label="Start-up progress"]')) w.sawWaking = true
+    }).observe(document, { subtree: true, childList: true })
+  })
+  await page.goto('/check')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check')
+  await page.waitForTimeout(1200)
+  expect(await page.evaluate(() => (window as unknown as { sawWaking: boolean }).sawWaking)).toBe(false)
+})
+
+test('a cold server: Waking follows the real stages, is accessible, then Continue opens the screen', async ({ page }) => {
+  await page.unrouteAll()
+  await serveReady(page, 'starting', 'loading_models', 'loading_models', 'ready')
+  await page.goto('/check')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Starting up. This takes a moment.')
+  const current = page.locator('[aria-current="step"] strong')
+  await expect(current).toHaveText('Loading the search models')
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(axe.violations).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+
+  await page.getByRole('button', { name: 'Continue to Check' }).click({ timeout: 15_000 })
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check')
+  await expect(page.getByRole('main')).toBeFocused()
+})
+
+test('a failed start offers a retry, and the example report works without the server', async ({ page }) => {
+  await page.unrouteAll()
+  await serveReady(page, 'failed')
+  await page.goto('/ask')
+  await expect(page.getByRole('alert')).toContainText('could not start')
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+  await page.getByRole('link', { name: 'See an example report' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Example report')
+  await expect(page.getByRole('region', { name: 'M.Sc. Informatics' })).toBeVisible()
 })

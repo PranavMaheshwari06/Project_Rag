@@ -1,0 +1,119 @@
+/* The Waking board, from the canvas (project/Waking.dc.html). */
+.waking {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-48) var(--gap-waking);
+  overflow-x: clip; /* the glow is wider than a phone */
+}
+.waking-glow {
+  position: absolute;
+  width: var(--glow-size);
+  height: var(--glow-size);
+  left: var(--glow-left);
+  top: var(--glow-top);
+  background: var(--glow-blue);
+  pointer-events: none;
+}
+.waking-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.waking-col { display: flex; flex-direction: column; gap: var(--space-8); }
+.waking-label { font-size: var(--fs-12); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.waking-small { font-size: var(--fs-13); color: var(--muted); }
+
+.waking-status {
+  position: relative;
+  flex: 0 1 var(--col-status);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-22);
+  padding: var(--space-24);
+}
+.waking-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--faint);
+  background: var(--tint-ghost);
+  transition: color var(--t-ui), background-color var(--t-ui);
+}
+.waking-pill.is-starting, .waking-pill.is-loading_models { color: var(--waking-blue); background: var(--blue-soft); }
+.waking-pill.is-ready { color: var(--hl); background: var(--hl-soft); }
+.waking-pill.is-failed { color: var(--no); background: var(--no-bg); }
+.waking-pill-dot { width: var(--space-8); height: var(--space-8); border-radius: 50%; background: currentColor; }
+
+.waking-beat { display: block; width: 100%; height: var(--beat-h); overflow: hidden; }
+.waking-beat-base { stroke: var(--line); stroke-width: 1; }
+.waking-beat-off { stroke: var(--asleep); stroke-width: 1.8; stroke-dasharray: 2 6; }
+.waking-beat-on path { fill: none; stroke: var(--hl); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.waking-beat-on { animation: beat var(--t-beat-line) linear infinite; }
+@keyframes beat { to { transform: translateX(var(--beat-move)); } }
+
+.waking-model { display: flex; flex-direction: column; gap: var(--space-6); font-size: var(--fs-14); color: var(--fg-soft); }
+.waking-bar { height: var(--bar-h); border-radius: var(--r-3); background: var(--meter-track); overflow: hidden; }
+.waking-bar > div { height: 100%; width: 100%; border-radius: var(--r-3); background: var(--hl); transform: scaleX(0); transform-origin: left center; }
+/* no progress number exists: a sweep says "working", not "62 %" */
+.waking-bar.is-loading > div { width: 40%; transform: none; animation: sweep-x var(--t-scan) var(--ease-in-out) infinite; }
+.waking-bar.is-done > div { transform: scaleX(1); transition: transform var(--t-ui) var(--ease); }
+@keyframes sweep-x { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.waking-note { padding-top: var(--space-14); border-top: var(--hairline) solid var(--edge); font-size: var(--fs-12); color: var(--faint); }
+
+.waking-main { position: relative; flex: 999 1 var(--col-waking); display: flex; flex-direction: column; gap: var(--space-24); }
+.waking-title { margin: 0; font-size: var(--fs-display); line-height: 1.02; }
+.waking-copy { margin: 0; max-width: 56ch; color: var(--fg-body); }
+
+.waking-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.waking-steps li { display: grid; grid-template-columns: var(--step-col) minmax(0, 1fr); gap: 0 var(--space-16); }
+.waking-track { display: flex; flex-direction: column; align-items: center; }
+.waking-dot { position: relative; width: var(--step-dot); height: var(--step-dot); flex: none; }
+.waking-spin {
+  position: absolute;
+  inset: calc(var(--space-4) * -1);
+  border-radius: 50%;
+  border: var(--ring) solid var(--hl-soft);
+  border-top-color: var(--hl);
+}
+.waking-mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: var(--ring) solid var(--line2);
+  background: var(--bg);
+  color: var(--hl-ink);
+  font-size: var(--fs-13);
+  font-weight: 800;
+}
+.waking-mark.is-current { border-color: var(--ring-fill); }
+.waking-mark.is-done { border-color: var(--hl); background: var(--hl); }
+.waking-line { position: relative; width: var(--ring); flex: 1; min-height: var(--step-line-min); background: var(--line); overflow: hidden; }
+.waking-line > div { position: absolute; inset: 0; background: var(--hl); transform-origin: top center; }
+.waking-step { display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-18); }
+.waking-step strong { font-weight: 600; color: var(--fg); }
+.waking-step strong.is-later { color: var(--faint); }
+.waking-step span { font-size: var(--fs-14); color: var(--faint); }
+
+.waking-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); min-height: var(--btn-h); }
+
+.waking-aside {
+  position: relative;
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-24);
+  padding: var(--space-18) var(--space-22);
+}
+.waking-aside > .waking-col { flex: 1 1 var(--col-copy); gap: var(--space-2); }
+.waking-links { display: flex; flex-wrap: wrap; gap: var(--space-10); }
+
+@media (prefers-reduced-motion: reduce) {
+  .waking-beat-on, .waking-bar.is-loading > div { animation: none !important; }
+}

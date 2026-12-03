@@ -1,4 +1,4 @@
-"""frontend/public/demo/*.json are real engine responses the UI shows while the server sleeps: they must match what
+"""frontend/src/generated/demo/*.json are real engine responses the UI shows while the server sleeps: they must match what
 /eligibility/check sends now, and the TUM report must keep its agreed verdicts."""
 
 import json
@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def test_committed_demos_match_the_route():
     committed = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / OUT).glob("*.json")}
-    assert committed == render(), "stale: run `make ui-contract` and commit frontend/public/demo"
+    assert committed == render(), "stale: run `make ui-contract` and commit frontend/src/generated/demo"
 
 
 def test_demo_is_a_valid_response_for_a_fixed_date():
@@ -33,3 +33,9 @@ def test_demo_keeps_the_acceptance_case_for_tum():
     assert got == {"gre_or_gate": meets, "vpd": meets, "deadline_winter": meets, "aps": ("does_not_meet", None),
                    "english": by_student, "blocked_account_first_year": by_student,
                    "degree": by_university, "aptitude_assessment": by_university}
+
+
+def test_every_demo_programme_has_a_name():
+    names = json.loads(render()["programmes.json"])
+    assert set(REQUEST["targets"]) <= names.keys()
+    assert all(n["university"] and n["programme"] for n in names.values())
