@@ -1,58 +1,67 @@
-/* Every colour, size and duration the UI uses. Values are copied from the v3 design canvas stylesheet (palette A);
+/* Every colour, size and duration the UI uses. Sizes and motion come from the v3 design canvas; colours are palette 1 "Sapphire & Champagne" (2026-12-03);
    the group "from the canvas boards" holds literals the canvas used inline in its header and footer.
    scripts/lint-style.mjs refuses these literals anywhere else. */
 :root {
   /* colour: the canvas stylesheet */
-  --bg: #0B0B0D;
-  --s1: #141416;
-  --s2: #1A1A1D;
-  --s3: #212124;
-  --line: rgba(255, 240, 220, .08);
-  --line2: rgba(255, 240, 220, .14);
-  --line3: rgba(255, 240, 220, .24);
-  --fg: #F3EFE8;
-  --muted: #A8A39A;
-  --faint: #8F8A82;
-  --hl: #E6C77A;
-  --hl-ink: #14120A;
-  --hl-soft: rgba(230, 199, 122, .14);
-  --hl-hover: #EED591;
-  --blue: #8E9BE0;
-  --blue-soft: rgba(142, 155, 224, .16);
-  --ok: #8CC9A6;
-  --ok-bg: rgba(140, 201, 166, .12);
-  --ok-line: rgba(140, 201, 166, .38);
-  --no: #E3967D;
-  --no-bg: rgba(227, 150, 125, .12);
-  --no-line: rgba(227, 150, 125, .40);
-  --need: #CFCAC2;
-  --need-line: rgba(207, 202, 194, .50);
-  --uni: #B3A9D6;
-  --uni-bg: rgba(179, 169, 214, .12);
-  --uni-line: rgba(179, 169, 214, .40);
+  --bg: #070A12;
+  --s1: #0D121E;
+  --s2: #121828;
+  --s3: #182033;
+  --line: rgba(170, 190, 255, .08);
+  --line2: rgba(170, 190, 255, .14);
+  --line3: rgba(170, 190, 255, .24);
+  --fg: #F2F0EA;
+  --muted: #A3A8BA;
+  --faint: #8A90A6;
+  --hl: #E8C872;
+  --hl-ink: #161204;
+  --hl-soft: rgba(232, 200, 114, .14);
+  --hl-hover: #F1D68E;
+  --blue: #7C9BFF;
+  --blue-soft: rgba(124, 155, 255, .16);
+  --ok: #6FD6A2;
+  --ok-bg: rgba(111, 214, 162, .12);
+  --ok-line: rgba(111, 214, 162, .40);
+  --no: #F2917A;
+  --no-bg: rgba(242, 145, 122, .12);
+  --no-line: rgba(242, 145, 122, .42);
+  --need: #C9CCD8;
+  --need-line: rgba(201, 204, 216, .50);
+  --uni: #A9B6FF;
+  --uni-bg: rgba(169, 182, 255, .12);
+  --uni-line: rgba(169, 182, 255, .42);
 
   /* colour: from the canvas boards */
-  --header-bg: rgba(8, 9, 13, .82);
-  --edge: rgba(255, 240, 220, .07);
-  --tint-current: rgba(255, 240, 220, .07);
-  --fg-soft: #DDD8CF;
-  --fg-body: #CBC6BD;
+  --header-bg: rgba(7, 10, 18, .82);
+  --edge: rgba(170, 190, 255, .08);
+  --tint-current: rgba(170, 190, 255, .08);
+  --fg-soft: #DCDCE4;
+  --fg-body: #C8CAD6;
   --asleep: #5A5F6E;
-  --glow-blue: radial-gradient(closest-side, rgba(142, 155, 224, .35), rgba(142, 155, 224, 0));
-  --waking-blue: #AAB4FF;
+  --glow-blue: radial-gradient(closest-side, rgba(90, 120, 255, .42), rgba(90, 120, 255, 0));
+  --waking-blue: #9CB3FF;
+
+  /* buttons: a lit top edge, a shaded base and a soft drop shadow make them read as raised; pressing sinks them */
+  --btn-hl-face: linear-gradient(180deg, #F3DA96 0%, #E8C872 55%, #CFA94F 100%);
+  --btn-hl-face-hover: linear-gradient(180deg, #F8E3AA 0%, #F1D68E 55%, #D9B45C 100%);
+  --btn-hl-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 1px 2px rgba(0, 0, 0, .6), 0 10px 24px -10px rgba(232, 200, 114, .55);
+  --btn-hl-shadow-press: inset 0 2px 4px rgba(0, 0, 0, .28), 0 1px 1px rgba(0, 0, 0, .4);
+  --btn-ghost-face: linear-gradient(180deg, rgba(170, 190, 255, .10), rgba(170, 190, 255, .03));
+  --btn-ghost-shadow: inset 0 1px 0 rgba(200, 215, 255, .14), 0 1px 2px rgba(0, 0, 0, .6), 0 6px 16px -10px rgba(0, 0, 0, .8);
+  --btn-ghost-shadow-press: inset 0 2px 4px rgba(0, 0, 0, .45);
 
   /* colour: the canvas components (buttons, cards, chips, meter, toast, motion demos) */
-  --tint-pill: rgba(255, 240, 220, .03);
-  --tint-ghost: rgba(255, 240, 220, .04);
-  --tint-ghost-hover: rgba(255, 240, 220, .08);
-  --meter-track: rgba(255, 240, 220, .07);
-  --card-edge: rgba(255, 240, 220, .075);
-  --card-sheen: linear-gradient(180deg, rgba(255, 240, 220, .028), rgba(255, 240, 220, 0) 42%);
-  --shadow-card: inset 0 1px 0 rgba(255, 240, 220, .055), 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px -18px rgba(0, 0, 0, .6);
+  --tint-pill: rgba(170, 190, 255, .03);
+  --tint-ghost: rgba(170, 190, 255, .04);
+  --tint-ghost-hover: rgba(170, 190, 255, .08);
+  --meter-track: rgba(170, 190, 255, .07);
+  --card-edge: rgba(170, 190, 255, .10);
+  --card-sheen: linear-gradient(180deg, rgba(170, 190, 255, .05), rgba(170, 190, 255, 0) 45%);
+  --shadow-card: inset 0 1px 0 rgba(170, 190, 255, .055), 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px -18px rgba(0, 0, 0, .6);
   --shadow-toast: 0 20px 60px -10px rgba(0, 0, 0, .6);
   --ok-ink: #0B7A4F;
-  --spin-track: rgba(255, 240, 220, .15);
-  --ring-fill: rgba(230, 199, 122, .5);
+  --spin-track: rgba(170, 190, 255, .15);
+  --ring-fill: rgba(232, 200, 114, .55);
 
   /* type */
   --serif: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, 'Times New Roman', serif;
