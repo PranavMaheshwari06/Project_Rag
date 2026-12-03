@@ -1,0 +1,33 @@
+/* Page-wide rules from the canvas stylesheet: colour scheme, links, focus, selection, type helpers, reduced motion. */
+html { color-scheme: dark; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--fg); text-underline-offset: var(--ring-offset); }
+a:hover { color: var(--hl); }
+::selection { background: var(--hl); color: var(--hl-ink); }
+:focus-visible { outline: var(--ring) solid var(--hl); outline-offset: var(--ring-offset); border-radius: var(--r-6); }
+
+.serif { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; }
+.mono { font-family: var(--mono); font-feature-settings: "zero" 1; }
+.eyebrow {
+  font: 500 var(--fs-12)/1 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: var(--t-none) !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: var(--t-zero) !important;
+    transition-duration: var(--t-none) !important;
+    scroll-behavior: auto !important;
+  }
+}

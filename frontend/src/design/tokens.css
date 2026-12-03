@@ -1,0 +1,89 @@
+/* Every colour, size and duration the UI uses. Values are copied from the v3 design canvas stylesheet (palette A);
+   the group "from the canvas boards" holds literals the canvas used inline in its header and footer.
+   scripts/lint-style.mjs refuses these literals anywhere else. */
+:root {
+  /* colour: the canvas stylesheet */
+  --bg: #0B0B0D;
+  --s1: #141416;
+  --s2: #1A1A1D;
+  --s3: #212124;
+  --line: rgba(255, 240, 220, .08);
+  --line2: rgba(255, 240, 220, .14);
+  --line3: rgba(255, 240, 220, .24);
+  --fg: #F3EFE8;
+  --muted: #A8A39A;
+  --faint: #8F8A82;
+  --hl: #E6C77A;
+  --hl-ink: #14120A;
+  --hl-soft: rgba(230, 199, 122, .14);
+  --hl-hover: #EED591;
+  --blue: #8E9BE0;
+  --blue-soft: rgba(142, 155, 224, .16);
+  --ok: #8CC9A6;
+  --ok-bg: rgba(140, 201, 166, .12);
+  --ok-line: rgba(140, 201, 166, .38);
+  --no: #E3967D;
+  --no-bg: rgba(227, 150, 125, .12);
+  --no-line: rgba(227, 150, 125, .40);
+  --need: #CFCAC2;
+  --need-line: rgba(207, 202, 194, .50);
+  --uni: #B3A9D6;
+  --uni-bg: rgba(179, 169, 214, .12);
+  --uni-line: rgba(179, 169, 214, .40);
+
+  /* colour: from the canvas boards */
+  --header-bg: rgba(8, 9, 13, .82);
+  --edge: rgba(255, 240, 220, .07);
+  --tint-current: rgba(255, 240, 220, .07);
+  --fg-soft: #DDD8CF;
+
+  /* type */
+  --serif: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, 'Times New Roman', serif;
+  --sans: Inter, 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-24: 24px;
+  --fs-26: 26px;
+  --fs-wordmark: clamp(64px, 13vw, 190px);
+
+  /* space */
+  --space-2: 2px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-56: 56px;
+
+  /* size */
+  --hairline: 1px;
+  --ring: 2px;
+  --ring-offset: 3px;
+  --tap: 44px;
+  --logo: 30px;
+  --wrap: 1200px;
+  --col-copy: 320px;
+  --col-nav: 140px;
+  --col-nav-wide: 160px;
+  --col-note: 220px;
+
+  /* radius */
+  --r-6: 6px;
+  --r-10: 10px;
+  --r-pill: 999px;
+
+  /* motion */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --t-fast: 160ms;
+  --t-ui: 240ms;
+  --t-beat: 700ms;
+  --t-none: 1ms;
+  --t-zero: 0ms;
+}
