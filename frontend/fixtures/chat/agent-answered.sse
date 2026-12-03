@@ -1,0 +1,6 @@
+event: step
+data: {"n": 1, "tool": "search_sources", "args": {"query": "TUM semester fee"}, "ok": true, "summary": "2 passages found.", "markers": [1, 2], "ms": 0}
+
+event: answer
+data: {"answered_by": "agent", "text": "The semester fee is 85 EUR [1].", "refused": false, "refusal_reason": null, "citations": [{"marker": 1, "chunk_id": "c1", "url": "https://www.tum.de/en/fees-1", "title": "Fees and charges (1)", "section_path": "Semester fee"}], "cached": false, "used_pasted_text": false, "coverage": null, "usage": {"llm_calls": 2, "prompt_tokens": 0, "completion_tokens": 0, "model": null}}
+

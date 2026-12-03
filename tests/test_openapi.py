@@ -30,3 +30,12 @@ def test_chat_stream_documents_its_events():
     assert "text/event-stream" in ok["content"]
     for event in ("sources", "escalated", "step", "answer", "error"):
         assert f"`{event}`" in ok["description"]
+
+
+def test_chat_stream_event_payloads_are_typed():
+    components = json.loads(render())["components"]["schemas"]
+    events = components["ChatStreamEvents"]["properties"]
+    assert set(events) == {"sources", "escalated", "step", "answer", "error"}
+    for prop in events.values():
+        assert prop["$ref"].removeprefix("#/components/schemas/") in components
+    assert "usage" in components["AnswerEvent"]["required"]

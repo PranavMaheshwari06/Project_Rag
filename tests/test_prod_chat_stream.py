@@ -19,6 +19,7 @@ from core.exceptions import DeadlineError, UpstreamError
 from core.logging import JsonFormatter, setup_logging
 from core.metrics import record_call, request_deadline
 from generation.prompt_builder import REFUSAL_TEXT, SYSTEM_PROMPT
+from schemas.chat import EVENT_MODELS
 from tests.test_prod_answer_contract import hits
 
 ASK = {"query": "What is the TUM fee?", "mode": "oneshot"}
@@ -61,6 +62,7 @@ def events(response) -> list[tuple[str, dict]]:
     for frame in response.text.strip().split("\n\n"):
         lines = dict(line.split(": ", 1) for line in frame.splitlines())
         out.append((lines["event"], json.loads(lines["data"])))
+        EVENT_MODELS[out[-1][0]].model_validate(out[-1][1])  # every streamed event matches the published contract
     return out
 
 

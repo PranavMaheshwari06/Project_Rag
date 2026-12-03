@@ -1,0 +1,3 @@
+event: error
+data: {"detail": "the agent needs the language model, which is not configured here"}
+
