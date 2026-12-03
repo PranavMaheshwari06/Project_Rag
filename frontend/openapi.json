@@ -2291,6 +2291,29 @@
         "title": "ProgrammesResponse",
         "type": "object"
       },
+      "Readiness": {
+        "properties": {
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "stage": {
+            "enum": [
+              "starting",
+              "loading_models",
+              "ready"
+            ],
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ready",
+          "stage"
+        ],
+        "title": "Readiness",
+        "type": "object"
+      },
       "ReadinessSummary": {
         "properties": {
           "counts": {
@@ -3324,16 +3347,28 @@
     },
     "/ready": {
       "get": {
-        "description": "Readiness: 503 until the corpus and both indexes exist, so no traffic reaches an app that cannot answer.",
+        "description": "Readiness: 503 until the corpus and both indexes exist and, with warm-up on, the first search has run, so no\ntraffic reaches an app that cannot answer quickly. `stage` lets the UI say what it is waiting for.",
         "operationId": "ready_ready_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
               }
             },
             "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "summary": "Ready"

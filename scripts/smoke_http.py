@@ -77,8 +77,9 @@ def ready(base: str, wait: float) -> str:
         try:
             status, _, text = call(base, "/ready")
             why = f"/ready returned {status}: {text[:200]}"
-            if status == 200 and json.loads(text)["ready"] is True:
-                return "the corpus and both indexes are loaded"
+            body = json.loads(text)
+            if status == 200 and body["ready"] is True and body["stage"] == "ready":
+                return "the corpus, both indexes and the warmed-up models are loaded"
         except (OSError, ValueError, KeyError) as e:  # not listening yet, or not this app
             why = f"{type(e).__name__}: {e}"
         expect(time.monotonic() < deadline, why)

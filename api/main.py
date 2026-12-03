@@ -1,3 +1,6 @@
+import threading
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,14 +19,24 @@ from core.exceptions import AppError
 from core.logging import setup_logging
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if not app.state.models_warm:  # in the background: /health answers at once while the models load
+        threading.Thread(target=health.warm_up, args=(app,), name="model-warm-up", daemon=True).start()
+    yield
+
+
 def create_app() -> FastAPI:
     setup_logging()
     # no /docs, /redoc or /openapi.json on a public demo: the schema would list the admin routes, which are meant
     # not to exist without ADMIN_TOKEN (docs/production-layer-spec.md documents the API instead)
     app = FastAPI(title="Germany Masters Eligibility Assistant", version="0.1.0",
-                  docs_url=None, redoc_url=None, openapi_url=None)
+                  docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 
     cfg = get_settings().serve
+    # warm-up off = nothing to wait for: the models load on the first search, as before
+    # ponytail: /ingest swaps in a fresh pipeline whose models load lazily again; admin-only, so /ready ignores it
+    app.state.models_warm = not cfg.warm_up_models
     app.state.limits = Limits(cfg)  # counters live per app, so every test app starts at zero
     app.state.answer_cache = TTLCache(cfg.answer_cache_entries, cfg.answer_cache_ttl_s)
 

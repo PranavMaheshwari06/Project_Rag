@@ -154,6 +154,9 @@ class ServeCfg(BaseModel):
     feedback_retention_days: int = 90
     feedback_max_entries: int = 1000
     feedback_per_day: int = 5  # per client, so one visitor cannot fill the store
+    # load both retrieval models and run one search at startup, so /ready means the first answer is fast.
+    # Off by default (tests, `make run`); env WARM_UP_MODELS=1 turns it on (the API image sets it)
+    warm_up_models: bool = False
 
 
 class Settings(BaseModel):
@@ -199,6 +202,10 @@ def load_settings(config_path: Path | None = None) -> Settings:
         raise ValueError("CORS_ORIGINS must list exact origins; a wildcard is refused")
     if cap := os.environ.get("DAILY_LLM_CALL_CAP"):
         settings.serve.daily_llm_calls = int(cap)  # a typo fails at startup, not at the first request
+    if (warm := os.environ.get("WARM_UP_MODELS")) is not None:
+        if warm not in ("0", "1"):  # a typo fails at startup instead of silently skipping the warm-up
+            raise ValueError("WARM_UP_MODELS must be 0 or 1")
+        settings.serve.warm_up_models = warm == "1"
     settings.serve.client_ip_header = os.environ.get("CLIENT_IP_HEADER") or settings.serve.client_ip_header
     settings.llm_api_key = os.environ.get("GEMINI_API_KEY") or None
     return settings

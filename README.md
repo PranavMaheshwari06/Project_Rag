@@ -309,7 +309,7 @@ make eligibility ARGS="--validate --check-cache"   # rule files bound to their r
 | `POST /search` | retrieval only, with every score | no |
 | `POST /profile/parse` | pasted text to an unconfirmed draft profile with source spans | yes |
 | `POST /feedback` | one note about an answer, stored only with consent, kept 90 days | no |
-| `GET /health`, `GET /ready` | liveness; readiness (corpus and indexes present) | no |
+| `GET /health`, `GET /ready` | liveness; readiness (corpus and indexes present, models warmed up; `stage` says which step is pending) | no |
 | `POST /ingest`, `POST /evaluate` | admin only; 404 unless `ADMIN_TOKEN` (32+ characters) is set | no |
 
 <details>

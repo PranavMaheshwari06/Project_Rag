@@ -13,7 +13,7 @@ def test_ready(client):
     resp = client.get("/ready")
     assert resp.status_code == 200
     body = resp.json()
-    assert body == {"ready": True}  # the public body names no internals
+    assert body == {"ready": True, "stage": "ready"}  # the public body names no internals
 
 
 def test_search(client):

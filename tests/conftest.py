@@ -12,6 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 # tests never call the real LLM: an empty value wins over .env (load_dotenv does not override)
 os.environ["GEMINI_API_KEY"] = ""
+# and never load models at app start, whatever the developer's shell exports
+os.environ.pop("WARM_UP_MODELS", None)
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
