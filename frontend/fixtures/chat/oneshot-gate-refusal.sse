@@ -1,0 +1,6 @@
+event: sources
+data: {"chunks": [{"chunk_id": "c1", "doc_id": "de/tum/fees-1", "title": "Fees and charges (1)", "section_path": "Semester fee", "url": "https://www.tum.de/en/fees-1", "rerank_score": 0.01}, {"chunk_id": "c2", "doc_id": "de/tum/fees-2", "title": "Fees and charges (2)", "section_path": "Semester fee", "url": "https://www.tum.de/en/fees-2", "rerank_score": 0.01}]}
+
+event: answer
+data: {"answered_by": "oneshot", "text": "I don't have enough grounded evidence to answer that.", "refused": true, "refusal_reason": "gate", "citations": [], "cached": false, "used_pasted_text": false, "coverage": null, "usage": {"llm_calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "model": null}}
+
