@@ -1,0 +1,76 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { StrictMode } from 'react'
+import { MemoryRouter } from 'react-router'
+import { afterEach, describe, expect, it } from 'vitest'
+import App from './App'
+
+afterEach(cleanup)
+
+const at = (path: string) =>
+  render(
+    <StrictMode>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </StrictMode>,
+  )
+
+const main = () => screen.getByRole('main')
+const current = () =>
+  within(screen.getByRole('navigation', { name: 'Main' }))
+    .getAllByRole('link')
+    .filter((a) => a.getAttribute('aria-current') === 'page')
+    .map((a) => a.textContent)
+
+describe('routes', () => {
+  it.each([
+    ['/', 'Home', 'MastersGapDE'],
+    ['/check', 'Check', 'Check · MastersGapDE'],
+    ['/ask', 'Ask', 'Ask · MastersGapDE'],
+    ['/tracker', 'Tracker', 'Tracker · MastersGapDE'],
+    ['/trust', 'Can I trust it?', 'Can I trust it? · MastersGapDE'],
+    ['/technical', 'Technical results', 'Technical results · MastersGapDE'],
+    ['/nope', 'Page not found', 'Page not found · MastersGapDE'],
+  ])('%s shows its heading and tab title', (path, heading, title) => {
+    at(path)
+    expect(within(main()).getByRole('heading', { level: 1 }).textContent).toBe(heading)
+    expect(screen.getByRole('main', { name: heading })).toBe(main())
+    expect(document.title).toBe(title)
+  })
+})
+
+describe('header and footer', () => {
+  it('lists the four screens and marks only the current one', () => {
+    at('/ask')
+    const links = within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link')
+    expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Check', '/check'],
+      ['Ask', '/ask'],
+      ['Tracker', '/tracker'],
+      ['Can I trust it?', '/trust'],
+    ])
+    expect(current()).toEqual(['Ask'])
+  })
+
+  it('carries the disclaimer, the data note and the technical link in the footer', () => {
+    at('/')
+    const footer = within(screen.getByRole('contentinfo'))
+    expect(footer.getByText(/Not an admission decision. Not affiliated with any university./)).toBeTruthy()
+    expect(footer.getByText(/Profiles are not logged or stored on the server./)).toBeTruthy()
+    expect(footer.getByRole('link', { name: 'Methods and test results' }).getAttribute('href')).toBe('/technical')
+  })
+
+  it('has a skip link to the main content', () => {
+    at('/')
+    expect(screen.getByRole('link', { name: 'Skip to content' }).getAttribute('href')).toBe('#main')
+    expect(main().id).toBe('main')
+  })
+
+  it('moves focus to the main content on page change, not on first load', () => {
+    at('/')
+    expect(document.activeElement).toBe(document.body)
+    fireEvent.click(screen.getByRole('link', { name: 'Check a programme' }))
+    expect(within(main()).getByRole('heading', { level: 1 }).textContent).toBe('Check')
+    expect(document.activeElement).toBe(main())
+  })
+})

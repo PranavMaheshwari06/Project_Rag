@@ -23,6 +23,8 @@ data/pages/
 # frontend
 node_modules/
 frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
 
 # model caches if someone points HF_HOME here
 .cache/
