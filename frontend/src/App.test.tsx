@@ -39,6 +39,20 @@ describe('routes', () => {
   })
 })
 
+describe('/design (dev builds only)', () => {
+  it('shows the design board with every primitive', async () => {
+    at('/design')
+    const board = within(main())
+    expect((await board.findByRole('heading', { level: 1 })).textContent).toBe('The system behind every screen.')
+    expect(screen.getByRole('main', { name: 'The system behind every screen.' })).toBe(main())
+    expect(board.getAllByText('We need your details').length).toBeGreaterThan(0)
+    expect(board.getByRole('img', { name: 'GRE writing: 3.5 · 4.0 needed, does not meet the minimum' })).toBeTruthy()
+    expect(board.getByRole('button', { name: 'Pause motion' })).toBeTruthy()
+    fireEvent.click(board.getByRole('button', { name: 'Primary action' }))
+    expect(screen.getByRole('status').textContent).toContain('This is the toast')
+  })
+})
+
 describe('header and footer', () => {
   it('lists the four screens and marks only the current one', () => {
     at('/ask')

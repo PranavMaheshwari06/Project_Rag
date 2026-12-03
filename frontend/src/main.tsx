@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router'
 import './design/tokens.css'
 import './design/fonts.css'
 import './design/base.css'
+import './design/motion.css'
 import App from './App'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

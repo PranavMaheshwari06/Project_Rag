@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import Footer from './shell/Footer'
 import Header from './shell/Header'
@@ -13,6 +13,9 @@ const SCREENS = [
   ['/trust', 'Can I trust it?'],
   ['/technical', 'Technical results'],
 ] as const
+
+// dev-only design board; `import.meta.env.DEV` is false in a build, so the chunk and route are left out
+const DesignBoard = import.meta.env.DEV ? lazy(() => import('./design/DesignBoard')) : null
 
 function Screen({ heading, home = false }: { heading: string; home?: boolean }) {
   useEffect(() => {
@@ -49,6 +52,16 @@ export default function App() {
           {SCREENS.map(([path, heading]) => (
             <Route key={path} path={path} element={<Screen heading={heading} home={path === '/'} />} />
           ))}
+          {DesignBoard && (
+            <Route
+              path="/design"
+              element={
+                <Suspense fallback={null}>
+                  <DesignBoard />
+                </Suspense>
+              }
+            />
+          )}
           <Route path="*" element={<Screen heading="Page not found" />} />
         </Routes>
       </main>

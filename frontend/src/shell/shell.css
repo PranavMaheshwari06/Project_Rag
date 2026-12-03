@@ -59,24 +59,6 @@
 }
 .main-nav a[aria-current='page'] { color: var(--fg); font-weight: 600; background: var(--tint-current); }
 
-.cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--tap);
-  padding: 0 var(--space-16);
-  border: var(--hairline) solid transparent;
-  border-radius: var(--r-10);
-  background: var(--hl);
-  color: var(--hl-ink);
-  font: 600 var(--fs-14)/1 var(--sans);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: transform var(--t-fast) var(--ease), background-color var(--t-ui) var(--ease);
-}
-.cta:hover { background: var(--hl-hover); color: var(--hl-ink); }
-.cta:active { transform: translateY(var(--hairline)) scale(.98); }
-
 .site-main { display: block; max-width: var(--wrap); margin: 0 auto; padding: var(--space-48) var(--space-24); }
 .site-main:focus { outline: none; }
 .screen-title { margin: 0; font-weight: 400; }

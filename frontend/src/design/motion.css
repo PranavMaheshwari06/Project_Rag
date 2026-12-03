@@ -1,0 +1,91 @@
+/* The motion library: every keyframe and m-* class, from the canvas stylesheet. Only transform and opacity move
+   (plus the highlighter's background size and a drawn stroke). --i on an element staggers it. */
+@keyframes rise { from { opacity: 0; transform: translateY(var(--move-rise)); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop {
+  0% { opacity: 0; transform: scale(.8); }
+  65% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes ring { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes breathe { 0%, 100% { opacity: .42; transform: scale(1); } 50% { opacity: .62; transform: scale(1.06); } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes drift {
+  from { transform: perspective(var(--perspective)) rotateX(62deg) translateY(0); }
+  to { transform: perspective(var(--perspective)) rotateX(62deg) translateY(var(--move-drift)); }
+}
+@keyframes caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes scan { from { transform: translateY(-100%); } to { transform: translateY(420%); } }
+@keyframes blink-dot { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(var(--move-slide)); } to { opacity: 1; transform: none; } }
+@keyframes toast {
+  0% { opacity: 0; transform: translateY(var(--move-toast-in)) scale(.98); }
+  12% { opacity: 1; transform: none; }
+  88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(var(--move-toast-out)); }
+}
+@keyframes hlsweep {
+  from { background-size: 0% 100%; color: var(--fg); }
+  60% { color: var(--hl-ink); }
+  to { background-size: 100% 100%; color: var(--hl-ink); }
+}
+
+.m-rise { animation: rise var(--t-beat) var(--ease) both; animation-delay: calc(var(--i, 0) * var(--stagger-rise)); }
+.m-fade { animation: fade var(--t-beat) var(--ease) both; animation-delay: calc(var(--i, 0) * var(--stagger-rise)); }
+.m-pop { animation: pop var(--t-pop) var(--ease) both; animation-delay: calc(var(--i, 0) * var(--stagger-pop)); }
+.m-grow-x {
+  transform-origin: left center;
+  animation: grow-x var(--t-grow) var(--ease) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger-grow));
+}
+.m-grow-y {
+  transform-origin: bottom center;
+  animation: grow-y var(--t-grow-y) var(--ease) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger-pop));
+}
+.m-spin { animation: spin var(--t-spin) linear infinite; }
+.m-ring { animation: ring var(--t-ring) var(--ease) infinite; }
+.m-breathe { animation: breathe var(--t-breathe) ease-in-out infinite; }
+.m-drift { animation: drift var(--t-drift) linear infinite; }
+.m-caret { animation: caret var(--t-caret) steps(1) infinite; }
+.m-scan { animation: scan var(--t-scan) var(--ease-in-out) infinite; }
+.m-live { animation: blink-dot var(--t-live) ease-in-out infinite; }
+.m-slide { animation: slide-in var(--t-slide) var(--ease) both; }
+.m-toast { animation: toast var(--t-toast) var(--ease) both; }
+.m-draw {
+  stroke-dasharray: var(--len, 600);
+  stroke-dashoffset: var(--len, 600);
+  animation: draw var(--t-draw) var(--ease) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger-draw));
+}
+
+.marquee { display: flex; width: max-content; animation: marquee var(--t-marquee) linear infinite; }
+.marquee-wrap:hover .marquee,
+.marquee-wrap:focus-within .marquee { animation-play-state: paused; }
+/* the Pause control (usePause) puts this on a loop's root */
+.is-paused,
+.is-paused * { animation-play-state: paused !important; }
+
+/* scroll reveal where the browser supports scroll-driven animation; elsewhere content is simply visible */
+@supports (animation-timeline: view()) {
+  .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 22%; }
+  .reveal-x {
+    transform-origin: left center;
+    animation: grow-x linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 35%;
+  }
+}
+
+/* base.css shortens every animation to its final frame; these show a still state instead */
+@media (prefers-reduced-motion: reduce) {
+  .marquee { animation: none !important; flex-wrap: wrap; width: auto; }
+  .m-ring, .m-scan, .m-spin, .m-live, .m-breathe, .m-drift, .m-caret { animation: none !important; }
+  .reveal, .reveal-x { animation: none !important; }
+  /* the toast's final frame is invisible: keep it still and visible until its timer removes it */
+  .m-toast { animation: none !important; }
+}
