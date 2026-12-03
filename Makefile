@@ -73,6 +73,7 @@ ui-contract: openapi transcripts
 	$(PY) scripts/export_ui_results.py
 	$(PY) scripts/export_ui_demo.py
 	$(PY) scripts/export_ui_hosts.py
+	cd frontend && npm run api-types
 
 gate:
 	$(PY) scripts/check_gate.py $(ARGS)
