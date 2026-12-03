@@ -1,13 +1,16 @@
 // The Check screen (canvas board "Check"): programme picker, intake, and the profile form in four sections, one open
 // at a time. Programmes, intake and year live in the URL (D3: shareable, nothing personal); the profile lives in tab
-// storage, restored synchronously so the form never renders empty and then fills. Paste-to-fill is F7.
+// storage, restored synchronously so the form never renders empty and then fills; so is the last result, while the
+// details on screen are still the ones it was for (D3 section 3). Paste-to-fill is F7.
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { ApiError, getProgrammes, postCheck } from '../api/client'
 import type { components } from '../api/schema'
+import { checkResponse } from '../api/schemas'
 import { useCountdown } from '../api/useCountdown'
+import Report from '../report/Report'
 import { Button, Card, Eyebrow } from '../ui/primitives'
-import { EMPTY, fieldFor, loadForm, MAX_CHARS, problems, saveForm, SECTIONS, shown, toProfile, type Field, type FieldKey } from './form'
+import { EMPTY, fieldFor, loadForm, MAX_CHARS, problems, saveForm, SECTIONS, shown, toProfile, type Field, type Form, type FieldKey } from './form'
 import './check.css'
 
 type Programme = components['schemas']['Programme']
@@ -15,13 +18,6 @@ type CheckResponse = components['schemas']['CheckResponse']
 type Errors = Partial<Record<FieldKey, string>>
 type Run = { kind: 'idle' } | { kind: 'checking' } | { kind: 'error'; error: ApiError }
 
-// the report's headline words (wireframes, Report); F6 replaces this summary with the full report
-const HEADLINES: Record<string, string> = {
-  meets_checked_published_requirements: 'Meets the published requirements we checked',
-  does_not_meet_published_requirements: 'Does not meet a published requirement',
-  needs_information_or_review: 'Needs information or review',
-  not_covered: 'Not covered yet',
-}
 const KEYS = SECTIONS.flatMap((s) => s.fields.map((f) => f.key))
 const sectionOf = (key: FieldKey) => SECTIONS.findIndex((s) => s.fields.some((f) => f.key === key))
 
@@ -29,6 +25,41 @@ const sectionOf = (key: FieldKey) => SECTIONS.findIndex((s) => s.fields.some((f)
 function today() {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+const RESULT_KEY = 'mastersgapde.check.result'
+
+/** What a result was checked for; null while the form has problems (nothing could have been sent). */
+function detailsKey(form: Form, intake: string, year: number, targets: string[]) {
+  try {
+    return JSON.stringify({ profile: toProfile(form), intake, year, targets })
+  } catch {
+    return null
+  }
+}
+
+/** A result and the details it was checked for; `fresh` when it answers the student's own check just now. */
+type Kept = { key: string; response: CheckResponse; fresh: boolean }
+
+/** The result this tab kept, if it was for exactly these details; anything unreadable is ignored. */
+function loadResult(key: string | null): Kept | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(RESULT_KEY) ?? 'null') as { key?: unknown; response?: unknown } | null
+    if (!key || saved?.key !== key) return null
+    const parsed = checkResponse.safeParse(saved.response)
+    return parsed.success ? { key, response: parsed.data, fresh: false } : null
+  } catch {
+    return null
+  }
+}
+
+function keepResult(key: string | null, response: CheckResponse | null) {
+  try {
+    if (key && response) sessionStorage.setItem(RESULT_KEY, JSON.stringify({ key, response }))
+    else sessionStorage.removeItem(RESULT_KEY)
+  } catch {
+    // blocked or full storage: the result just does not survive a reload
+  }
 }
 
 const THIS_YEAR = new Date().getFullYear()
@@ -82,7 +113,11 @@ export default function Check() {
   }, [])
 
   const [run, setRun] = useState<Run>({ kind: 'idle' })
-  const [result, setResult] = useState<CheckResponse | null>(null) // stays while a re-check runs, so nothing jumps
+  // stays while a re-check runs, so nothing jumps; shown only while the details on screen are the ones it was for,
+  // however they changed (the form, the picker, or a link or Back that rewrote the URL)
+  const details = detailsKey(form, intake, year, slugs)
+  const [kept, setKept] = useState<Kept | null>(() => loadResult(details))
+  const result = kept && kept.key === details ? kept : null
   const [serverErrors, setServerErrors] = useState<Errors>({})
   const inflight = useRef<AbortController | null>(null)
   useEffect(() => () => stopRequest(), [])
@@ -91,7 +126,8 @@ export default function Check() {
   // a new result takes the reader to it, unless they have moved on to something else meanwhile
   useEffect(() => {
     const at = document.activeElement
-    if (result && (!at || at === document.body || document.getElementById('check-actions')?.contains(at))) resultTitle.current?.focus()
+    if (!result?.fresh) return
+    if (!at || at === document.body || document.getElementById('check-actions')?.contains(at)) resultTitle.current?.focus()
   }, [result])
 
   function stopRequest() {
@@ -101,7 +137,8 @@ export default function Check() {
   /** The details changed: a running check or a shown result would be for the old ones. A 429 wait still holds. */
   function invalidate() {
     stopRequest()
-    setResult(null)
+    setKept(null)
+    keepResult(null, null)
     setRun((r) => (r.kind === 'error' && (r.error.retryAt ?? 0) > Date.now() ? r : { kind: 'idle' }))
   }
   // a box to move to once its section has rendered (after a problem stops a check)
@@ -158,12 +195,13 @@ export default function Check() {
     setRun({ kind: 'checking' })
     setServerErrors({})
     try {
+      const sent = detailsKey(form, intake, year, slugs) // the URL's slugs, as the restore on reload reads them
       const res = await postCheck({
-        profile: toProfile(form), profile_confirmed: true, country: 'Germany', intake, starting_year: year, as_of: today(),
-        targets: chosen.map((p) => p.slug),
+        profile: toProfile(form), profile_confirmed: true, country: 'Germany', intake, starting_year: year, as_of: today(), targets: chosen.map((p) => p.slug),
       }, { signal: ctl.signal })
       if (inflight.current !== ctl) return
-      setResult(res)
+      if (sent) setKept({ key: sent, response: res, fresh: true })
+      keepResult(sent, res)
       setRun({ kind: 'idle' })
     } catch (e) {
       if (inflight.current !== ctl || (e instanceof ApiError && e.kind === 'aborted')) return
@@ -192,6 +230,7 @@ export default function Check() {
     run.kind === 'checking' ? 'Checking…' :
     `Check ${n} ${n === 1 ? 'programme' : 'programmes'}${intake === 'summer' ? ' for summer' : ''}`
   const nameOf = (slug: string) => known.find((p) => p.slug === slug)
+  const goTo = (key: FieldKey) => (openSection(sectionOf(key)), setFocusKey(key))
 
   return (
     <div className="check">
@@ -214,7 +253,7 @@ export default function Check() {
               <div className="check-when">
                 <div role="group" aria-label="Intake" className="check-seg">
                   {(['winter', 'summer'] as const).map((i) => (
-                    <button key={i} type="button" aria-pressed={intake === i} onClick={() => setUrl((p) => p.set('intake', i))}>
+                    <button key={i} type="button" aria-pressed={intake === i} onClick={() => intake !== i && setUrl((p) => p.set('intake', i))}>
                       {i === 'winter' ? 'Winter' : 'Summer'}
                     </button>
                   ))}
@@ -348,22 +387,12 @@ export default function Check() {
               <h2 id="result-title" ref={resultTitle} tabIndex={-1} className="check-h2">
                 Your result
               </h2>
-              {result.notices.map((notice, i) => (
+              {result.response.notices.map((notice, i) => (
                 <p key={i} className="check-notice">
                   {notice}
                 </p>
               ))}
-              <ul className="check-results">
-                {result.results.map((r) => (
-                  <li key={r.slug}>
-                    <span className="check-pick-text">
-                      <span className="check-pick-uni">{nameOf(r.slug)?.university}</span>
-                      <strong>{nameOf(r.slug)?.programme ?? r.slug}</strong>
-                    </span>
-                    <span>{HEADLINES[r.headline] ?? HEADLINES.needs_information_or_review}</span>
-                  </li>
-                ))}
-              </ul>
+              <Report response={result.response} nameOf={nameOf} level={3} onGoTo={goTo} still={!result.fresh} />
             </Card>
           )}
 

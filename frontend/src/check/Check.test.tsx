@@ -1,8 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter, useLocation } from 'react-router'
+import { Link, MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Check from './Check'
 import { STORAGE_KEY } from './form'
+import demo from '../generated/demo/india-cs.json'
 
 const PROGRAMMES = {
   programmes: [
@@ -203,7 +204,7 @@ const TUM = 'tum-m-sc-informatics'
 const RESULT = {
   request_id: 'r1',
   notices: ['made-up is not covered yet: no requirements are borrowed from a similar programme. Check the university’s own page.'],
-  results: [{ slug: TUM, status: 'checked', headline: 'needs_information_or_review', report: null }],
+  results: [demo.results[0]], // a real engine report (TUM) for a synthetic applicant
 }
 
 /** /programmes answers the list; /eligibility/check answers `check` (called with the request init) */
@@ -243,8 +244,9 @@ describe('Check: submitting', () => {
       as_of: today(),
       targets: [TUM],
     })
-    expect(within(results).getByText('M.Sc. Informatics')).toBeTruthy()
+    expect(within(results).getByRole('region', { name: 'M.Sc. Informatics' })).toBeTruthy()
     expect(within(results).getByText('Needs information or review')).toBeTruthy()
+    expect(within(results).getByText('3 of 8 requirements met.', { exact: false })).toBeTruthy()
     expect(within(results).getByText(/made-up is not covered yet/)).toBeTruthy()
     expect(document.activeElement).toBe(within(results).getByRole('heading', { name: 'Your result' }))
   })
@@ -340,5 +342,86 @@ describe('Check: submitting', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear the form' }))
     expect((screen.getByLabelText('Country of your degree') as HTMLInputElement).value).toBe('')
     expect(JSON.parse(sessionStorage.getItem(STORAGE_KEY)!).degree_country).toBe('')
+  })
+
+  it('"Go to field" opens the section of the missing fact and focuses its box', async () => {
+    serve(() => ok(RESULT))
+    await show(`/check?programme=${TUM}`)
+    fireEvent.click(checkButton())
+    await screen.findByRole('region', { name: 'Your result' })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Go to field' })[0]) // English, the first one not met
+    await act(async () => {})
+    expect(document.activeElement?.closest('fieldset')?.id).toBe('f-english_test')
+  })
+
+  it('a reload keeps the result in this tab while the details are the same, without moving focus to it', async () => {
+    serve(() => ok(RESULT))
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ degree_country: 'India' }))
+    await show(`/check?programme=${TUM}`)
+    fireEvent.click(checkButton())
+    await screen.findByRole('region', { name: 'Your result' })
+    cleanup()
+    await show(`/check?programme=${TUM}`)
+    const results = screen.getByRole('region', { name: 'Your result' })
+    expect(within(results).getByRole('region', { name: 'M.Sc. Informatics' })).toBeTruthy()
+    expect(checkCalls()).toHaveLength(1)
+    expect(document.activeElement).not.toBe(within(results).getByRole('heading', { name: 'Your result' }))
+  })
+
+  it('a kept result is dropped when the details it was for are not the ones on screen', async () => {
+    serve(() => ok(RESULT))
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ degree_country: 'India' }))
+    await show(`/check?programme=${TUM}`)
+    fireEvent.click(checkButton())
+    await screen.findByRole('region', { name: 'Your result' })
+    cleanup()
+    await show(`/check?programme=${TUM}&intake=summer`)
+    expect(screen.queryByRole('region', { name: 'Your result' })).toBeNull()
+    fireEvent.change(screen.getByLabelText('Country of your degree'), { target: { value: 'Nepal' } })
+    cleanup()
+    await show(`/check?programme=${TUM}`)
+    expect(screen.queryByRole('region', { name: 'Your result' })).toBeNull()
+  })
+
+  it('a broken kept result is ignored', async () => {
+    sessionStorage.setItem('mastersgapde.check.result', '{"key":"x","response":{"results":"nope"}}')
+    await show(`/check?programme=${TUM}`)
+    expect(screen.queryByRole('region', { name: 'Your result' })).toBeNull()
+  })
+
+  it('a result is never shown for details the URL no longer holds (a link back to plain /check)', async () => {
+    serve(() => ok(RESULT))
+    render(
+      <MemoryRouter initialEntries={[`/check?programme=${TUM}`]}>
+        <Check />
+        <Link to="/check">plain check</Link>
+      </MemoryRouter>,
+    )
+    await screen.findByRole('region', { name: /Programmes to check/ })
+    fireEvent.click(checkButton())
+    await screen.findByRole('region', { name: 'Your result' })
+    fireEvent.click(screen.getByRole('link', { name: 'plain check' }))
+    expect(screen.queryByRole('region', { name: 'Your result' })).toBeNull()
+  })
+
+  it('pressing the intake already chosen keeps the result', async () => {
+    serve(() => ok(RESULT))
+    await show(`/check?programme=${TUM}`)
+    fireEvent.click(checkButton())
+    await screen.findByRole('region', { name: 'Your result' })
+    fireEvent.click(screen.getByRole('button', { name: 'Winter' }))
+    expect(screen.getByRole('region', { name: 'Your result' })).toBeTruthy()
+  })
+
+  it('a kept result appears still on reload; only a fresh check animates', async () => {
+    serve(() => ok(RESULT))
+    await show(`/check?programme=${TUM}`)
+    fireEvent.click(checkButton())
+    await screen.findByRole('region', { name: 'Your result' })
+    expect(document.querySelectorAll('.st.m-pop').length).toBeGreaterThan(0)
+    cleanup()
+    await show(`/check?programme=${TUM}`)
+    expect(document.querySelectorAll('.st').length).toBeGreaterThan(0)
+    expect(document.querySelectorAll('.st.m-pop')).toHaveLength(0)
   })
 })

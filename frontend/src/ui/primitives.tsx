@@ -41,13 +41,15 @@ const STATUS: Record<Status, [cls: string, icon: string, word: string]> = {
   university_decides: ['st-uni', 'U', 'University decides'],
 }
 
-/** Icon, word and colour together, never colour alone. Keyed by status, so it pops once per verdict, not per render. */
-export function StatusChip({ status }: { status: Status }) {
+/** Icon, word and colour together, never colour alone. Keyed by status, so it pops once per verdict, not per render.
+ * `label` replaces the word where the report names the row more precisely ("Window closed", "The embassy decides");
+ * `still` drops the pop where the chip was not brought by the student's action (a report restored on reload). */
+export function StatusChip({ status, label, still = false }: { status: Status; label?: string; still?: boolean }) {
   const [cls, icon, word] = STATUS[status]
   return (
-    <span key={status} className={`st ${cls} m-pop`}>
+    <span key={status} className={`st ${cls}${still ? '' : ' m-pop'}`}>
       <i aria-hidden="true">{icon}</i>
-      {word}
+      {label ?? word}
     </span>
   )
 }
