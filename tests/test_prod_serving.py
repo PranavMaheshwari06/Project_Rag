@@ -1,6 +1,10 @@
 """Phase 8 PR-A: liveness vs readiness, CORS from the environment, admin gate.
 No models and no corpus: settings are fresh copies pointed at temp paths."""
 
+import logging
+import threading
+import time
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -29,7 +33,8 @@ def test_ready_is_503_until_corpus_and_both_indexes_exist(settings, tmp_path):
     client = TestClient(create_app())
     r = client.get("/ready")
     assert r.status_code == 503
-    assert r.json() == {"ready": False}  # which part is missing goes to the server log, not to the public
+    # which part is missing goes to the server log, not to the public
+    assert r.json() == {"ready": False, "stage": "starting"}
 
     (tmp_path / "chunks.jsonl").write_text("{}\n")
     (tmp_path / "index").mkdir()
@@ -38,7 +43,78 @@ def test_ready_is_503_until_corpus_and_both_indexes_exist(settings, tmp_path):
 
     (tmp_path / "index" / "dense.npz").write_bytes(b"x")
     r = client.get("/ready")
-    assert r.status_code == 200 and r.json()["ready"] is True
+    assert r.status_code == 200 and r.json() == {"ready": True, "stage": "ready"}  # warm-up off: nothing to wait for
+
+
+def _with_files(tmp_path):
+    (tmp_path / "chunks.jsonl").write_text("{}\n")
+    (tmp_path / "index").mkdir()
+    for name in ("bm25.pkl", "dense.npz"):
+        (tmp_path / "index" / name).write_bytes(b"x")
+
+
+class FakePipeline:
+    """Stands in for the retrieval pipeline: no model is downloaded or loaded."""
+
+    def __init__(self, error: Exception | None = None):
+        self.release = threading.Event()
+        self.calls: list[tuple[str, str]] = []
+        self.error = error
+
+    def search(self, query, mode="hybrid_rerank", top_k=None, **_):
+        self.calls.append((query, mode))
+        if self.error:
+            raise self.error
+        assert self.release.wait(5)
+        return []
+
+
+def _poll(client, stage: str) -> dict:
+    deadline = time.monotonic() + 5
+    while (body := client.get("/ready").json())["stage"] != stage and time.monotonic() < deadline:
+        time.sleep(0.02)
+    return body
+
+
+def test_ready_waits_for_the_warm_up_search(settings, tmp_path, monkeypatch):
+    settings.serve.warm_up_models = True
+    _with_files(tmp_path)
+    fake = FakePipeline()
+    monkeypatch.setattr("api.routes.health.get_retrieval_pipeline", lambda: fake)
+    with TestClient(create_app()) as client:  # `with` runs the lifespan, which starts the warm-up
+        r = client.get("/ready")
+        assert r.status_code == 503 and r.json() == {"ready": False, "stage": "loading_models"}
+        fake.release.set()
+        assert _poll(client, "ready") == {"ready": True, "stage": "ready"}
+        assert client.get("/ready").status_code == 200
+    # one real search, reranked: both models load and run once before the first visitor asks
+    assert fake.calls and fake.calls[0][1] == "hybrid_rerank"
+
+
+def test_a_failed_warm_up_is_logged_and_reported(settings, tmp_path, monkeypatch, caplog):
+    settings.serve.warm_up_models = True
+    _with_files(tmp_path)
+    fake = FakePipeline(error=RuntimeError("model file corrupt"))
+    monkeypatch.setattr("api.routes.health.get_retrieval_pipeline", lambda: fake)
+    monkeypatch.setattr("api.main.setup_logging", lambda: None)  # it clears the root handlers, caplog's included
+    with caplog.at_level(logging.ERROR, logger="api.routes.health"), TestClient(create_app()) as client:
+        deadline = time.monotonic() + 5
+        while "warm-up failed" not in caplog.text and time.monotonic() < deadline:
+            time.sleep(0.02)
+        r = client.get("/ready")
+    assert "warm-up failed" in caplog.text
+    # a distinct stage, so the UI shows an error instead of an endless loader
+    assert r.status_code == 503 and r.json() == {"ready": False, "stage": "failed"}
+
+
+def test_warm_up_is_off_unless_the_environment_turns_it_on(monkeypatch):
+    monkeypatch.delenv("WARM_UP_MODELS", raising=False)
+    assert load_settings().serve.warm_up_models is False  # tests and `make run` never load models at start
+    monkeypatch.setenv("WARM_UP_MODELS", "1")
+    assert load_settings().serve.warm_up_models is True
+    monkeypatch.setenv("WARM_UP_MODELS", "yes")
+    with pytest.raises(ValueError):  # a deploy typo fails at startup instead of silently skipping the warm-up
+        load_settings()
 
 
 def test_cors_origins_come_from_the_environment(settings, monkeypatch):

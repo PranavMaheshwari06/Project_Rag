@@ -81,7 +81,7 @@ def test_health_and_ready_say_only_what_a_platform_needs():
     client = TestClient(create_app())
     assert client.get("/health").json() == {"status": "ok"}
     r = client.get("/ready")
-    assert r.status_code in (200, 503) and set(r.json()) == {"ready"}
+    assert r.status_code in (200, 503) and set(r.json()) == {"ready", "stage"}
 
 
 def test_the_chat_stream_ends_with_its_answer_event(make):

@@ -103,6 +103,7 @@ QUESTION, INJECTION = smoke_http.QUESTION, smoke_http.INJECTION
 BROKEN = {
     # id: (check that must fail, path, only for questions starting with, mutation)
     "not-ready": ("ready", "/ready", None, swap('"ready":true', '"ready":false')),
+    "still-loading": ("ready", "/ready", None, swap('"stage":"ready"', '"stage":"loading_models"')),
     "ready-503": ("ready", "/ready", None, reply_with(status=lambda s: 503)),
     "verdict": ("eligibility", "/eligibility/check", None, swap('"verdict":"unknown"', '"verdict":"meets"')),
     "headline": ("eligibility", "/eligibility/check", None,

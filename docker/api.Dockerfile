@@ -27,7 +27,8 @@ RUN python -c "import yaml; from huggingface_hub import snapshot_download; \
 m = yaml.safe_load(open('config/settings.yaml'))['models']; \
 [snapshot_download(m[k], allow_patterns=['*.json', '*.txt', '*.model', '*.safetensors']) \
  for k in ('embed_model', 'rerank_model')]"
-ENV HF_HUB_OFFLINE=1
+# WARM_UP_MODELS: load both models and run one search at start; /ready is 503 until that has finished
+ENV HF_HUB_OFFLINE=1 WARM_UP_MODELS=1
 
 COPY api ./api
 COPY agent ./agent
@@ -50,7 +51,7 @@ COPY data/processed/chunks.jsonl ./data/processed/
 COPY data/index/bm25.pkl data/index/dense.npz ./data/index/
 
 EXPOSE 8000
-HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
+HEALTHCHECK --interval=15s --timeout=5s --start-period=120s --retries=3 \
   CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"]
 
 CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--http", "httptools", "--no-server-header"]
