@@ -20,7 +20,20 @@ async function serveReady(page: Page, ...stages: string[]) {
   })
 }
 
-test.beforeEach(({ page }) => serveReady(page))
+// the shape of GET /programmes (schema Programme); two programmes are enough for the screens
+const PROGRAMMES = {
+  programmes: [
+    { slug: 'tum-m-sc-informatics', university: 'Technical University of Munich', programme: 'M.Sc. Informatics', degree: 'M.Sc.', intakes: ['winter', 'summer'], language_of_instruction: 'English', rules_stale: false, source_doc_ids: ['de/tum/informatics/programme'], tier: 'human' },
+    { slug: 'saarland-university-m-sc-data-science-and-artificial-intelligence', university: 'Saarland University', programme: 'M.Sc. Data Science and Artificial Intelligence', degree: 'M.Sc.', intakes: ['winter'], language_of_instruction: 'English', rules_stale: false, source_doc_ids: ['de/saarland/dsai/programme'], tier: 'second_pass' },
+  ],
+}
+
+test.beforeEach(async ({ page }) => {
+  await serveReady(page)
+  await page.route(`${API}/programmes`, (route) =>
+    route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(PROGRAMMES) }),
+  )
+})
 
 for (const route of ROUTES) {
   test(`${route}: accessible, same-origin only, no layout shift`, async ({ page, baseURL }) => {
@@ -87,9 +100,34 @@ test('a warm server never shows the Waking screen', async ({ page }) => {
     }).observe(document, { subtree: true, childList: true })
   })
   await page.goto('/check')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Am I eligible?')
   await page.waitForTimeout(1200)
   expect(await page.evaluate(() => (window as unknown as { sawWaking: boolean }).sawWaking)).toBe(false)
+})
+
+test('Check: a reload keeps the programmes (URL) and what was typed (tab storage), with no empty-then-filled frame', async ({ page }) => {
+  await page.goto('/check')
+  await page.getByRole('button', { name: /M\.Sc\. Informatics/ }).click()
+  await page.getByRole('button', { name: 'Summer' }).click()
+  await page.getByLabel('Country of your degree').fill('India')
+  await page.getByLabel('Total credits').fill('about 240')
+  await page.getByLabel('Your grade').focus()
+  await expect(page.getByText('Enter a number, like 8.1, or leave it empty.')).toBeVisible()
+  await expect(page).toHaveURL(/programme=tum-m-sc-informatics/)
+
+  await page.addInitScript(() => {
+    // record the first value the box ever shows after the reload
+    const w = window as unknown as { firstValue?: string }
+    new MutationObserver(() => {
+      const box = document.getElementById('f-degree_country') as HTMLInputElement | null
+      if (box && w.firstValue === undefined) w.firstValue = box.value
+    }).observe(document, { subtree: true, childList: true })
+  })
+  await page.reload()
+  await expect(page.getByLabel('Country of your degree')).toHaveValue('India')
+  expect(await page.evaluate(() => (window as unknown as { firstValue?: string }).firstValue)).toBe('India')
+  await expect(page.getByRole('button', { name: 'Remove Technical University of Munich M.Sc. Informatics' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Summer', pressed: true })).toBeVisible()
 })
 
 test('a cold server: Waking follows the real stages, is accessible, then Continue opens the screen', async ({ page }) => {
@@ -104,7 +142,7 @@ test('a cold server: Waking follows the real stages, is accessible, then Continu
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
   await page.getByRole('button', { name: 'Continue to Check' }).click({ timeout: 15_000 })
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Am I eligible?')
   await expect(page.getByRole('main')).toBeFocused()
 })
 

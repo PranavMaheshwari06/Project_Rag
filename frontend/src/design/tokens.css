@@ -62,6 +62,11 @@
   --ok-ink: #0B7A4F;
   --spin-track: rgba(170, 190, 255, .15);
   --ring-fill: rgba(232, 200, 114, .55);
+  /* the Check form: inputs, the "Why we ask" note, the progress bar */
+  --input-bg: #0A0E18;
+  --tint-why: rgba(124, 155, 255, .06);
+  --why-line: rgba(124, 155, 255, .22);
+  --bar: linear-gradient(90deg, #7C9BFF, #E8C872);
 
   /* type */
   --serif: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, 'Times New Roman', serif;
@@ -141,6 +146,14 @@
   --step-line-min: 40px;
   --bar-h: 6px;
   --gap-waking: 72px;
+  --col-field: 220px;
+  --col-pick: 260px;
+  --col-why: 260px;
+  --col-fields: 460px;
+  --badge: 36px;
+  --bar-thin: 4px;
+  --pick-h: 56px;
+  --tick: 24px;
 
   /* radius */
   --r-3: 3px;
