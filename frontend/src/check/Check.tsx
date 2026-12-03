@@ -1,15 +1,35 @@
 // The Check screen (canvas board "Check"): programme picker, intake, and the profile form in four sections, one open
 // at a time. Programmes, intake and year live in the URL (D3: shareable, nothing personal); the profile lives in tab
 // storage, restored synchronously so the form never renders empty and then fills. Paste-to-fill is F7.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { ApiError, getProgrammes } from '../api/client'
+import { ApiError, getProgrammes, postCheck } from '../api/client'
 import type { components } from '../api/schema'
+import { useCountdown } from '../api/useCountdown'
 import { Button, Card, Eyebrow } from '../ui/primitives'
-import { loadForm, MAX_CHARS, problems, saveForm, SECTIONS, shown, type Field, type FieldKey } from './form'
+import { EMPTY, fieldFor, loadForm, MAX_CHARS, problems, saveForm, SECTIONS, shown, toProfile, type Field, type FieldKey } from './form'
 import './check.css'
 
 type Programme = components['schemas']['Programme']
+type CheckResponse = components['schemas']['CheckResponse']
+type Errors = Partial<Record<FieldKey, string>>
+type Run = { kind: 'idle' } | { kind: 'checking' } | { kind: 'error'; error: ApiError }
+
+// the report's headline words (wireframes, Report); F6 replaces this summary with the full report
+const HEADLINES: Record<string, string> = {
+  meets_checked_published_requirements: 'Meets the published requirements we checked',
+  does_not_meet_published_requirements: 'Does not meet a published requirement',
+  needs_information_or_review: 'Needs information or review',
+  not_covered: 'Not covered yet',
+}
+const KEYS = SECTIONS.flatMap((s) => s.fields.map((f) => f.key))
+const sectionOf = (key: FieldKey) => SECTIONS.findIndex((s) => s.fields.some((f) => f.key === key))
+
+/** today in the student's own time zone, as the engine's `as_of` */
+function today() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
 
 const THIS_YEAR = new Date().getFullYear()
 const GRADE: FieldKey[] = ['grade_obtained', 'grade_best', 'grade_passing']
@@ -27,12 +47,14 @@ function fromUrl(params: URLSearchParams) {
 export default function Check() {
   const [params, setParams] = useSearchParams()
   const { slugs, intake, year } = fromUrl(params)
-  const setUrl = (change: (p: URLSearchParams) => void) =>
+  const setUrl = (change: (p: URLSearchParams) => void) => {
     setParams((prev) => {
       const next = new URLSearchParams(prev)
       change(next)
       return next
     }, { replace: true })
+    invalidate()
+  }
 
   const [list, setList] = useState<Programme[] | 'error' | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -59,8 +81,44 @@ export default function Check() {
     document.title = 'Check · MastersGapDE'
   }, [])
 
+  const [run, setRun] = useState<Run>({ kind: 'idle' })
+  const [result, setResult] = useState<CheckResponse | null>(null) // stays while a re-check runs, so nothing jumps
+  const [serverErrors, setServerErrors] = useState<Errors>({})
+  const inflight = useRef<AbortController | null>(null)
+  useEffect(() => () => stopRequest(), [])
+  const wait = useCountdown(run.kind === 'error' ? run.error.retryAt : undefined)
+  const resultTitle = useRef<HTMLHeadingElement>(null)
+  // a new result takes the reader to it, unless they have moved on to something else meanwhile
+  useEffect(() => {
+    const at = document.activeElement
+    if (result && (!at || at === document.body || document.getElementById('check-actions')?.contains(at))) resultTitle.current?.focus()
+  }, [result])
+
+  function stopRequest() {
+    inflight.current?.abort()
+    inflight.current = null
+  }
+  /** The details changed: a running check or a shown result would be for the old ones. A 429 wait still holds. */
+  function invalidate() {
+    stopRequest()
+    setResult(null)
+    setRun((r) => (r.kind === 'error' && (r.error.retryAt ?? 0) > Date.now() ? r : { kind: 'idle' }))
+  }
+  // a box to move to once its section has rendered (after a problem stops a check)
+  const [focusKey, setFocusKey] = useState<FieldKey | null>(null)
+  useEffect(() => {
+    if (!focusKey) return
+    const box = document.getElementById(`f-${focusKey}`)
+    ;(box instanceof HTMLInputElement ? box : box?.querySelector<HTMLElement>('button, input'))?.focus()
+    setFocusKey(null)
+  }, [focusKey])
+
   const errors = problems(form)
-  const set = (key: FieldKey, value: string) => setForm((f) => ({ ...f, [key]: value }))
+  const set = (key: FieldKey, value: string) => {
+    setForm((f) => ({ ...f, [key]: value }))
+    setServerErrors(({ [key]: _fixed, ...rest }) => rest)
+    invalidate()
+  }
   // the three grade boxes are one answer: leaving any of them shows the grade message (it sits on the first box)
   const touch = (key: FieldKey) =>
     setTouched((t) => {
@@ -71,6 +129,7 @@ export default function Check() {
 
   const known = Array.isArray(list) ? list : []
   const chosen = slugs.flatMap((s) => known.filter((p) => p.slug === s))
+  const n = chosen.length
   // rebuilt from the known programmes, so a stale slug in a shared link leaves the URL on the first change
   const toggle = (slug: string) => {
     setActed(true)
@@ -83,6 +142,56 @@ export default function Check() {
   const openSection = (i: number) => (setActed(true), setOpen(i))
   // the control the keyboard was on goes away: keep the reader next to where they were
   const focus = (id: string) => document.getElementById(id)?.focus()
+  const reveal = (errs: Errors) => {
+    const key = KEYS.find((k) => errs[k])
+    if (key) (openSection(sectionOf(key)), setFocusKey(key))
+    return key
+  }
+
+  async function submit() {
+    if (n === 0 || wait > 0) return // aria-disabled keeps focus on the button, so the click still arrives
+    setTouched(new Set(KEYS))
+    if (reveal(problems(form))) return invalidate() // shown beside the box; nothing is sent
+    stopRequest() // a newer check replaces one still running
+    const ctl = new AbortController()
+    inflight.current = ctl
+    setRun({ kind: 'checking' })
+    setServerErrors({})
+    try {
+      const res = await postCheck({
+        profile: toProfile(form), profile_confirmed: true, country: 'Germany', intake, starting_year: year, as_of: today(),
+        targets: chosen.map((p) => p.slug),
+      }, { signal: ctl.signal })
+      if (inflight.current !== ctl) return
+      setResult(res)
+      setRun({ kind: 'idle' })
+    } catch (e) {
+      if (inflight.current !== ctl || (e instanceof ApiError && e.kind === 'aborted')) return
+      const error = e instanceof ApiError ? e : new ApiError('bad_response', 'The server sent an answer this page cannot read.')
+      const mapped: Errors = {}
+      for (const [path, message] of Object.entries(error.fieldErrors ?? {})) {
+        const key = fieldFor(path)
+        if (key) mapped[key] ??= message
+      }
+      setServerErrors(mapped)
+      reveal(mapped)
+      setRun({ kind: 'error', error })
+    }
+  }
+
+  function clear() {
+    invalidate()
+    setForm(EMPTY)
+    setTouched(new Set())
+    setServerErrors({})
+  }
+
+  const label =
+    n === 0 ? 'Choose a programme first' :
+    wait > 0 ? `Check again in ${wait} s` :
+    run.kind === 'checking' ? 'Checking…' :
+    `Check ${n} ${n === 1 ? 'programme' : 'programmes'}${intake === 'summer' ? ' for summer' : ''}`
+  const nameOf = (slug: string) => known.find((p) => p.slug === slug)
 
   return (
     <div className="check">
@@ -203,7 +312,7 @@ export default function Check() {
                     <div id={`section-${i}`} className={`check-body${motion('m-rise')}`}>
                       <div className="check-fields">
                         {s.fields.filter((f) => shown(f, form)).map((f) => (
-                          <FieldBox key={f.key} field={f} value={form[f.key]} error={touched.has(f.key) ? errors[f.key] : undefined}
+                          <FieldBox key={f.key} field={f} value={form[f.key]} error={serverErrors[f.key] ?? (touched.has(f.key) ? errors[f.key] : undefined)}
                             onChange={(v) => set(f.key, v)} onBlur={() => touch(f.key)} />
                         ))}
                       </div>
@@ -224,6 +333,50 @@ export default function Check() {
               )
             })}
           </div>
+
+          <Card id="check-actions" className="check-card check-actions">
+            <Button variant="ghost" small onClick={clear}>
+              Clear the form
+            </Button>
+            <Button onClick={submit} disabled={n === 0} aria-disabled={wait > 0 || undefined}>
+              {label}
+            </Button>
+          </Card>
+
+          {result && (
+            <Card as="section" aria-labelledby="result-title" aria-busy={run.kind === 'checking'} className="check-card">
+              <h2 id="result-title" ref={resultTitle} tabIndex={-1} className="check-h2">
+                Your result
+              </h2>
+              {result.notices.map((notice, i) => (
+                <p key={i} className="check-notice">
+                  {notice}
+                </p>
+              ))}
+              <ul className="check-results">
+                {result.results.map((r) => (
+                  <li key={r.slug}>
+                    <span className="check-pick-text">
+                      <span className="check-pick-uni">{nameOf(r.slug)?.university}</span>
+                      <strong>{nameOf(r.slug)?.programme ?? r.slug}</strong>
+                    </span>
+                    <span>{HEADLINES[r.headline] ?? HEADLINES.needs_information_or_review}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
+          {/* last on the page, so its arrival moves nothing below it */}
+          {run.kind === 'error' && (
+            <p role="alert" className="check-alert check-error-line">
+              {run.error.kind === 'validation'
+                ? Object.keys(serverErrors).length
+                  ? 'Some details need a fix. See the marked boxes.'
+                  : 'Some details could not be used. Please check the form.'
+                : run.error.message}
+            </p>
+          )}
         </>
       )}
     </div>
@@ -251,13 +404,13 @@ function FieldBox({ field, value, error, onChange, onBlur }: BoxProps) {
   if (field.kind === 'check')
     return (
       <label className="check-tick-box">
-        <input type="checkbox" checked={value === 'yes'} onChange={(e) => onChange(e.target.checked ? 'yes' : '')} onBlur={onBlur} />
+        <input id={id} type="checkbox" checked={value === 'yes'} onChange={(e) => onChange(e.target.checked ? 'yes' : '')} onBlur={onBlur} />
         <span>{field.label}</span>
       </label>
     )
   if (field.kind === 'choice')
     return (
-      <fieldset className="check-field check-choice" aria-describedby={error ? errorId : undefined}>
+      <fieldset id={id} className="check-field check-choice" aria-describedby={error ? errorId : undefined}>
         <legend>{field.label}</legend>
         <div className="check-options">
           {field.options!.map(([v, label]) => (
