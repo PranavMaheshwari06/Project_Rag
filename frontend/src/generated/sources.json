@@ -1,0 +1,305 @@
+{
+  "daad": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/",
+  "docs": {
+    "de/aachen/first-steps": {
+      "url": "https://www.rwth-aachen.de/cms/root/studium/im-studium/internationales/~bczcgd/first-steps-and-tutorials-for-internatio/?lidx=1",
+      "title": null
+    },
+    "de/aachen/residence-permit": {
+      "url": "https://www.rwth-aachen.de/go/id/bpte/lidx/1",
+      "title": null
+    },
+    "de/berlin/anmeldung": {
+      "url": "https://willkommenszentrum.berlin.de/en/housing/anmeldung-residence-registration",
+      "title": null
+    },
+    "de/berlin/immigration-study": {
+      "url": "https://www.berlin.de/einwanderung/en/residence/study/",
+      "title": null
+    },
+    "de/berlin/job-search-after-graduation": {
+      "url": "https://service.berlin.de/dienstleistung/324661/en/",
+      "title": null
+    },
+    "de/berlin/residence-permit-study": {
+      "url": "https://service.berlin.de/dienstleistung/305244/en/",
+      "title": null
+    },
+    "de/berlin/visa-studying": {
+      "url": "https://www.berlin.de/einwanderung/en/entry/visa-procedure/longer-stays/artikel.1047861.en.php",
+      "title": null
+    },
+    "de/darmstadt/residence-permit": {
+      "url": "https://www.tu-darmstadt.de/studieren/studierende_tu/internationale_studierende_1/aufenthalt_international/artikel_details_de_en_204992.en.jsp",
+      "title": null
+    },
+    "de/karlsruhe/residence-permit": {
+      "url": "https://www.intl.kit.edu/istudies/12699.php",
+      "title": null
+    },
+    "de/kit/cds-msc/programme": {
+      "url": "https://www.sle.kit.edu/english/vorstudium/master-computational-data-science.php",
+      "title": null
+    },
+    "de/kit/cs-msc/admission": {
+      "url": "https://www.informatik.kit.edu/english/14346.php",
+      "title": null
+    },
+    "de/kit/cs-msc/department": {
+      "url": "https://www.informatik.kit.edu/english/mastercomputerscience.php",
+      "title": null
+    },
+    "de/kit/cs-msc/programme": {
+      "url": "https://www.sle.kit.edu/english/vorstudium/master-computer-science.php",
+      "title": null
+    },
+    "de/kit/tuition-fees": {
+      "url": "https://www.intl.kit.edu/istudies/12606.php",
+      "title": null
+    },
+    "de/munich/foreign-students": {
+      "url": "https://stadt.muenchen.de/infos/new-foreign-students.html",
+      "title": null
+    },
+    "de/munich/residence-permit-study": {
+      "url": "https://stadt.muenchen.de/service/en-GB/info/servicestelle-fur-zuwanderung-und-einburgerung/10424886/",
+      "title": null
+    },
+    "de/rules/aps-india-faqs": {
+      "url": "https://aps-india.de/faqs/",
+      "title": "APS India FAQs"
+    },
+    "de/rules/aps-india-home": {
+      "url": "https://aps-india.de/",
+      "title": "APS India - Academic Evaluation Centre"
+    },
+    "de/rules/aps-india-leaflet-graduates-2026": {
+      "url": "https://aps-india.de/wp-content/uploads/2026/06/Leaflet_BA_Graduates_English_dMAT_June2026.pdf",
+      "title": "APS India leaflet for graduates (valid as of June 2026)"
+    },
+    "de/rules/bamf-skilled-workers-academic": {
+      "url": "https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Arbeit/Hochschulabsolvent/hochschulabsolvent-node.html",
+      "title": null
+    },
+    "de/rules/bamf-studying-and-working": {
+      "url": "https://www.bamf.de/SharedDocs/Anlagen/EN/Integration/bildung-und-beruf-in-deutschland.pdf?__blob=publicationFile&v=12",
+      "title": "BAMF - Studying and Working in Germany"
+    },
+    "de/rules/daad-enrolling": {
+      "url": "https://www.daad.de/en/studying-in-germany/requirements/enrolling/",
+      "title": null
+    },
+    "de/rules/daad-finances": {
+      "url": "https://www.daad.de/en/studying-in-germany/living-in-germany/finances/",
+      "title": null
+    },
+    "de/rules/daad-health-insurance": {
+      "url": "https://www.daad.de/en/studying-in-germany/living-in-germany/health-insurance/",
+      "title": null
+    },
+    "de/rules/daad-requirements-overview": {
+      "url": "https://www.daad.de/en/studying-in-germany/requirements/overview/",
+      "title": null
+    },
+    "de/rules/embassy-india-studies-visa": {
+      "url": "https://india.diplo.de/in-en/service/2756350-2756350",
+      "title": null
+    },
+    "de/rules/foreign-office-blocked-account": {
+      "url": "https://www.auswaertiges-amt.de/en/sperrkonto-388600",
+      "title": null
+    },
+    "de/rules/foreign-office-studying-faq": {
+      "url": "https://www.auswaertiges-amt.de/en/visa-service/buergerservice/faq/606850-606850",
+      "title": null
+    },
+    "de/rules/uni-assist-apply-in-6-steps": {
+      "url": "https://www.uni-assist.de/en/apply-in-6-steps/",
+      "title": null
+    },
+    "de/rules/uni-assist-faq-plan-application": {
+      "url": "https://www.uni-assist.de/en/faqs/plan-your-application/",
+      "title": null
+    },
+    "de/rwth/application-deadlines": {
+      "url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist/?lidx=1",
+      "title": null
+    },
+    "de/rwth/cs-msc/application": {
+      "url": "https://www.informatik.rwth-aachen.de/cms/informatik/studium/vor-dem-studium/bewerbungsinfos/master-informatik/~npsy/bewerbungsverfahren/?lidx=1",
+      "title": null
+    },
+    "de/rwth/cs-msc/department": {
+      "url": "https://www.informatik.rwth-aachen.de/cms/informatik/studium/vor-dem-studium/bewerbungsinfos/~npqg/master-informatik/?lidx=1",
+      "title": null
+    },
+    "de/rwth/cs-msc/programme": {
+      "url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/studiengaenge/liste-aktuelle-studiengaenge/studiengangbeschreibung/~bcfg/informatik-m-sc/?lidx=1",
+      "title": null
+    },
+    "de/rwth/ds-msc/application": {
+      "url": "https://sc.informatik.rwth-aachen.de/en/studium/master/master-data-science/application-for-admission/",
+      "title": null
+    },
+    "de/rwth/ds-msc/programme": {
+      "url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/studiengaenge/liste-aktuelle-studiengaenge/studiengangbeschreibung/~pzpc/data-science-m-sc/?lidx=1",
+      "title": null
+    },
+    "de/rwth/ds-msc/requirements": {
+      "url": "https://sc.informatik.rwth-aachen.de/en/studium/master/master-data-science/",
+      "title": null
+    },
+    "de/rwth/language-requirements": {
+      "url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/zugangsvoraussetzungen/~zwyn/sprachkenntnisse/?lidx=1",
+      "title": null
+    },
+    "de/rwth/language-requirements-pdf": {
+      "url": "https://www.rwth-aachen.de/global/show_document.asp?id=aaaaaaaaabpixuo",
+      "title": "RWTH language requirements per degree programme"
+    },
+    "de/rwth/master-application-international": {
+      "url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung-um-einen-studienplatz/master-bewerbung/~dqml/bewerbung-master-internationale/?lidx=1",
+      "title": null
+    },
+    "de/saarbruecken/registration": {
+      "url": "https://www.uni-saarland.de/en/global/welcome-center/first-steps/residents-registration.html",
+      "title": null
+    },
+    "de/saarbruecken/residence-permit": {
+      "url": "https://www.uni-saarland.de/en/global/welcome-center/first-steps/residence-permit.html",
+      "title": null
+    },
+    "de/saarland/cs-msc/programme": {
+      "url": "https://www.uni-saarland.de/en/study/programmes/master/informatics.html",
+      "title": null
+    },
+    "de/saarland/dsai-msc/department": {
+      "url": "https://saarland-informatics-campus.de/en/studium-studies/data-science-and-artificial-intelligence-master/",
+      "title": null
+    },
+    "de/saarland/dsai-msc/programme": {
+      "url": "https://www.uni-saarland.de/en/study/programmes/master/data-science.html",
+      "title": null
+    },
+    "de/saarland/dsai-msc/study-regulations": {
+      "url": "https://www.uni-saarland.de/fileadmin/upload/verwaltung/uebersetzungen/english/master/data-science_so.pdf",
+      "title": "Saarland DSAI study regulations (English translation)"
+    },
+    "de/saarland/masters-application-guide": {
+      "url": "https://saarland-informatics-campus.de/en/studium-studies/master-english/application-guide/",
+      "title": null
+    },
+    "de/scholarship/daad-scholarships-overview": {
+      "url": "https://www.daad.de/en/studying-in-germany/scholarships/daad-scholarships/",
+      "title": null
+    },
+    "de/scholarship/daad-study-scholarships-master": {
+      "url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?detail=50026200",
+      "title": null
+    },
+    "de/scholarship/daad-study-scholarships-stem": {
+      "url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?detail=57742130",
+      "title": null
+    },
+    "de/scholarship/deutschlandstipendium": {
+      "url": "https://www.deutschlandstipendium.de/deutschlandstipendium/de/services/english/the-deutschlandstipendium-best-of-both-worlds-for-students",
+      "title": null
+    },
+    "de/stuttgart/residence-permit": {
+      "url": "https://www.uni-stuttgart.de/en/study/international/visa/",
+      "title": null
+    },
+    "de/tu-darmstadt/aiml-msc/programme": {
+      "url": "https://www.tu-darmstadt.de/studieren/studieninteressierte/studienangebot_studiengaenge/studiengang_334592.en.jsp",
+      "title": null
+    },
+    "de/tu-darmstadt/cs-msc/programme": {
+      "url": "https://www.tu-darmstadt.de/studieren/studieninteressierte/studienangebot_studiengaenge/studiengang_334656.en.jsp",
+      "title": null
+    },
+    "de/tu-darmstadt/informatics-master-admission-guide": {
+      "url": "https://www.informatik.tu-darmstadt.de/studium_fb20/vor_dem_studium/bewerbung_1/bewerbung_2.en.jsp",
+      "title": null
+    },
+    "de/tub/admission-requirements": {
+      "url": "https://www.tu.berlin/en/studierendensekretariat/requirements-for-admission-to-a-degree-program",
+      "title": null
+    },
+    "de/tub/cs-msc/application": {
+      "url": "https://www.tu.berlin/en/eecs/academics-teaching/organizing-your-studies/during-your-studies/msc-computer-science-informatik/msc-cs-in-application-admission",
+      "title": null
+    },
+    "de/tub/cs-msc/programme": {
+      "url": "https://www.tu.berlin/en/studying/study-programs/all-programs-offered/study-course/computer-science-informatik-m-sc",
+      "title": null
+    },
+    "de/tub/cs-msc/suitability-form": {
+      "url": "https://www.static.tu.berlin/fileadmin/www/10000040/1_Studium_Lehre/1_Studienangebot/2_Masterstudiengaenge/2_M_CS/MScCS-SAF.2020-10.pdf",
+      "title": "TU Berlin M.Sc. Computer Science suitability assessment form"
+    },
+    "de/tub/eecs-application-faq": {
+      "url": "https://www.tu.berlin/en/eecs/academics-teaching/study-offer/masters-programs/faq-application-admission-master",
+      "title": null
+    },
+    "de/tud/cs-msc/aptitude-assessment": {
+      "url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_eignungsfeststellung_detail?autoid=73&set_language=en",
+      "title": null
+    },
+    "de/tud/cs-msc/department": {
+      "url": "https://tu-dresden.de/ing/informatik/studium/studienangebot/master-studiengaenge/m-sc-computer-science?set_language=en",
+      "title": null
+    },
+    "de/tud/cs-msc/programme": {
+      "url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en",
+      "title": null
+    },
+    "de/tud/international-faq": {
+      "url": "https://tu-dresden.de/studium/vor-dem-studium/internationales/faq?set_language=en",
+      "title": null
+    },
+    "de/tud/semester-contribution": {
+      "url": "https://tu-dresden.de/studium/im-studium/studienorganisation/rueckmeldung",
+      "title": "TU Dresden current semester contribution"
+    },
+    "de/tum/dea-msc/department": {
+      "url": "https://www.cit.tum.de/en/cit/studies/degree-programs/master-data-engineering-and-analytics/",
+      "title": null
+    },
+    "de/tum/dea-msc/programme": {
+      "url": "https://www.tum.de/en/studies/degree-programs/detail/data-engineering-and-analytics-master-of-science-msc",
+      "title": null
+    },
+    "de/tum/informatics-msc/department": {
+      "url": "https://www.cit.tum.de/en/cit/studies/degree-programs/master-informatics/",
+      "title": null
+    },
+    "de/tum/informatics-msc/programme": {
+      "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-master-of-science-msc",
+      "title": null
+    },
+    "de/tum/language-certificates": {
+      "url": "https://www.tum.de/en/studies/application/application-info-portal/admission-requirements/language-certificates",
+      "title": null
+    },
+    "de/tum/tuition-fees": {
+      "url": "https://www.tum.de/en/studies/fees/tuition",
+      "title": null
+    },
+    "de/ustutt/cs-msc/department": {
+      "url": "https://www.f05.uni-stuttgart.de/en/cs/prospective-students/msc-computerscience/",
+      "title": null
+    },
+    "de/ustutt/cs-msc/english-proofs": {
+      "url": "https://www.uni-stuttgart.de/studium/studienangebot_assets/computer-science/pdf/English_language_skills_MSc_CS_barrierefrei_01-2026.pdf",
+      "title": "Stuttgart CS accepted English proofs January 2026"
+    },
+    "de/ustutt/cs-msc/programme": {
+      "url": "https://www.uni-stuttgart.de/en/study/study-programs/Computer-Science-M.Sc.-00001/",
+      "title": null
+    },
+    "de/ustutt/tuition-fees": {
+      "url": "https://www.student.uni-stuttgart.de/en/organizing-studies/formalities/tuition-and-fees/",
+      "title": null
+    }
+  }
+}
