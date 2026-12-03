@@ -20,6 +20,7 @@
 .waking-col { display: flex; flex-direction: column; gap: var(--space-8); }
 .waking-label { font-size: var(--fs-12); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
 .waking-small { font-size: var(--fs-13); color: var(--muted); }
+.waking-elapsed { font-size: var(--fs-13); color: var(--faint); }
 
 .waking-status {
   position: relative;

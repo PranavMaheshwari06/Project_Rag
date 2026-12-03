@@ -136,7 +136,7 @@ export default function Waking({ stage, to, since, onContinue, onRetry }: Props)
             </span>
           )}
           {failed && <Button onClick={onRetry}>Try again</Button>}
-          <span className="mono waking-label num">{ready ? `Started in ${seconds} s` : failed ? '' : `${seconds} s so far`}</span>
+          <span className="mono waking-elapsed num">{ready ? `Started in ${seconds} s` : failed ? '' : `${seconds} s so far`}</span>
           <span role="status" className="sr-only">
             {failed ? '' : STEPS[at][0]}
           </span>
