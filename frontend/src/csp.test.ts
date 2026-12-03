@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { headersFile, securityHeaders } from '../csp'
+import { checkApiBase, headersFile, securityHeaders } from '../csp'
+
+describe('production API base', () => {
+  it('accepts https, a same-origin path, or plain http on this machine only', () => {
+    for (const ok of ['https://api.example.org', 'https://api.example.org/v1', '/api', 'http://localhost:8000', 'http://127.0.0.1:8000']) {
+      expect(checkApiBase(ok)).toBe(ok)
+    }
+  })
+
+  it('fails the build when unset, not https, or not a URL', () => {
+    for (const bad of [undefined, '', 'http://api.example.org', '//evil.example', 'ftp://x', 'api.example.org', 'javascript:alert(1)',
+      '/\\evil.example', '/\t/evil.example', ' https://api.example.org', 'HTTPS://api.example.org',
+      'https://user:pw@api.example.org', 'https://api.example.org/?q=1', 'https://api.example.org/#x']) {
+      expect(() => checkApiBase(bad)).toThrow(/VITE_API_BASE/)
+    }
+  })
+})
 
 const policy = (api: string) => securityHeaders(api)['Content-Security-Policy']
 

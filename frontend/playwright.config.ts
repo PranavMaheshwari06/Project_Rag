@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// desktop and phone run against the built app (`npm run build` first), so the CSP headers are the real ones;
+// desktop and phone run against the built app (`VITE_API_BASE=http://localhost:8000 npm run build` first), so the CSP headers are the real ones;
 // design runs the dev-only /design board on the dev server
 const phone = { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } }
 export default defineConfig({
