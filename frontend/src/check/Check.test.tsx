@@ -177,11 +177,47 @@ describe('Check: grade boxes', () => {
   })
 })
 
+describe('Check: countries', () => {
+  it('every country box is a dropdown of the list, empty until chosen', async () => {
+    await show()
+    for (const label of ['Country of your degree', 'Citizenship', 'Second citizenship (optional)', 'Country where you finished school']) {
+      const box = screen.getByLabelText(label) as HTMLSelectElement
+      expect(box.tagName).toBe('SELECT')
+      expect(box.value).toBe('')
+      expect(within(box).getByRole('option', { name: 'Sri Lanka' })).toBeTruthy()
+    }
+    fireEvent.click(section('Money and visa'))
+    expect(screen.getByLabelText('Where you apply for the visa').tagName).toBe('SELECT')
+  })
+
+  it('a restored value that is not on the list stays visible, says so at once, and stops the check', async () => {
+    serve(() => ok(RESULT))
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ visa_country: 'Indian' }))
+    await show(`/check?programme=${TUM}`)
+    fireEvent.click(checkButton())
+    expect(checkCalls()).toHaveLength(0)
+    const box = screen.getByLabelText('Where you apply for the visa') as HTMLSelectElement
+    expect(box.value).toBe('Indian')
+    expect(document.getElementById(box.getAttribute('aria-describedby')!)?.textContent).toBe('Choose a country from the list.')
+    await act(async () => {})
+    expect(document.activeElement).toBe(box) // the keyboard lands on a dropdown too
+    fireEvent.change(box, { target: { value: 'India' } })
+    expect(box.getAttribute('aria-invalid')).toBeNull()
+    expect(within(box).queryByRole('option', { name: 'Indian' })).toBeNull()
+  })
+
+  it('shows the message for a restored value before the box is touched', async () => {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ degree_country: 'Bharat' }))
+    await show()
+    expect(screen.getByLabelText('Country of your degree').getAttribute('aria-invalid')).toBe('true')
+  })
+})
+
 describe('Check: tab-lifetime state', () => {
   it('restores what this tab typed, and saves every change', async () => {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ degree_country: 'India' }))
     await show()
-    const box = screen.getByLabelText('Country of your degree') as HTMLInputElement
+    const box = screen.getByLabelText('Country of your degree') as HTMLSelectElement
     expect(box.value).toBe('India')
     fireEvent.change(box, { target: { value: 'Nepal' } })
     expect(JSON.parse(sessionStorage.getItem(STORAGE_KEY)!).degree_country).toBe('Nepal')
@@ -272,7 +308,7 @@ describe('Check: submitting', () => {
     fireEvent.click(checkButton())
     const box = await screen.findByLabelText('Best possible grade')
     expect(document.getElementById(box.getAttribute('aria-describedby')!)?.textContent).toBe('Input should be greater than 0')
-    expect((screen.getByLabelText('Country of your degree') as HTMLInputElement).value).toBe('India')
+    expect((screen.getByLabelText('Country of your degree') as HTMLSelectElement).value).toBe('India')
     fireEvent.change(box, { target: { value: '9' } })
     expect(box.getAttribute('aria-invalid')).toBeNull()
   })
@@ -334,14 +370,14 @@ describe('Check: submitting', () => {
     await show(`/check?programme=${TUM}`)
     fireEvent.click(checkButton())
     expect((await screen.findByRole('alert')).textContent).toBe('Could not reach the server.')
-    expect((screen.getByLabelText('Country of your degree') as HTMLInputElement).value).toBe('India')
+    expect((screen.getByLabelText('Country of your degree') as HTMLSelectElement).value).toBe('India')
   })
 
   it('Clear the form empties every box and the tab storage', async () => {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ degree_country: 'India' }))
     await show()
     fireEvent.click(screen.getByRole('button', { name: 'Clear the form' }))
-    expect((screen.getByLabelText('Country of your degree') as HTMLInputElement).value).toBe('')
+    expect((screen.getByLabelText('Country of your degree') as HTMLSelectElement).value).toBe('')
     expect(JSON.parse(sessionStorage.getItem(STORAGE_KEY)!).degree_country).toBe('')
   })
 

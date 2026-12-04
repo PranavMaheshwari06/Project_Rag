@@ -2,11 +2,12 @@
 // Every value is a string while the student types; '' means "not supplied" and is never sent, so the engine answers
 // "we need your details" for it, never a fail. "I have none" is its own choice and is sent as [] or "none".
 import type { components } from '../api/schema'
+import COUNTRIES from '../generated/countries.json'
 
 type Profile = components['schemas']['Profile-Input']
 
 export type FieldKey =
-  | 'degree_country' | 'citizenships' | 'school_country' | 'degree_title' | 'degree_completed'
+  | 'degree_country' | 'citizenships' | 'citizenship_2' | 'school_country' | 'degree_title' | 'degree_completed'
   | 'total_credits' | 'credit_unit' | 'grade_obtained' | 'grade_best' | 'grade_passing'
   | 'english_test' | 'english_score' | 'english_grade' | 'english_share'
   | 'gre' | 'gre_quant' | 'gre_verbal' | 'gre_writing' | 'gre_quant_percentile' | 'gre_verbal_percentile'
@@ -17,7 +18,7 @@ export type Form = Record<FieldKey, string>
 export type Field = {
   key: FieldKey
   label: string
-  kind: 'text' | 'number' | 'year' | 'choice' | 'check'
+  kind: 'text' | 'number' | 'year' | 'choice' | 'check' | 'country'
   /** where the server reports an error for it (422 `loc` without `body`) */
   path: string
   placeholder?: string
@@ -25,6 +26,9 @@ export type Field = {
   /** shown and sent only when this holds */
   when?: (f: Form) => boolean
 }
+
+/** the engine matches a rule's country names literally, so countries are picked from this list, never typed */
+export const COUNTRY_NAMES: readonly string[] = COUNTRIES
 
 export type Section = { title: string; why: string; fields: Field[]; done: (f: Form) => boolean }
 
@@ -40,9 +44,10 @@ export const SECTIONS: Section[] = [
     why: 'Universities ask for a degree in a related subject and set a minimum grade. We convert your grade to the German scale with the formula universities use, so we need the best and the lowest passing grade of your scale. The country of your degree, your citizenship and your school decide which other rules apply to you, such as the APS certificate.',
     done: (f) => [f.degree_country, f.degree_title, f.grade_obtained, f.grade_best, f.grade_passing].every(filled),
     fields: [
-      { key: 'degree_country', label: 'Country of your degree', kind: 'text', path: 'profile.degree_country', placeholder: 'For example India' },
-      { key: 'citizenships', label: 'Citizenship', kind: 'text', path: 'profile.citizenships', placeholder: 'For example India (separate two with a comma)' },
-      { key: 'school_country', label: 'Country where you finished school', kind: 'text', path: 'profile.school_country', placeholder: 'For example India' },
+      { key: 'degree_country', label: 'Country of your degree', kind: 'country', path: 'profile.degree_country' },
+      { key: 'citizenships', label: 'Citizenship', kind: 'country', path: 'profile.citizenships' },
+      { key: 'citizenship_2', label: 'Second citizenship (optional)', kind: 'country', path: 'profile.citizenships' },
+      { key: 'school_country', label: 'Country where you finished school', kind: 'country', path: 'profile.school_country' },
       { key: 'degree_title', label: 'Degree title', kind: 'text', path: 'profile.degree_title', placeholder: 'For example B.Tech Computer Science' },
       { key: 'degree_completed', label: 'Degree status', kind: 'choice', path: 'profile.degree_completed', options: [['yes', 'Finished'], ['no', 'Still studying']] },
       { key: 'total_credits', label: 'Total credits', kind: 'number', path: 'profile.total_credits', placeholder: 'For example 240' },
@@ -94,7 +99,7 @@ export const SECTIONS: Section[] = [
     why: 'For the student visa you prove that you can pay for your first year, usually with a blocked account. The amount depends on where you apply for the visa. We compare a blocked account only; other proofs are for the embassy to judge. Documents you already have count as done.',
     done: (f) => filled(f.visa_country) && (f.funds === 'none' || (f.funds === 'blocked_account' && filled(f.funds_amount))),
     fields: [
-      { key: 'visa_country', label: 'Where you apply for the visa', kind: 'text', path: 'profile.visa_country', placeholder: 'For example India' },
+      { key: 'visa_country', label: 'Where you apply for the visa', kind: 'country', path: 'profile.visa_country' },
       { key: 'funds', label: 'Proof of funds', kind: 'choice', path: 'profile.funds', options: [['blocked_account', 'Blocked account'], ['none', 'No proof yet']] },
       { key: 'funds_amount', label: 'Blocked account amount (EUR)', kind: 'number', path: 'profile.funds.0.amount_eur', placeholder: 'For example 11904', when: (f) => f.funds === 'blocked_account' },
       { key: 'doc_aps', label: 'I have an APS certificate', kind: 'check', path: 'profile.documents' },
@@ -105,6 +110,7 @@ export const SECTIONS: Section[] = [
 ]
 
 const FIELDS = SECTIONS.flatMap((s) => s.fields)
+const COUNTRY_KEYS = new Set(FIELDS.filter((f) => f.kind === 'country').map((f) => f.key))
 export const EMPTY = Object.fromEntries(FIELDS.map((f) => [f.key, ''])) as Form
 export const shown = (field: Field, f: Form) => !field.when || field.when(f)
 
@@ -130,6 +136,7 @@ export function problems(f: Form): Partial<Record<FieldKey, string>> {
     if (!shown(field, f) || !filled(v)) continue
     if (field.kind === 'number' && decimal(v) === undefined) out[field.key] = NOT_A_NUMBER
     if (WHOLE.includes(field.key) && THOUSANDS.test(v.trim())) out[field.key] = 'Enter digits only, without separators, like 11904.'
+    if (field.kind === 'country' && !COUNTRY_NAMES.includes(v)) out[field.key] = 'Choose a country from the list.'
     if (field.kind === 'year' && !(/^\d{4}$/.test(v.trim()) && +v >= 1900 && +v <= 2100)) out[field.key] = 'Enter a year, like 2026.'
   }
   if (!out.english_share && filled(f.english_share) && Number(decimal(f.english_share)) > 100) out.english_share = 'Enter a share from 0 to 100.'
@@ -153,7 +160,7 @@ export function toProfile(f: Form): Profile {
   const yesNo = (s: string) => (s === 'yes' ? true : s === 'no' ? false : undefined)
   const some = <T extends object>(o: T) => (Object.values(o).some((v) => v !== undefined) ? o : undefined)
 
-  const citizenships = f.citizenships.split(',').map((c) => c.trim()).filter(Boolean)
+  const citizenships = [...new Set([f.citizenships, f.citizenship_2].filter(filled))]
   const obtained = num(f.grade_obtained)
   const grade = obtained ? { obtained, best: num(f.grade_best)!, passing: num(f.grade_passing)! } : undefined // problems() saw all three
   const language =
@@ -211,7 +218,8 @@ export function loadForm(): Form {
     if (saved && typeof saved === 'object')
       for (const key of Object.keys(EMPTY) as FieldKey[]) {
         const v = Object.prototype.hasOwnProperty.call(saved, key) ? (saved as Record<string, unknown>)[key] : undefined
-        if (typeof v === 'string' && v.length <= MAX_CHARS) form[key] = v
+        // countries were free text once: a stray space must not turn "India" into a value the list lacks
+        if (typeof v === 'string' && v.length <= MAX_CHARS) form[key] = COUNTRY_KEYS.has(key) ? v.trim() : v
       }
   } catch {
     // blocked storage or a broken entry: start empty

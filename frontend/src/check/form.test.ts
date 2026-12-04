@@ -22,11 +22,11 @@ describe('toProfile: values', () => {
     expect(p.total_credits).toBe('240')
   })
 
-  it('trims text, splits citizenships, maps the choices', () => {
-    const p = toProfile(form({
-      degree_country: ' India ', citizenships: 'India, Nepal ,', degree_completed: 'no', credit_unit: 'ECTS',
-    }))
+  it('sends both citizenships, once each, and maps the choices', () => {
+    const p = toProfile(form({ degree_country: 'India', citizenships: 'India', citizenship_2: 'Nepal', degree_completed: 'no', credit_unit: 'ECTS' }))
     expect(p).toMatchObject({ degree_country: 'India', citizenships: ['India', 'Nepal'], degree_completed: false, credit_unit: 'ECTS' })
+    expect(toProfile(form({ citizenships: 'India', citizenship_2: 'India' })).citizenships).toEqual(['India'])
+    expect(toProfile(form({ citizenship_2: 'Nepal' })).citizenships).toEqual(['Nepal'])
   })
 
   it('a score test carries its overall score, a Cambridge test its grade', () => {
@@ -126,6 +126,18 @@ describe('problems', () => {
   })
 })
 
+describe('countries come from the list', () => {
+  it.each(['degree_country', 'citizenships', 'citizenship_2', 'school_country', 'visa_country'] as const)(
+    '%s: a value that is not on the list (typed before the dropdown) is a problem, never sent', (key) => {
+      expect(problems(form({ [key]: 'Indian' }))).toEqual({ [key]: 'Choose a country from the list.' })
+      expect(problems(form({ [key]: 'India' }))).toEqual({})
+    })
+
+  it('a citizenship pair typed into the old single box is not split or dropped silently', () => {
+    expect(Object.keys(problems(form({ citizenships: 'India, Nepal' })))).toEqual(['citizenships'])
+  })
+})
+
 describe('fieldFor: a server error path finds its box', () => {
   it.each([
     ['profile.grade.obtained', 'grade_obtained'],
@@ -134,6 +146,7 @@ describe('fieldFor: a server error path finds its box', () => {
     ['profile.funds.0.amount_eur', 'funds_amount'],
     ['profile.gate.year', 'gate_year'],
     ['profile.total_credits', 'total_credits'],
+    ['profile.citizenships', 'citizenships'],
   ])('%s -> %s', (path, key) => {
     expect(fieldFor(path)).toBe(key)
   })
@@ -176,6 +189,11 @@ describe('tab storage', () => {
     expect(loadForm()).toEqual(EMPTY)
     sessionStorage.setItem(STORAGE_KEY, '{not json')
     expect(loadForm()).toEqual(EMPTY)
+  })
+
+  it('trims a country typed into the old text box, so "India " is still India', () => {
+    sessionStorage.setItem(STORAGE_KEY, '{"degree_country":"India ","degree_title":"B.Tech "}')
+    expect(loadForm()).toEqual(form({ degree_country: 'India', degree_title: 'B.Tech ' }))
   })
 
   it('keeps only known keys with short string values', () => {

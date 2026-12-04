@@ -10,7 +10,7 @@ import { checkResponse } from '../api/schemas'
 import { useCountdown } from '../api/useCountdown'
 import Report from '../report/Report'
 import { Button, Card, Eyebrow } from '../ui/primitives'
-import { EMPTY, fieldFor, loadForm, MAX_CHARS, problems, saveForm, SECTIONS, shown, toProfile, type Field, type Form, type FieldKey } from './form'
+import { COUNTRY_NAMES, EMPTY, fieldFor, loadForm, MAX_CHARS, problems, saveForm, SECTIONS, shown, toProfile, type Field, type Form, type FieldKey } from './form'
 import './check.css'
 
 type Programme = components['schemas']['Programme']
@@ -146,7 +146,7 @@ export default function Check() {
   useEffect(() => {
     if (!focusKey) return
     const box = document.getElementById(`f-${focusKey}`)
-    ;(box instanceof HTMLInputElement ? box : box?.querySelector<HTMLElement>('button, input'))?.focus()
+    ;(box instanceof HTMLInputElement || box instanceof HTMLSelectElement ? box : box?.querySelector<HTMLElement>('button, input'))?.focus()
     setFocusKey(null)
   }, [focusKey])
 
@@ -351,7 +351,8 @@ export default function Check() {
                     <div id={`section-${i}`} className={`check-body${motion('m-rise')}`}>
                       <div className="check-fields">
                         {s.fields.filter((f) => shown(f, form)).map((f) => (
-                          <FieldBox key={f.key} field={f} value={form[f.key]} error={serverErrors[f.key] ?? (touched.has(f.key) ? errors[f.key] : undefined)}
+                          // a dropdown can only be wrong through a restored value, so that message does not wait for a blur
+                          <FieldBox key={f.key} field={f} value={form[f.key]} error={serverErrors[f.key] ?? (touched.has(f.key) || f.kind === 'country' ? errors[f.key] : undefined)}
                             onChange={(v) => set(f.key, v)} onBlur={() => touch(f.key)} />
                         ))}
                       </div>
@@ -450,6 +451,21 @@ function FieldBox({ field, value, error, onChange, onBlur }: BoxProps) {
         </div>
         {message}
       </fieldset>
+    )
+  if (field.kind === 'country')
+    return (
+      <div className="check-field">
+        <label htmlFor={id}>{field.label}</label>
+        <select id={id} className="input" value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} {...invalid}>
+          <option value="">Choose a country</option>
+          {/* a value from before the list existed stays on screen beside its message, never silently replaced */}
+          {value && !COUNTRY_NAMES.includes(value) && <option value={value}>{value}</option>}
+          {COUNTRY_NAMES.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+        {message}
+      </div>
     )
   return (
     <div className="check-field">
