@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -45,7 +45,8 @@ describe('routes', () => {
     at(path)
     expect((await within(main()).findByRole('heading', { level: 1 })).textContent).toBe(heading)
     expect(screen.getByRole('main', { name: heading })).toBe(main())
-    expect(document.title).toBe(title)
+    // set in an effect, which can run after the heading shows (a lazy screen on a slow machine)
+    await waitFor(() => expect(document.title).toBe(title))
   })
 })
 
