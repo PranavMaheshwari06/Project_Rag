@@ -35,7 +35,7 @@ describe('routes', () => {
   it.each([
     ['/', 'Home', 'MastersGapDE'],
     ['/check', 'Am I eligible?', 'Check · MastersGapDE'],
-    ['/ask', 'Ask', 'Ask · MastersGapDE'],
+    ['/ask', 'Ask about applying.', 'Ask · MastersGapDE'],
     ['/tracker', 'Tracker', 'Tracker · MastersGapDE'],
     ['/trust', 'Can I trust it?', 'Can I trust it? · MastersGapDE'],
     ['/technical', 'Technical results', 'Technical results · MastersGapDE'],

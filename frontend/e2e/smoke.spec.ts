@@ -169,6 +169,54 @@ test('Check: submitting shows the report, accessible, kept on reload, and sends 
   expect(checks).toBe(1)
 })
 
+test('Ask: a streamed answer with its source, accessible, kept on reload without asking again', async ({ page }) => {
+  // a transcript the real route wrote (make transcripts)
+  const transcript = readFileSync(new URL('../fixtures/chat/auto-escalated.sse', import.meta.url), 'utf8')
+  let asked = 0
+  await page.route(`${API}/chat/stream`, (route) => {
+    asked++
+    return route.fulfill({ contentType: 'text/event-stream', headers: { 'access-control-allow-origin': '*' }, body: transcript })
+  })
+  await page.goto('/ask')
+  await page.getByLabel('Your question').fill('What is the semester fee at TUM?')
+  await page.getByLabel('Your question').press('Enter')
+  const turn = page.getByRole('article', { name: 'What is the semester fee at TUM?' })
+  await expect(turn).toContainText('The semester fee is 85 EUR')
+  await turn.getByRole('button', { name: /Show source 1/ }).click()
+  const sources = page.getByRole('complementary', { name: 'Sources' })
+  await expect(sources.locator('[aria-current="true"]')).toContainText('Fees and charges (1)')
+  await expect(sources.getByRole('link')).toHaveAttribute('href', 'https://www.tum.de/en/fees-1')
+  await turn.getByText(/How this was answered/).click()
+  await expect(turn).toContainText('Looking further')
+
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(axe.violations).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  // citation numbers stay small in the line (canvas); their tap area is the ::after, checked on its own
+  const small = await page.locator('a:not(.skip-link), button:not(.ask-marker), summary').evaluateAll((els) =>
+    els.filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 44).map((el) => el.textContent),
+  )
+  expect(small).toEqual([])
+  const marker = turn.getByRole('button', { name: /Show source 1/ })
+  expect(await marker.evaluate((el) => parseFloat(getComputedStyle(el, '::after').height))).toBeGreaterThanOrEqual(42)
+
+  await page.reload()
+  await expect(turn).toContainText('The semester fee is 85 EUR')
+  expect(asked).toBe(1)
+})
+
+test('Ask: a reload during an answer shows it as interrupted', async ({ page }) => {
+  await page.route(`${API}/chat/stream`, () => {}) // never answered
+  await page.goto('/ask')
+  await page.getByRole('button', { name: 'Do I need APS for TUM?' }).click()
+  await expect(page.getByRole('button', { name: 'Answering…' })).toBeVisible()
+  await page.reload()
+  const turn = page.getByRole('article', { name: 'Do I need APS for TUM?' })
+  await expect(turn).toContainText('This answer was interrupted.')
+  await expect(turn.getByRole('button', { name: 'Ask again' })).toBeVisible()
+})
+
 test('a cold server: Waking follows the real stages, is accessible, then Continue opens the screen', async ({ page }) => {
   await page.unrouteAll()
   await serveReady(page, 'starting', 'loading_models', 'loading_models', 'ready')

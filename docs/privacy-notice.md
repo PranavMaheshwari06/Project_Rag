@@ -10,9 +10,10 @@ condition of the model provider.
 
 ## No accounts, no cookies
 
-There is no sign-up. The app sets no cookies and loads no analytics. The check form and its last result are kept
-in your browser's tab storage so a reload does not lose them; they are deleted when you close the tab and are
-never sent anywhere except with the check you ask for.
+There is no sign-up. The app sets no cookies and loads no analytics. The check form, its last result and the Ask
+conversation (your questions and the answers) are kept in your browser's tab storage so a reload does not lose them.
+They are deleted when you close the tab. The form is sent only with a check you ask for, and a question only when
+you ask it.
 
 ## What leaves the server
 

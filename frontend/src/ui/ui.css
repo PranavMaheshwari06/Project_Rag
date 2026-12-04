@@ -155,3 +155,21 @@
   box-shadow: var(--shadow-toast);
 }
 .toast-icon { color: var(--ok-ink); }
+
+/* text boxes and dropdowns */
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--btn-h);
+  padding: 0 var(--space-14);
+  border: var(--hairline) solid var(--line2);
+  border-radius: var(--r-10);
+  background: var(--input-bg);
+  color: var(--fg);
+  font: 400 var(--fs-15) var(--sans);
+  transition: border-color var(--t-ui) var(--ease);
+}
+.input::placeholder { color: var(--faint); }
+.input:hover { border-color: var(--line3); }
+.input:focus-visible { border-color: var(--hl); }
+.input[aria-invalid='true'] { border-color: var(--no-line); }
