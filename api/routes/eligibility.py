@@ -16,6 +16,7 @@ from core.config import get_settings
 from core.exceptions import BadRequestError, ServiceUnavailableError, TooManyRequestsError, UpstreamError
 from eligibility.engine import check_eligibility
 from eligibility.finance import load_finance
+from eligibility.grade import GradeConversion, convert_grade
 from eligibility.parse import ParsedProfile, ParseError, parse_profile
 from eligibility.profile import Profile
 from eligibility.report import Report
@@ -49,6 +50,8 @@ class CheckResponse(BaseModel):
     request_id: str
     results: list[TargetResult]
     notices: list[str] = []
+    # the student's grade on the German scale: shown as information, never an input to a rule
+    grade_estimate: GradeConversion | None = None
 
 
 class ParseRequest(BaseModel):
@@ -85,7 +88,12 @@ def check(body: CheckRequest, request: Request) -> CheckResponse:
             raise BadRequestError("a number in the profile is out of range")
         results.append(TargetResult(slug=slug, status="rules_stale" if stale else "checked",
                                     headline=report.headline, report=report))
-    return CheckResponse(request_id=request_id, results=results, notices=notices)
+    g = body.profile.grade
+    try:
+        estimate = convert_grade(g.best, g.passing, g.obtained) if g else None
+    except ArithmeticError:  # display only: a scale too large to compute loses the estimate, never the check
+        estimate = None
+    return CheckResponse(request_id=request_id, results=results, notices=notices, grade_estimate=estimate)
 
 
 @router.post("/profile/parse", dependencies=[Depends(limit_llm)])

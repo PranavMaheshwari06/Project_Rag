@@ -10,7 +10,7 @@ A cited eligibility and gap report for international students applying to Englis
 
 | What is measured | Result | Source |
 |---|---|---|
-| Eligibility engine vs 40 frozen cases | 40/40 headlines, 213/213 criteria, 0 false "meets" | [eligibility_baseline.json](evaluation/results/eligibility_baseline.json) |
+| Eligibility engine vs 43 frozen cases | 43/43 headlines, 234/234 criteria, 0 false "meets" | [eligibility_baseline.json](evaluation/results/eligibility_baseline.json) |
 | Retrieval, hybrid + rerank, 108 answerable questions | Recall@5 0.801 [0.731, 0.861], MRR 0.748 [0.678, 0.813] | [benchmark.json](frontend/public/benchmark.json) |
 | Extraction, hand-verified tier (102 fields) | 79.4% of LLM-drafted fields unchanged after review | [benchmark.json](frontend/public/benchmark.json) |
 | Agent vs one-shot RAG, 28 multi-hop questions | cited-page recall 0.786 vs 0.125, +0.661 [+0.482, +0.821] | [agent_comparison.json](evaluation/results/agent_comparison.json) |
@@ -217,7 +217,7 @@ A field counts as unchanged only if its status, value and citations are identica
 
 ### Eligibility
 
-`make eval-eligibility` runs the engine on 40 profiles whose expected verdicts were written from the cited pages before any engine run (5 by the maintainer, 35 assisted; 17 independent, the rest variants): 40/40 headlines and 213/213 criteria agree, with 0 false-positive "meets" headlines. The engine decides 211 of 334 applicable criteria (63%); the rest are `unknown` by design because they need a university assessment (74), a fact the profile did not give (48) or a funds route with no published comparison (1). This measures agreement with the sources as read by the maintainer, not an independent audit.
+`make eval-eligibility` runs the engine on 43 profiles whose expected verdicts were written from the cited pages before any engine run (5 by the maintainer, 38 assisted; 17 independent, the rest variants): 43/43 headlines and 234/234 criteria agree, with 0 false-positive "meets" headlines. Five cases were relabelled on 2026-12-04 when subject credits became comparable only in ECTS (the engine never converts a credit unit). The engine decides 212 of 366 applicable criteria (58%); the rest are `unknown` by design because they need a university assessment (82), a fact the profile did not give (52), a conversion of non-ECTS credits by the university (19) or a funds route with no published comparison (1). This measures agreement with the sources as read by the maintainer, not an independent audit.
 
 ### LLM refusal and `auto` mode
 

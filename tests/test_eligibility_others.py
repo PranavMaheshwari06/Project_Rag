@@ -45,7 +45,7 @@ AREAS = list(FULL)
 
 @pytest.mark.parametrize("area", AREAS)
 def test_tub_credit_boundaries(area):
-    ok = lambda **sc: crit(TUB, area, subject_credits=sc).verdict  # noqa: E731
+    ok = lambda **sc: crit(TUB, area, credit_unit="ECTS", subject_credits=sc).verdict  # noqa: E731
     assert ok(**{area: FULL[area]}) == "meets"                                 # exactly the minimum
     assert ok(**{area: str(int(FULL[area]) - 1)}) == "does_not_meet"           # one short
     assert ok(**{area: "0"}) == "does_not_meet"                                # said zero: a gap, not unknown
@@ -54,12 +54,12 @@ def test_tub_credit_boundaries(area):
 
 def test_tub_foundations_total_is_not_counted_twice():
     # the total and its three areas are separate facts: a 36 total does not satisfy theory
-    r = {c.rule_id: c.verdict for c in report(TUB, subject_credits={**FULL, "theoretical_cs": "11"}).criteria}
+    r = {c.rule_id: c.verdict for c in report(TUB, credit_unit="ECTS", subject_credits={**FULL, "theoretical_cs": "11"}).criteria}
     assert r["foundations_total"] == "meets"
     assert r["theoretical_cs"] == "does_not_meet"
     assert r["computer_engineering"] == r["practical_cs"] == "meets"
     # areas fine but total entered short: total fails on its own
-    r = {c.rule_id: c.verdict for c in report(TUB, subject_credits={**FULL, "foundations_total": "35"}).criteria}
+    r = {c.rule_id: c.verdict for c in report(TUB, credit_unit="ECTS", subject_credits={**FULL, "foundations_total": "35"}).criteria}
     assert r["foundations_total"] == "does_not_meet" and r["theoretical_cs"] == "meets"
 
 
@@ -87,7 +87,7 @@ def test_tub_vpd_depends_on_the_degree_country():
 
 
 def test_tub_headline_not_positive_while_the_university_decides():
-    p = dict(subject_credits=FULL, **lang({"test": "IELTS", "overall": "7"}), degree_country="Germany")
+    p = dict(credit_unit="ECTS", subject_credits=FULL, **lang({"test": "IELTS", "overall": "7"}), degree_country="Germany")
     rep = report(TUB, **p)
     assert rep.headline == "needs_information_or_review"
     assert {c.rule_id for c in rep.criteria if c.reason == "university_review"} == {"degree", "subject_allocation"}

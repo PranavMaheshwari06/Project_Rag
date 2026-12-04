@@ -128,13 +128,13 @@ FULL = {"theoretical_cs": "15", "practical_cs": "30", "computer_engineering": "8
 
 def test_kit_selection_routes_are_alternatives():
     entry = lambda **f: kit(**f)["selection_entry"]  # noqa: E731
-    assert entry(subject_credits=FULL).verdict == "meets"                    # credit route, exact minimums
-    assert entry(subject_credits={**FULL, "mathematics": "24"}).verdict == "unknown"  # GATE not supplied: still open
+    assert entry(credit_unit="ECTS", subject_credits=FULL).verdict == "meets"                    # credit route, exact minimums
+    assert entry(credit_unit="ECTS", subject_credits={**FULL, "mathematics": "24"}).verdict == "unknown"  # GATE not supplied: still open
     assert entry(gate={"paper": "DA", "qualified": True}).verdict == "meets"  # GATE alone is enough
     assert entry(gate={"paper": "ME", "qualified": True}).verdict == "unknown"  # wrong paper, other routes open
     # credits short and GATE failed, but the interview route has no rank/interview facts yet
     short = {**FULL, "mathematics": "24"}
-    assert entry(subject_credits=short, gate={"paper": "CS", "qualified": False}).verdict == "unknown"
+    assert entry(credit_unit="ECTS", subject_credits=short, gate={"paper": "CS", "qualified": False}).verdict == "unknown"
 
 
 def test_kit_interview_route():
@@ -144,18 +144,18 @@ def test_kit_interview_route():
     no_gate = {"paper": "CS", "qualified": False}
     base = {"gate": no_gate, "grade": top10}
     # prerequisites met, interview not taken yet: invited, not passed
-    assert entry(subject_credits=relaxed, **base).verdict == "unknown"
-    assert entry(subject_credits=relaxed, interview_passed=True, **base).verdict == "meets"
-    assert entry(subject_credits=relaxed, interview_passed=False, **base).verdict == "does_not_meet"
+    assert entry(credit_unit="ECTS", subject_credits=relaxed, **base).verdict == "unknown"
+    assert entry(credit_unit="ECTS", subject_credits=relaxed, interview_passed=True, **base).verdict == "meets"
+    assert entry(credit_unit="ECTS", subject_credits=relaxed, interview_passed=False, **base).verdict == "does_not_meet"
     # three of four areas is enough: computer engineering below the relaxed minimum
     three = {**relaxed, "computer_engineering": "5"}
-    assert entry(subject_credits=three, interview_passed=True, **base).verdict == "meets"
+    assert entry(credit_unit="ECTS", subject_credits=three, interview_passed=True, **base).verdict == "meets"
     # only two areas reach the relaxed minimums
     two = {**three, "mathematics": "19"}
-    assert entry(subject_credits=two, interview_passed=True, **base).verdict == "does_not_meet"
+    assert entry(credit_unit="ECTS", subject_credits=two, interview_passed=True, **base).verdict == "does_not_meet"
     # top 10% is strict about the rank: 11% fails the route
     rank11 = {**top10, "class_rank_percentile": "11"}
-    assert entry(subject_credits=relaxed, interview_passed=True, gate=no_gate, grade=rank11).verdict == "does_not_meet"
+    assert entry(credit_unit="ECTS", subject_credits=relaxed, interview_passed=True, gate=no_gate, grade=rank11).verdict == "does_not_meet"
 
 
 def test_kit_credits_need_ects():

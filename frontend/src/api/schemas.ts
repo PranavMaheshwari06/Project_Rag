@@ -85,6 +85,16 @@ const headline = z.enum(['meets_checked_published_requirements', 'does_not_meet_
 const maybe = <T extends z.ZodMiniType>(t: T) => z.optional(z.nullable(t))
 
 export const checkResponse = z.object({
+  // information only, never an input to a verdict; numbers stay strings (Decimal on the server)
+  grade_estimate: maybe(z.object({
+    best: z.string(),
+    estimate: z.boolean(),
+    formula: z.string(),
+    german: z.string(),
+    german_rounded: z.string(),
+    obtained: z.string(),
+    passing: z.string(),
+  })),
   notices: z.array(z.string()),
   request_id: z.string(),
   results: z.array(z.object({

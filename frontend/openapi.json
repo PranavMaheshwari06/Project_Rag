@@ -451,6 +451,16 @@
       },
       "CheckResponse": {
         "properties": {
+          "grade_estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GradeConversion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "notices": {
             "default": [],
             "items": {
@@ -1099,6 +1109,54 @@
           "passing"
         ],
         "title": "Grade",
+        "type": "object"
+      },
+      "GradeConversion": {
+        "properties": {
+          "best": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Best",
+            "type": "string"
+          },
+          "estimate": {
+            "default": true,
+            "title": "Estimate",
+            "type": "boolean"
+          },
+          "formula": {
+            "default": "1 + 3 * (best - obtained) / (best - passing)",
+            "title": "Formula",
+            "type": "string"
+          },
+          "german": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "German",
+            "type": "string"
+          },
+          "german_rounded": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "German Rounded",
+            "type": "string"
+          },
+          "obtained": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Obtained",
+            "type": "string"
+          },
+          "passing": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Passing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "best",
+          "passing",
+          "obtained",
+          "german",
+          "german_rounded"
+        ],
+        "title": "GradeConversion",
         "type": "object"
       },
       "Gre-Input": {

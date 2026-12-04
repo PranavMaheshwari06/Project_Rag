@@ -6,7 +6,7 @@ Works for scales running either way (100 best / 50 passing, or 1.0 best / 4.0
 passing). Decimal throughout and no rounding, so a boundary is never decided by
 a rounded estimate. An official conversion (e.g. a VPD) outranks this result."""
 
-from decimal import Decimal
+from decimal import ROUND_CEILING, Decimal
 
 from pydantic import BaseModel
 
@@ -18,6 +18,9 @@ class GradeConversion(BaseModel):
     passing: Decimal
     obtained: Decimal
     german: Decimal
+    # for display only: two decimals, rounded toward the worse grade (higher is worse on
+    # the German scale), so the shown estimate never looks better than the computed one
+    german_rounded: Decimal
     formula: str = FORMULA
     estimate: bool = True  # never an official equivalence
 
@@ -32,4 +35,5 @@ def convert_grade(
     if not lo <= obtained <= hi:
         raise ValueError("obtained grade lies outside the passing range of the scale")
     german = 1 + 3 * (best - obtained) / (best - passing)
-    return GradeConversion(best=best, passing=passing, obtained=obtained, german=german)
+    rounded = german.quantize(Decimal("0.01"), rounding=ROUND_CEILING)
+    return GradeConversion(best=best, passing=passing, obtained=obtained, german=german, german_rounded=rounded)
