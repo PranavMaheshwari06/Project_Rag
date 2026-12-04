@@ -29,6 +29,7 @@ export function place({ verdict, reason }: { verdict: string; reason?: string | 
   if (reason === 'missing_fact') return at('you', 'Needs your info', 'need_details')
   if (reason === 'date_imprecise' || reason === 'date_after_as_of') return at('you', 'Check the date', 'need_details')
   if (reason === 'university_review' || reason === 'group_membership_uncertain') return at('others', 'The university decides', 'university_decides')
+  if (reason === 'credits_not_ects') return at('others', 'Not in ECTS', 'university_decides')
   if (reason === 'funds_route_not_comparable') return at('others', 'The embassy decides', 'university_decides')
   return at('review', 'Needs review', 'need_details')
 }

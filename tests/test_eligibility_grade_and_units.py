@@ -118,6 +118,17 @@ def test_report_tells_the_student_the_university_converts():
     assert "converts your credits" in (c.action or "")
 
 
+def test_report_asks_for_the_unit_when_credits_are_given_without_one():
+    rules = RuleSet.model_validate({
+        "slug": "x", "record_sha256": "0" * 64,
+        "rules": [{"id": "core", "label": "60 ECTS core courses", "check": CORE, "citations": [CITE],
+                   "severity": "hard"}]})
+    given = check_eligibility(Profile(subject_credits={"core_courses": D(60)}), rules, False).criteria[0]
+    assert given.reason == "missing_fact" and given.action == "Give the unit of your credits (ECTS or another unit): 60 ECTS core courses."
+    absent = check_eligibility(Profile(credit_unit="ECTS"), rules, False).criteria[0]
+    assert absent.action == "Provide the missing fact for: 60 ECTS core courses."
+
+
 # --- the estimate in the check response -----------------------------------------------
 def test_check_response_carries_the_estimate_as_strings_and_null_without_a_grade(monkeypatch):
     import api.routes.eligibility as route

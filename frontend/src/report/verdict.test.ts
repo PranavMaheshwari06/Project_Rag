@@ -11,6 +11,7 @@ describe('place: D3 section 4, keyed on verdict and reason', () => {
     ['unknown', 'university_review', 'others', 'The university decides', 'university_decides'],
     ['unknown', 'group_membership_uncertain', 'others', 'The university decides', 'university_decides'],
     ['unknown', 'funds_route_not_comparable', 'others', 'The embassy decides', 'university_decides'],
+    ['unknown', 'credits_not_ects', 'others', 'Not in ECTS', 'university_decides'],
     ['unknown', 'missing_request_date', 'review', 'Needs review', 'need_details'],
     ['unknown', null, 'review', 'Needs review', 'need_details'],
     ['unknown', 'deadline_not_published_for_year', 'not_published', 'Not published', 'university_decides'],

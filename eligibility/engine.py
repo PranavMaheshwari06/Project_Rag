@@ -315,6 +315,9 @@ def _action(rule: Rule, r: Result) -> str | None:
         return f"Proof of funds still needed: {rule.label}."
     if r.verdict == "does_not_meet":
         return f"{FAILED_ACTION[rule.category]}: {rule.label}."
+    if r.reason == "missing_fact" and r.entered is not None:
+        # only the unit guard in _bound reports a missing fact with a value entered: the credits are there, the unit is not
+        return f"Give the unit of your credits (ECTS or another unit): {rule.label}."
     if r.reason == "missing_fact":
         return f"Provide the missing fact for: {rule.label}."
     if r.reason == "university_review":

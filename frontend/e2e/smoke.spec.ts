@@ -148,6 +148,7 @@ test('Check: submitting shows the report, accessible, kept on reload, and sends 
   await expect(result).toContainText('M.Sc. Informatics')
   await expect(result.getByRole('heading', { name: 'Your result' })).toBeFocused()
   expect(sent.profile).toEqual({ schema_version: 'profile-v5', degree_country: 'India' })
+  await expect(result).toContainText('Your grade on the German scale: about 2.14')
 
   // the report: a quoted sentence opens on request, its official page links out from the allow-list
   const aps = result.getByRole('article').filter({ hasText: 'APS certificate' })

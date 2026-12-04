@@ -96,6 +96,27 @@ describe('problems', () => {
     expect(problems(form({ grade_obtained: '8.1' }))).toEqual({ grade_obtained: expect.stringMatching(/all three/) })
   })
 
+  it.each([
+    ['above the best grade', '120', '100', '50'],
+    ['below the passing grade', '4', '10', '5'],
+    ['outside a scale where lower is better', '0.7', '1', '4'],
+    ['on a scale whose best is its passing grade', '0', '0', '0'],
+  ])('a grade %s is a problem beside "Your grade", in the API\'s words', (_, obtained, best, passing) => {
+    expect(problems(form({ grade_obtained: obtained, grade_best: best, grade_passing: passing }))).toEqual({
+      grade_obtained: 'Your grade must lie between the lowest passing grade and the best grade.',
+    })
+  })
+
+  it.each([
+    ['10', '10', '5'], ['5', '10', '5'], ['5.01', '10', '5'], ['1', '1', '4'], ['4', '1', '4'], ['8,1', '10', '5'],
+  ])('a grade on its scale (%s with best %s, passing %s) is fine, the ends included', (obtained, best, passing) => {
+    expect(problems(form({ grade_obtained: obtained, grade_best: best, grade_passing: passing }))).toEqual({})
+  })
+
+  it('a grade box that is not a number gets only its own message, never the range message on top', () => {
+    expect(problems(form({ grade_obtained: '8', grade_best: 'ten', grade_passing: '5' }))).toEqual({ grade_best: expect.stringMatching(/number/) })
+  })
+
   it('a share is a percentage and a year is a year', () => {
     expect(Object.keys(problems(form({ english_share: '120', gate: 'taken', gate_year: '26' }))).sort()).toEqual(['english_share', 'gate_year'])
   })
