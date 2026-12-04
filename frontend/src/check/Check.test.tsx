@@ -264,15 +264,16 @@ describe('Check: submitting', () => {
   })
 
   it('a 422 puts the server’s message beside its box and keeps everything typed', async () => {
+    // a grade the form accepts, so the request is sent and the stubbed server answers for that box
     serve(() => new Response(JSON.stringify({ detail: [{ loc: ['body', 'profile', 'grade', 'best'], msg: 'Input should be greater than 0' }] }), { status: 422 }))
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ degree_country: 'India', grade_obtained: '8', grade_best: '0', grade_passing: '5' }))
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ degree_country: 'India', grade_obtained: '8', grade_best: '10', grade_passing: '5' }))
     await show(`/check?programme=${TUM}`)
     fireEvent.click(section('English'))
     fireEvent.click(checkButton())
     const box = await screen.findByLabelText('Best possible grade')
     expect(document.getElementById(box.getAttribute('aria-describedby')!)?.textContent).toBe('Input should be greater than 0')
     expect((screen.getByLabelText('Country of your degree') as HTMLInputElement).value).toBe('India')
-    fireEvent.change(box, { target: { value: '10' } })
+    fireEvent.change(box, { target: { value: '9' } })
     expect(box.getAttribute('aria-invalid')).toBeNull()
   })
 

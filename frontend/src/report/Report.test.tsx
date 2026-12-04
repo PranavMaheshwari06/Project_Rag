@@ -31,6 +31,35 @@ describe('Report', () => {
     expect(screen.getByRole('region', { name: 'M.Sc. Data Science and Artificial Intelligence' })).toBe(card())
   })
 
+  it('shows the German-grade estimate once, above the switch, with the student\'s own numbers and the caveat', () => {
+    const { container } = show()
+    const line = screen.getByText(/Your grade on the German scale/)
+    const seen = line.cloneNode(true) as HTMLElement
+    seen.querySelectorAll('.sr-only').forEach((e) => e.remove())
+    expect(seen.textContent).toBe(
+      'Your grade on the German scale: about 2.14 (estimate: 1 + 3 × (10 − 8.1) / (10 − 5)). The university’s own conversion counts.',
+    )
+    const heard = line.cloneNode(true) as HTMLElement
+    heard.querySelectorAll('[aria-hidden="true"]').forEach((e) => e.remove())
+    expect(heard.textContent!.replace(/\s+/g, ' ')).toBe(
+      'Your grade on the German scale: about 2.14 (estimate: 1 plus 3 times the difference 10 minus 8.1, divided by the difference 10 minus 5). The university’s own conversion counts.',
+    )
+    // the UI writes the formula out itself; it must be the one the server computes with (eligibility/grade.py FORMULA)
+    expect(DEMO.grade_estimate!.formula).toBe('1 + 3 * (best - obtained) / (best - passing)')
+    expect(container.querySelectorAll('.report-estimate')).toHaveLength(1)
+    expect(line.compareDocumentPosition(screen.getByRole('group', { name: 'Programmes' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('shows the rounded estimate, never the unrounded one', () => {
+    show({ ...DEMO, grade_estimate: { ...DEMO.grade_estimate!, german: '2.1333', german_rounded: '2.14' } })
+    expect(screen.getByText(/German scale/).textContent).toContain('about 2.14 ')
+  })
+
+  it('has no estimate line without a grade', () => {
+    show({ ...DEMO, grade_estimate: null })
+    expect(screen.queryByText(/German scale/)).toBeNull()
+  })
+
   it('has no switch for one programme', () => {
     show(only(TUM))
     expect(screen.queryByRole('group', { name: 'Programmes' })).toBeNull()

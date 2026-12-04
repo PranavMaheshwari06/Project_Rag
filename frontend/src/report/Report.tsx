@@ -33,8 +33,21 @@ export default function Report({ response, nameOf, level = 2, onGoTo, still = fa
     return n ? `${n.university} · ${n.programme}` : r.slug
   }
   if (!current) return null
+  const g = response.grade_estimate
   return (
     <div className="report">
+      {/* information only: the engine never decides with it; the server rounds toward the worse grade */}
+      {g && (
+        <p className="report-muted report-estimate">
+          Your grade on the German scale: about {g.german_rounded}{' '}
+          {/* read aloud, brackets and "/" are often dropped: the spoken version keeps the grouping */}
+          <span aria-hidden="true">(estimate: 1 + 3 × ({g.best} − {g.obtained}) / ({g.best} − {g.passing})).</span>
+          <span className="sr-only">
+            (estimate: 1 plus 3 times the difference {g.best} minus {g.obtained}, divided by the difference {g.best} minus {g.passing}).
+          </span>{' '}
+          The university’s own conversion counts.
+        </p>
+      )}
       {response.results.length > 1 && (
         <div role="group" aria-label="Programmes" className="report-switch">
           {response.results.map((r) => (

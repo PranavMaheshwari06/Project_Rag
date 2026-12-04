@@ -136,6 +136,12 @@ export function problems(f: Form): Partial<Record<FieldKey, string>> {
   const grade = [f.grade_obtained, f.grade_best, f.grade_passing]
   if (!out.grade_obtained && grade.some(filled) && !grade.every(filled))
     out.grade_obtained = 'Fill all three grade boxes, or leave all three empty.'
+  // the API's rule and words (eligibility/profile.py): obtained between passing and best, either direction, best != passing
+  // NaN for a box that is not a number: the guard below runs only when all three passed the number check above
+  const [obtained, best, passing] = grade.map((g) => Number(decimal(g)))
+  if (!out.grade_obtained && !out.grade_best && !out.grade_passing && grade.every(filled) &&
+    (best === passing || obtained < Math.min(best, passing) || obtained > Math.max(best, passing)))
+    out.grade_obtained = 'Your grade must lie between the lowest passing grade and the best grade.'
   return out
 }
 
