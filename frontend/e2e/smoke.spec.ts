@@ -110,7 +110,7 @@ test('Check: a reload keeps the programmes (URL) and what was typed (tab storage
   await page.goto('/check')
   await page.getByRole('button', { name: /M\.Sc\. Informatics/ }).click()
   await page.getByRole('button', { name: 'Summer' }).click()
-  await page.getByLabel('Country of your degree').fill('India')
+  await page.getByLabel('Country of your degree').selectOption('India')
   await page.getByLabel('Total credits').fill('about 240')
   await page.getByLabel('Your grade').focus()
   await expect(page.getByText('Enter a number, like 8.1, or leave it empty.')).toBeVisible()
@@ -120,7 +120,7 @@ test('Check: a reload keeps the programmes (URL) and what was typed (tab storage
     // record the first value the box ever shows after the reload
     const w = window as unknown as { firstValue?: string }
     new MutationObserver(() => {
-      const box = document.getElementById('f-degree_country') as HTMLInputElement | null
+      const box = document.getElementById('f-degree_country') as HTMLSelectElement | null
       if (box && w.firstValue === undefined) w.firstValue = box.value
     }).observe(document, { subtree: true, childList: true })
   })
@@ -142,7 +142,7 @@ test('Check: submitting shows the report, accessible, kept on reload, and sends 
     return route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: demo })
   })
   await page.goto('/check?programme=tum-m-sc-informatics')
-  await page.getByLabel('Country of your degree').fill('India')
+  await page.getByLabel('Country of your degree').selectOption('India')
   await page.getByRole('button', { name: 'Check 1 programme' }).click()
   const result = page.getByRole('region', { name: 'Your result' })
   await expect(result).toContainText('M.Sc. Informatics')
