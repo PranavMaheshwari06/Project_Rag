@@ -354,3 +354,23 @@ What the number does and does not say. One-shot refused 22 of 28 questions, and 
 Updated 2026-11-16: re-run with all 108 answerable items human-reviewed. The gain is now above zero on the human-reviewed group too; the decision stands on the refusal limit alone.
 
 Updated 2026-11-20: the agent comparison supports leaving rewriting unbuilt for now. For 17 of the 21 multi-hop questions that one-shot RAG refused, the top 5 passages missed at least one relevant page (mean recall@5 0.50, against 0.64 for the 7 it answered; `retrieval_per_query` in `evaluation/results/refusal_calibration.json`). The gap is retrieval breadth, which a second search fixes, and a tool loop that searches again is already built.
+
+## 2026-12-04 — DRAFT: paste-to-fill leaves the UI, and the launch uses no LLM key
+
+The Gemini terms allow only paid use for an app offered to users in the EEA, Switzerland or the UK, and that covers every call, not only the parsing of a pasted CV. So the app launches without a key: the eligibility check needs no model, chat answers with the extractive fallback, and `/profile/parse` returns 503. The paste-and-PDF screen is dropped from Phase 9 with it. The parser and its accuracy numbers stay in the repository. A paid key can come later; a PDF would then be read in the browser, text only, and never uploaded.
+
+What it costs: the deployed app does not show model-written answers or the agent. Those are shown by the code and the committed evaluation results.
+
+## 2026-12-04 — DRAFT: the German-grade estimate is shown and never decides
+
+The report shows the modified Bavarian estimate with the formula and the student's own numbers, rounded to two decimals toward the worse grade, and says the university's conversion counts. No rule reads it: no covered programme publishes a German-scale minimum, and the official conversion is the university's. No ECTS conversion exists, shown or used.
+
+## 2026-12-04 — DRAFT: a number the engine cannot read correctly is not compared
+
+Two faults gave a false "meets". A grade outside its own scale was accepted (120 of 100), and subject credits in another unit were compared as if they were ECTS, so 160 non-ECTS credits passed a hard 60 ECTS rule. A grade must now lie between the lowest passing and the best grade, and subject credits are compared only when the unit is ECTS; otherwise the result is "unknown" and the university converts. I changed the expected results of H01, H02, H05 and A35 to match: the earlier labels agreed with the fault, which is why 40/40 did not show it.
+
+I did not build per-programme subject-area boxes. The same area name is defined differently between universities, and the guard removes the false pass at a fraction of the work.
+
+## 2026-12-05 — DRAFT: countries are picked from one list
+
+The engine compares a rule's country names literally, so a typed "Indian" matched no rule and said nothing. The five country boxes are dropdowns from `data/eligibility/countries.json` (ISO 3166-1 short names in the engine's spellings, plus Kosovo), and a test requires every country named in the groups, finance and rule files to be selectable. Fuzzy matching was the alternative; a wrong match would be just as silent. The API itself still accepts any string.
