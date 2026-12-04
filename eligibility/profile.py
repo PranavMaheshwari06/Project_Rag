@@ -18,6 +18,7 @@ SCHEMA_VERSION = "profile-v5"  # v2: gre/gate accept "none"; v3: funds per proof
 # which must be re-entered as "ECTS" (LP, CP, ECTS credits) or "other"
 ProfileVersion = Literal["profile-v1", "profile-v2", "profile-v3", "profile-v4", "profile-v5"]
 NoTest = Literal["none"]
+GRADE_RANGE_MESSAGE = "Your grade must lie between the lowest passing grade and the best grade."
 
 
 class Strict(BaseModel):
@@ -32,10 +33,19 @@ class Grade(Strict):
     passing: Decimal
     class_rank_percentile: Decimal | None = None  # 10 = top 10% of the class
 
+    @model_validator(mode="after")
+    def _on_its_scale(self):
+        # 120 of 100 would pass a 75% rule; best == passing is no scale. Same rule as convert_grade.
+        lo, hi = sorted((self.best, self.passing))
+        if self.best == self.passing or not lo <= self.obtained <= hi:
+            raise ValueError(GRADE_RANGE_MESSAGE)
+        return self
+
     @property
-    def percent_of_best(self) -> Decimal:
-        """obtained / best * 100. Only meaningful next to a check on `best`."""
-        return self.obtained / self.best * 100
+    def percent_of_best(self) -> Decimal | None:
+        """obtained / best * 100, only on a higher-is-better scale (else None: unknown, never a
+        number a 75% rule would misread). Only meaningful next to a check on `best`."""
+        return self.obtained / self.best * 100 if self.best > self.passing >= 0 else None
 
 
 class LanguageEvidence(Strict):

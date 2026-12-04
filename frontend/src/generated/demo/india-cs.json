@@ -594,5 +594,14 @@
       }
     }
   ],
-  "notices": []
+  "notices": [],
+  "grade_estimate": {
+    "best": "10",
+    "passing": "5",
+    "obtained": "8.1",
+    "german": "2.14",
+    "german_rounded": "2.14",
+    "formula": "1 + 3 * (best - obtained) / (best - passing)",
+    "estimate": true
+  }
 }

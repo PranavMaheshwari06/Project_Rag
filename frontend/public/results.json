@@ -3,26 +3,27 @@
     "sources": [
       "evaluation/results/eligibility_baseline.json"
     ],
-    "cases": 40,
+    "cases": 43,
     "headline_agreement": {
-      "agree": 40,
-      "total": 40,
+      "agree": 43,
+      "total": 43,
       "rate": 1.0
     },
     "criterion_agreement": {
-      "agree": 213,
-      "total": 213,
+      "agree": 234,
+      "total": 234,
       "rate": 1.0
     },
     "false_positive_headlines": 0,
     "automatic_check_coverage": {
-      "decided": 211,
-      "applicable": 334,
-      "rate": 0.6317365269461078
+      "decided": 212,
+      "applicable": 366,
+      "rate": 0.5792349726775956
     },
     "unknown_reasons": {
-      "university_review": 74,
-      "missing_fact": 48,
+      "university_review": 82,
+      "credits_not_ects": 19,
+      "missing_fact": 52,
       "funds_route_not_comparable": 1
     }
   },

@@ -101,7 +101,7 @@ FULL = {"basic_mathematics": "20", "bachelor_thesis": "6", "applied_mathematics"
 
 
 def credits(**over):
-    return cds(subject_credits={**FULL, **over})["credit_minimums"]
+    return cds(credit_unit="ECTS", subject_credits={**FULL, **over})["credit_minimums"]
 
 
 def test_cds_credit_minimums_boundaries():
@@ -130,19 +130,19 @@ def test_cds_far_below_the_minimums_fails():
 
 def test_cds_unknown_is_not_a_failure():
     assert cds()["credit_minimums"].verdict == "unknown"
-    assert cds(subject_credits={})["credit_minimums"].verdict == "unknown"
+    assert cds(credit_unit="ECTS", subject_credits={})["credit_minimums"].verdict == "unknown"
     # thesis credits not given: cannot pass outright, never reported as failed
     part = {k: v for k, v in FULL.items() if k != "bachelor_thesis"}
-    assert cds(subject_credits=part)["credit_minimums"].verdict == "unknown"
+    assert cds(credit_unit="ECTS", subject_credits=part)["credit_minimums"].verdict == "unknown"
     # said "none" is a known zero, not missing
     assert credits(bachelor_thesis="0").verdict == "unknown"  # 6 short is inside the 12-credit window
-    assert cds(subject_credits={"basic_mathematics": "0"})["credit_minimums"].verdict == "does_not_meet"
+    assert cds(credit_unit="ECTS", subject_credits={"basic_mathematics": "0"})["credit_minimums"].verdict == "does_not_meet"
 
 
 def test_cds_counting_policy_is_a_hard_university_decision():
-    c = cds(subject_credits=FULL)["credit_counting"]
+    c = cds(credit_unit="ECTS", subject_credits=FULL)["credit_counting"]
     assert (c.verdict, c.reason, c.severity) == ("unknown", "university_review", "hard")
-    assert cds(subject_credits=FULL)["degree"].reason == "university_review"
+    assert cds(credit_unit="ECTS", subject_credits=FULL)["degree"].reason == "university_review"
 
 
 def test_cds_credits_need_ects():
@@ -183,5 +183,5 @@ def test_cds_headline_not_positive_while_the_university_decides():
                 language=[{"test": "TOEFL iBT", "overall": "95"}])
     rep = check_eligibility(p, *load_ruleset(load_settings(), CDS))
     assert rep.headline == "needs_information_or_review"
-    far = Profile(subject_credits={**FULL, "basic_mathematics": "0"})
+    far = Profile(credit_unit="ECTS", subject_credits={**FULL, "basic_mathematics": "0"})
     assert check_eligibility(far, *load_ruleset(load_settings(), CDS)).headline == "does_not_meet_published_requirements"

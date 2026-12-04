@@ -25,11 +25,11 @@ GOOD_GRE = {"verbal": "155", "quant": "165", "writing": "3.5"}
 
 @BOTH
 def test_core_courses_boundary(slug):
-    core = lambda v: crit(slug, subject_credits={"core_courses": v})["core_courses"].verdict  # noqa: E731
+    core = lambda v: crit(slug, credit_unit="ECTS", subject_credits={"core_courses": v})["core_courses"].verdict  # noqa: E731
     assert core("60") == "meets"
     assert core("59.5") == "does_not_meet"  # partial overlaps count proportionally, so halves exist
     assert crit(slug)["core_courses"].verdict == "unknown"
-    assert crit(slug, subject_credits={"mathematics": "30"})["core_courses"].verdict == "unknown"
+    assert crit(slug, credit_unit="ECTS", subject_credits={"mathematics": "30"})["core_courses"].verdict == "unknown"
 
 
 @BOTH
@@ -109,7 +109,7 @@ def test_headline_never_positive_while_a_hard_review_remains(slug):
 
 @BOTH
 def test_a_known_failure_still_shows_in_the_headline(slug):
-    rep = report(slug, subject_credits={"core_courses": "30"})
+    rep = report(slug, credit_unit="ECTS", subject_credits={"core_courses": "30"})
     assert rep.headline == "does_not_meet_published_requirements"
 
 

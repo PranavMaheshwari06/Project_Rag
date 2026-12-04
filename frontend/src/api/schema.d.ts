@@ -322,6 +322,7 @@ export interface components {
         };
         /** CheckResponse */
         CheckResponse: {
+            grade_estimate?: components["schemas"]["GradeConversion"] | null;
             /**
              * Notices
              * @default []
@@ -521,6 +522,29 @@ export interface components {
             best: string;
             /** Class Rank Percentile */
             class_rank_percentile?: string | null;
+            /** Obtained */
+            obtained: string;
+            /** Passing */
+            passing: string;
+        };
+        /** GradeConversion */
+        GradeConversion: {
+            /** Best */
+            best: string;
+            /**
+             * Estimate
+             * @default true
+             */
+            estimate: boolean;
+            /**
+             * Formula
+             * @default 1 + 3 * (best - obtained) / (best - passing)
+             */
+            formula: string;
+            /** German */
+            german: string;
+            /** German Rounded */
+            german_rounded: string;
             /** Obtained */
             obtained: string;
             /** Passing */

@@ -7,9 +7,9 @@ after the student confirms it (plan section 5)."""
 import json
 from decimal import Decimal, InvalidOperation
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
-from eligibility.profile import Profile
+from eligibility.profile import Grade, Profile
 
 MIN_SPAN_WORDS = 2  # as extraction.min_quote_words: one word matches almost anywhere
 # the shapes a malformed completion can raise: bad JSON, wrong types, missing keys, invalid profile
@@ -59,11 +59,22 @@ def _supported(span: object, text: str, value: object) -> bool:
             and (len(span.split()) >= MIN_SPAN_WORDS or _is_value(span, value)))
 
 
+def _off_scale(value: object, key: str) -> bool:
+    """A grade off its own scale is dropped for the student to re-enter, not a failed draft (no repair call)."""
+    if key != "grade":
+        return False
+    try:
+        Grade.model_validate(value)
+    except ValidationError as e:
+        return any(err["type"] == "value_error" and err["loc"] == () for err in e.errors())
+    return False
+
+
 def _draft(raw: str, text: str) -> ParsedProfile:
     data = json.loads(raw)
     profile, spans = dict(data["profile"]), dict(data["spans"])
     profile.pop("schema_version", None)
-    dropped = sorted(k for k in profile if not _supported(spans.get(k), text, profile[k]))
+    dropped = sorted(k for k in profile if not _supported(spans.get(k), text, profile[k]) or _off_scale(profile[k], k))
     for key in dropped:
         profile.pop(key)
     missing = sorted(set(Profile.model_fields) - set(profile) - {"schema_version"})

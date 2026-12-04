@@ -94,14 +94,14 @@ def test_missing_is_unknown_but_zero_is_a_fail():
     assert ev(mn("total_credits", "120"), total_credits="0").verdict == "does_not_meet"
     assert (
         ev(
-            mn("subject_credits.mathematics", "20"), subject_credits={"physics": "30"}
+            mn("subject_credits.mathematics", "20"), credit_unit="ECTS", subject_credits={"physics": "30"}
         ).reason
         == "missing_fact"
     )
     assert (
         ev(
             mn("subject_credits.mathematics", "20"),
-            subject_credits={"mathematics": "0"},
+            credit_unit="ECTS", subject_credits={"mathematics": "0"},
         ).verdict
         == "does_not_meet"
     )

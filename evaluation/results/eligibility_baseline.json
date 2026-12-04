@@ -3,27 +3,28 @@
   "note": "Agreement with labels written from the cited sources; not an official admission verification.",
   "coverage_note": "automatic_check_coverage counts every applicable hard and soft criterion of every case's report (admission, readiness and finance; related variants included); decided = meets or does_not_meet",
   "metrics": {
-    "cases": 40,
+    "cases": 43,
     "headline_agreement": {
-      "agree": 40,
-      "total": 40,
+      "agree": 43,
+      "total": 43,
       "rate": 1.0
     },
     "criterion_agreement": {
-      "agree": 213,
-      "total": 213,
+      "agree": 234,
+      "total": 234,
       "rate": 1.0
     },
     "false_positive_headlines": 0,
     "independent_cases": 17,
     "automatic_check_coverage": {
-      "decided": 211,
-      "applicable": 334,
-      "rate": 0.6317365269461078
+      "decided": 212,
+      "applicable": 366,
+      "rate": 0.5792349726775956
     },
     "unknown_reasons": {
-      "university_review": 74,
-      "missing_fact": 48,
+      "university_review": 82,
+      "credits_not_ects": 19,
+      "missing_fact": 52,
       "funds_route_not_comparable": 1
     },
     "not_published": 0,
@@ -85,15 +86,15 @@
         "false_positive_headlines": 0
       },
       "saarland-university-m-sc-computer-science": {
-        "cases": 3,
+        "cases": 5,
         "headline_agreement": {
-          "agree": 3,
-          "total": 3,
+          "agree": 5,
+          "total": 5,
           "rate": 1.0
         },
         "criterion_agreement": {
-          "agree": 14,
-          "total": 14,
+          "agree": 32,
+          "total": 32,
           "rate": 1.0
         },
         "false_positive_headlines": 0
@@ -141,15 +142,15 @@
         "false_positive_headlines": 0
       },
       "tu-darmstadt-m-sc-computer-science": {
-        "cases": 4,
+        "cases": 5,
         "headline_agreement": {
-          "agree": 4,
-          "total": 4,
+          "agree": 5,
+          "total": 5,
           "rate": 1.0
         },
         "criterion_agreement": {
-          "agree": 18,
-          "total": 18,
+          "agree": 21,
+          "total": 21,
           "rate": 1.0
         },
         "false_positive_headlines": 0
@@ -228,15 +229,15 @@
         "false_positive_headlines": 0
       },
       "assisted": {
-        "cases": 35,
+        "cases": 38,
         "headline_agreement": {
-          "agree": 35,
-          "total": 35,
+          "agree": 38,
+          "total": 38,
           "rate": 1.0
         },
         "criterion_agreement": {
-          "agree": 159,
-          "total": 159,
+          "agree": 180,
+          "total": 180,
           "rate": 1.0
         },
         "false_positive_headlines": 0
@@ -272,29 +273,29 @@
         "false_positive_headlines": 0
       },
       "None": {
-        "cases": 35,
+        "cases": 38,
         "headline_agreement": {
-          "agree": 35,
-          "total": 35,
+          "agree": 38,
+          "total": 38,
           "rate": 1.0
         },
         "criterion_agreement": {
-          "agree": 159,
-          "total": 159,
+          "agree": 180,
+          "total": 180,
           "rate": 1.0
         },
         "false_positive_headlines": 0
       }
     },
     "latency_ms": {
-      "p50": 0.5430059995887859,
-      "p95": 0.8079100007307716,
-      "max": 1.0313929997209925
+      "p50": 0.483217001601588,
+      "p95": 0.6727630025125109,
+      "max": 0.7281889993464574
     }
   },
   "disagreements": [],
   "hashes": {
-    "dataset_sha256": "47fc13235fa8e96061126b0470b2d483b9101e7265787fdc3b211db208837c1a",
+    "dataset_sha256": "2227a3a3120b6ec0a02efa0bb539826e2ec428235e4e551fb4e09573b39990d0",
     "finance_sha256": "b2234c55472df2766a7de89a617497b5298af894c2c5c2dfa5130a97263a08bc",
     "country_groups_sha256": "013a0a427e0425bdddc6f1a37dc65714c7835b0b716b9cd34ef42fdc34a2c38b",
     "programmes": {

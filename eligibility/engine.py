@@ -143,6 +143,10 @@ def _bound(check: Minimum | Maximum, profile: Profile) -> Result:
         return Result(verdict="unknown", required=required, reason="missing_fact")
     if observed is ABSENT:
         return Result(verdict="does_not_meet", entered="not reported", required=required)
+    if check.fact.startswith("subject_credits.") and profile.credit_unit != "ECTS":
+        # rules state subject credits in ECTS; another unit is never converted, the university does that
+        reason = "missing_fact" if profile.credit_unit is None else "credits_not_ects"
+        return Result(verdict="unknown", entered=str(observed), required=required, reason=reason)
     if not isinstance(observed, Decimal):
         raise ValueError(f"fact {check.fact} is not numeric")
     margin = observed - check.value if smallest else check.value - observed
@@ -315,6 +319,8 @@ def _action(rule: Rule, r: Result) -> str | None:
         return f"Provide the missing fact for: {rule.label}."
     if r.reason == "university_review":
         return f"The university decides: {r.required}"
+    if r.reason == "credits_not_ects":
+        return f"Your credits are not in ECTS; the university converts your credits: {rule.label}."
     if r.reason == "funds_route_not_comparable":
         return f"The embassy decides whether this proof of funds is enough: {rule.label}."
     if r.reason == "group_membership_uncertain":
