@@ -1,4 +1,4 @@
-/* The Check screen (canvas board "Check"). Inputs are styled here: Check is their first user. */
+/* The Check screen (canvas board "Check"). Inputs are styled in ui.css. */
 .check { display: flex; flex-direction: column; gap: var(--space-32); }
 .check-intro { display: flex; flex-direction: column; gap: var(--space-12); max-width: var(--col-intro); }
 .check-intro p { margin: 0; color: var(--muted); }
@@ -173,23 +173,6 @@
 .check-error { font-size: var(--fs-13); color: var(--no); }
 .check-tick-box { display: flex; align-items: center; gap: var(--space-12); min-height: var(--tap); font-size: var(--fs-14); cursor: pointer; }
 .check-tick-box input { width: var(--space-18); height: var(--space-18); margin: 0; accent-color: var(--hl); }
-
-.input {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: var(--btn-h);
-  padding: 0 var(--space-14);
-  border: var(--hairline) solid var(--line2);
-  border-radius: var(--r-10);
-  background: var(--input-bg);
-  color: var(--fg);
-  font: 400 var(--fs-15) var(--sans);
-  transition: border-color var(--t-ui) var(--ease);
-}
-.input::placeholder { color: var(--faint); }
-.input:hover { border-color: var(--line3); }
-.input:focus-visible { border-color: var(--hl); }
-.input[aria-invalid='true'] { border-color: var(--no-line); }
 
 .check-actions { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .check-error-line { color: var(--no); }

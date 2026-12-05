@@ -1,8 +1,8 @@
 // What the report shows for an engine result: the group and row label of each criterion (D3 section 4), the words for
 // headlines and tiers (wireframes section 2), the box "Go to field" opens, and the official link of a cited page.
 import type { FieldKey } from '../check/form'
-import hosts from '../generated/hosts.json'
 import sources from '../generated/sources.json'
+import { safeLink } from '../api/links'
 import type { Status } from '../ui/primitives'
 
 export type Group = 'not_met' | 'you' | 'others' | 'review' | 'not_published' | 'meets'
@@ -68,19 +68,13 @@ const FIELDS: [RegExp, FieldKey][] = [
 export const fieldOf = (ruleId: string) => FIELDS.find(([re]) => re.test(ruleId))?.[1]
 
 type Docs = Record<string, { url: string; title: string | null } | undefined>
-const ALLOWED = new Set<string>(hosts)
 
 /** The official page a citation points to, or null: https on an allowed host only, whatever the data says. */
 export function pageOf(docId: string, docs: Docs = sources.docs as Docs): { href: string; text: string } | null {
   const doc = Object.prototype.hasOwnProperty.call(docs, docId) ? docs[docId] : undefined
   if (!doc) return null
-  let url: URL
-  try {
-    url = new URL(doc.url)
-  } catch {
-    return null
-  }
-  if (url.protocol !== 'https:' || !ALLOWED.has(url.hostname) || url.username || url.password || url.port) return null
+  const url = safeLink(doc.url)
+  if (!url) return null
   return { href: url.href, text: doc.title ?? `Official page · ${url.hostname}` }
 }
 

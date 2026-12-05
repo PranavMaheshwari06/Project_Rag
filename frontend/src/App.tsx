@@ -8,17 +8,15 @@ import { NeedsServer } from './waking/Waking'
 // placeholder screens until F4-F13 replace them; each sets the tab title
 const SCREENS = [
   ['/', 'Home'],
-  ['/ask', 'Ask'],
   ['/tracker', 'Tracker'],
   ['/trust', 'Can I trust it?'],
   ['/technical', 'Technical results'],
 ] as const
 
-// screens that cannot work without the API wait behind the Waking screen (Check has its own route below)
-const NEEDS_SERVER = new Set(['/ask'])
 // bundles the example report's JSON, so it loads only when opened
 const Example = lazy(() => import('./example/Example'))
 const Check = lazy(() => import('./check/Check'))
+const Ask = lazy(() => import('./ask/Ask'))
 
 // dev-only design board; `import.meta.env.DEV` is false in a build, so the chunk and route are left out
 const DesignBoard = import.meta.env.DEV ? lazy(() => import('./design/DesignBoard')) : null
@@ -55,15 +53,24 @@ export default function App() {
       <Header />
       <main id="main" ref={main} tabIndex={-1} aria-labelledby="screen-title" className="site-main">
         <Routes>
-          {SCREENS.map(([path, heading]) => {
-            const screen = <Screen heading={heading} home={path === '/'} />
-            const element = NEEDS_SERVER.has(path) ? <NeedsServer key={path} to={heading}>{screen}</NeedsServer> : screen
-            return <Route key={path} path={path} element={element} />
-          })}
+          {SCREENS.map(([path, heading]) => (
+            <Route key={path} path={path} element={<Screen heading={heading} home={path === '/'} />} />
+          ))}
+          {/* these two need the API, so they wait behind the Waking screen */}
+          <Route
+            path="/ask"
+            element={
+              <NeedsServer key="ask" to="Ask">
+                <Suspense fallback={null}>
+                  <Ask />
+                </Suspense>
+              </NeedsServer>
+            }
+          />
           <Route
             path="/check"
             element={
-              <NeedsServer to="Check">
+              <NeedsServer key="check" to="Check">
                 <Suspense fallback={null}>
                   <Check />
                 </Suspense>
