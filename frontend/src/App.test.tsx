@@ -89,7 +89,7 @@ describe('header and footer', () => {
     at('/')
     const footer = within(screen.getByRole('contentinfo'))
     expect(footer.getByText(/Not an admission decision. Not affiliated with any university./)).toBeTruthy()
-    expect(footer.getByText(/Profiles are not logged or stored on the server./)).toBeTruthy()
+    expect(footer.getByText(/Profiles are not stored, and request logs do not include them./)).toBeTruthy()
     // nothing is saved beyond the tab yet; the footer must not say otherwise
     expect(footer.getByText(/stay in this browser tab until you close it/)).toBeTruthy()
     expect(footer.queryByText(/Saved reports/)).toBeNull()

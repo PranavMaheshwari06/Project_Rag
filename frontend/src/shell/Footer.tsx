@@ -32,7 +32,7 @@ export default function Footer() {
           <span className="eyebrow">Your data</span>
           <p>
             No accounts. Your check form, last result and Ask conversation stay in this browser tab until you close it.
-            Profiles are not logged or stored on the server.
+            Profiles are not stored, and request logs do not include them.
           </p>
         </div>
       </div>
