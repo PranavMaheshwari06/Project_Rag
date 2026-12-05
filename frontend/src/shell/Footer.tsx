@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import Logo, { Wordmark } from './Logo'
+import TrustLine from './TrustLine'
 
 export default function Footer() {
   return (
@@ -14,6 +15,7 @@ export default function Footer() {
             Checks published requirements for English-taught master’s programmes in Germany. Not an admission
             decision. Not affiliated with any university.
           </p>
+          <TrustLine />
         </div>
         <nav aria-label="Product" className="footer-nav">
           <span className="eyebrow">Product</span>
@@ -28,7 +30,10 @@ export default function Footer() {
         </nav>
         <div className="footer-data">
           <span className="eyebrow">Your data</span>
-          <p>No accounts. Saved reports stay in this browser. Profiles are not logged or stored on the server.</p>
+          <p>
+            No accounts. Your check form, last result and Ask conversation stay in this browser tab until you close it.
+            Profiles are not stored, and request logs do not include them.
+          </p>
         </div>
       </div>
       <div className="site-footer-base">

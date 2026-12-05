@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { components } from '../api/schema'
 import demo from '../generated/demo/india-cs.json'
@@ -13,7 +14,7 @@ const TUM = DEMO.results[0]
 afterEach(cleanup)
 
 function show(response: CheckResponse = DEMO, onGoTo?: (key: string) => void) {
-  return render(<Report response={response} nameOf={nameOf} onGoTo={onGoTo} />)
+  return render(<Report response={response} nameOf={nameOf} onGoTo={onGoTo} />, { wrapper: MemoryRouter })
 }
 const card = () => screen.getByRole('region', { name: /M\.Sc\./ })
 const only = (result: CheckResponse['results'][number]): CheckResponse => ({ ...DEMO, results: [result] })
@@ -58,6 +59,16 @@ describe('Report', () => {
   it('has no estimate line without a grade', () => {
     show({ ...DEMO, grade_estimate: null })
     expect(screen.queryByText(/German scale/)).toBeNull()
+  })
+
+  it('carries the trust line and the Privacy link, also for a programme not covered', () => {
+    for (const response of [DEMO, only({ ...TUM, status: 'not_covered', report: null })]) {
+      show(response)
+      const line = screen.getByText(/AI-assisted information, not official advice/)
+      expect(line.textContent).toBe('AI-assisted information, not official advice. Confirm with the university or embassy. Privacy')
+      expect(within(line).getByRole('link', { name: 'Privacy' }).getAttribute('href')).toBe('/privacy')
+      cleanup()
+    }
   })
 
   it('has no switch for one programme', () => {
@@ -173,7 +184,7 @@ describe('Report', () => {
   })
 
   it('a report restored without the student acting shows its chips still', () => {
-    render(<Report response={only(TUM)} nameOf={nameOf} still />)
+    render(<Report response={only(TUM)} nameOf={nameOf} still />, { wrapper: MemoryRouter })
     expect(document.querySelectorAll('.st').length).toBeGreaterThan(0)
     expect(document.querySelectorAll('.st.m-pop')).toHaveLength(0)
   })

@@ -4,6 +4,7 @@
 import { useId, useState } from 'react'
 import type { components } from '../api/schema'
 import type { FieldKey } from '../check/form'
+import TrustLine from '../shell/TrustLine'
 import { Button, Card, Eyebrow, Pill, QuoteHighlight, StatusChip, type Status } from '../ui/primitives'
 import { BLOCK_HEADLINE, DAAD, fieldOf, GROUPS, HEADLINE, longDate, pageOf, place, SEVERITY, TIER, type Group, type Placed } from './verdict'
 import './report.css'
@@ -101,6 +102,7 @@ function Programme({ result, name, level, onGoTo, still }: ProgrammeProps) {
           )}
           .
         </p>
+        <TrustLine />
       </Card>
     )
 
@@ -142,6 +144,7 @@ function Programme({ result, name, level, onGoTo, still }: ProgrammeProps) {
           ))}
         </ul>
       )}
+      <TrustLine />
 
       <div role="group" aria-label="Show" className="report-filters">
         {[{ id: 'all' as const, title: 'All', n: rows.length }, ...groups.map((g) => ({ ...g, n: count(g.id) }))].map((f) => (

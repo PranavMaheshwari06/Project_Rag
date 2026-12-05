@@ -1,0 +1,14 @@
+/* The privacy notice: one reading column. */
+.privacy { max-width: 72ch; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-14); line-height: 1.7; color: var(--fg-body); }
+.privacy h1 { color: var(--fg); }
+.privacy h2 { margin: var(--space-18) 0 0; font-size: var(--fs-26); line-height: 1.2; color: var(--fg); }
+.privacy p, .privacy ul { margin: 0; }
+.privacy ul { padding-left: var(--space-18); display: flex; flex-direction: column; gap: var(--space-8); }
+.privacy strong { color: var(--fg); }
+.privacy code { white-space: nowrap; }
+.privacy table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
+.privacy th, .privacy td { padding: var(--space-8) var(--space-12) var(--space-8) 0; text-align: left; vertical-align: top; border-bottom: var(--hairline) solid var(--line); }
+.privacy thead th { color: var(--fg); }
+.privacy tbody th { font-weight: 400; }
+/* a tap area of full height on a link inside a line, without moving the lines */
+.privacy a { padding-block: var(--space-14); }
