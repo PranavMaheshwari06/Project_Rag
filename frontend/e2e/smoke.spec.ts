@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
-const ROUTES = ['/', '/check', '/ask', '/example', '/tracker', '/trust', '/technical', '/nope']
+const ROUTES = ['/', '/check', '/ask', '/example', '/tracker', '/trust', '/technical', '/privacy', '/nope']
 // the build points at this API (`VITE_API_BASE=http://localhost:8000 npm run build`); every test answers /ready itself
 const API = 'http://localhost:8000'
 
@@ -90,6 +90,15 @@ test('keyboard: skip link reaches the content, navigation moves focus there', as
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Ask' }).press('Enter')
   await expect(page).toHaveURL('/ask')
   await expect(page.getByRole('main')).toBeFocused()
+})
+
+test('a footer link opens the next page at its top', async ({ page }) => {
+  await page.goto('/example')
+  await expect(page.getByRole('region', { name: 'M.Sc. Informatics' })).toBeVisible()
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy notice')
+  await expect(page.getByRole('main')).toBeFocused()
+  expect(await page.evaluate(() => scrollY)).toBe(0) // the header too: focus must not scroll past it
 })
 
 test('a warm server never shows the Waking screen', async ({ page }) => {

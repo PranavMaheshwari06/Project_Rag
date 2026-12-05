@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
-import { Route, Routes, useLocation } from 'react-router'
+import { Route, Routes, useLocation, useNavigationType } from 'react-router'
 import Footer from './shell/Footer'
 import Header from './shell/Header'
 import './shell/shell.css'
@@ -17,6 +17,7 @@ const SCREENS = [
 const Example = lazy(() => import('./example/Example'))
 const Check = lazy(() => import('./check/Check'))
 const Ask = lazy(() => import('./ask/Ask'))
+const Privacy = lazy(() => import('./privacy/Privacy'))
 
 // dev-only design board; `import.meta.env.DEV` is false in a build, so the chunk and route are left out
 const DesignBoard = import.meta.env.DEV ? lazy(() => import('./design/DesignBoard')) : null
@@ -34,16 +35,19 @@ function Screen({ heading, home = false }: { heading: string; home?: boolean }) 
 
 export default function App() {
   const { pathname } = useLocation()
+  const how = useNavigationType()
   const main = useRef<HTMLElement>(null)
   const shown = useRef(pathname)
 
-  // a route change moves focus to the new content so screen readers and keyboards start there; the first load does not.
+  // a route change opens the new page at its top and moves focus to its content, so screen readers and keyboards start
+  // there; the first load does neither, and Back keeps the position the browser restores.
   // Comparing paths (not a "first run" flag) keeps StrictMode's double effect from focusing on load.
   useEffect(() => {
     if (shown.current === pathname) return
     shown.current = pathname
-    main.current?.focus()
-  }, [pathname])
+    if (how !== 'POP') window.scrollTo(0, 0)
+    main.current?.focus({ preventScroll: true })
+  }, [pathname, how])
 
   return (
     <>
@@ -82,6 +86,14 @@ export default function App() {
             element={
               <Suspense fallback={null}>
                 <Example />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/privacy"
+            element={
+              <Suspense fallback={null}>
+                <Privacy />
               </Suspense>
             }
           />

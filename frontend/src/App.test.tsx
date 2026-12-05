@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { StrictMode } from 'react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { forgetReady } from './waking/useServerReady'
@@ -8,6 +8,7 @@ import { forgetReady } from './waking/useServerReady'
 // a warm server: /check and /ask open after one /ready answer (the Waking cases are in waking/Waking.test.tsx)
 beforeEach(() => {
   forgetReady()
+  vi.stubGlobal('scrollTo', vi.fn()) // jsdom has none
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ready: true, stage: 'ready' }))))
 })
 afterEach(() => {
@@ -41,12 +42,19 @@ describe('routes', () => {
     ['/technical', 'Technical results', 'Technical results · MastersGapDE'],
     ['/nope', 'Page not found', 'Page not found · MastersGapDE'],
     ['/example', 'Example report', 'Example report · MastersGapDE'],
+    ['/privacy', 'Privacy notice', 'Privacy · MastersGapDE'],
   ])('%s shows its heading and tab title', async (path, heading, title) => {
     at(path)
     expect((await within(main()).findByRole('heading', { level: 1 })).textContent).toBe(heading)
     expect(screen.getByRole('main', { name: heading })).toBe(main())
     // set in an effect, which can run after the heading shows (a lazy screen on a slow machine)
     await waitFor(() => expect(document.title).toBe(title))
+    // the trust line and the Privacy link are in the footer of every page
+    const footer = within(screen.getByRole('contentinfo'))
+    expect(footer.getByText(/AI-assisted information, not official advice/).textContent).toBe(
+      'AI-assisted information, not official advice. Confirm with the university or embassy. Privacy',
+    )
+    expect(footer.getByRole('link', { name: 'Privacy' }).getAttribute('href')).toBe('/privacy')
   })
 })
 
@@ -82,6 +90,9 @@ describe('header and footer', () => {
     const footer = within(screen.getByRole('contentinfo'))
     expect(footer.getByText(/Not an admission decision. Not affiliated with any university./)).toBeTruthy()
     expect(footer.getByText(/Profiles are not logged or stored on the server./)).toBeTruthy()
+    // nothing is saved beyond the tab yet; the footer must not say otherwise
+    expect(footer.getByText(/stay in this browser tab until you close it/)).toBeTruthy()
+    expect(footer.queryByText(/Saved reports/)).toBeNull()
     expect(footer.getByRole('link', { name: 'Methods and test results' }).getAttribute('href')).toBe('/technical')
   })
 
@@ -89,6 +100,26 @@ describe('header and footer', () => {
     at('/')
     expect(screen.getByRole('link', { name: 'Skip to content' }).getAttribute('href')).toBe('#main')
     expect(main().id).toBe('main')
+  })
+
+  it('opens a new page at its top, and leaves the position alone on Back', async () => {
+    const Back = () => {
+      const go = useNavigate()
+      return <button onClick={() => go(-1)}>test back</button>
+    }
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+        <Back />
+      </MemoryRouter>,
+    )
+    expect(scrollTo).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('link', { name: 'Technical results' }))
+    expect(scrollTo).toHaveBeenCalledWith(0, 0)
+    vi.mocked(scrollTo).mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'test back' }))
+    expect((await within(main()).findByRole('heading', { level: 1 })).textContent).toBe('Home')
+    expect(scrollTo).not.toHaveBeenCalled()
   })
 
   it('moves focus to the main content on page change, not on first load', async () => {

@@ -86,6 +86,9 @@
 .site-footer p { margin: 0; }
 .footer-about { flex: 2 1 var(--col-copy); display: flex; flex-direction: column; gap: var(--space-10); }
 .footer-about p { max-width: 44ch; }
+/* shown in the footer and on the report; its link gets a full tap height inside the line */
+.trust-line { margin: 0; color: var(--muted); font-size: var(--fs-14); }
+.trust-line a { padding-block: var(--space-14); }
 .footer-about .wordmark { font-size: var(--fs-26); }
 .footer-nav { flex: 1 1 var(--col-nav); display: flex; flex-direction: column; gap: var(--space-2); }
 .footer-nav-wide { flex-basis: var(--col-nav-wide); }
