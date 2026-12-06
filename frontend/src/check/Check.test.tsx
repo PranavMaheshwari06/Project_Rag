@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { Link, MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Check from './Check'
-import { STORAGE_KEY } from './form'
+import { loadChecked, STORAGE_KEY } from './form'
 import demo from '../generated/demo/india-cs.json'
 
 const PROGRAMMES = {
@@ -418,6 +418,18 @@ describe('Check: submitting', () => {
     cleanup()
     await show(`/check?programme=${TUM}`)
     expect(screen.queryByRole('region', { name: 'Your result' })).toBeNull()
+  })
+
+  it('the details Ask may use are those of the last check, and an edit takes them away', async () => {
+    serve(() => ok(RESULT))
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ degree_country: 'India' }))
+    await show(`/check?programme=${TUM}&intake=summer`)
+    expect(loadChecked()).toBeNull()
+    fireEvent.click(checkButton())
+    await screen.findByRole('region', { name: 'Your result' })
+    expect(loadChecked()).toMatchObject({ profile: { degree_country: 'India' }, intake: 'summer' })
+    fireEvent.change(screen.getByLabelText('Country of your degree'), { target: { value: 'Nepal' } })
+    expect(loadChecked()).toBeNull()
   })
 
   it('a broken kept result is ignored', async () => {

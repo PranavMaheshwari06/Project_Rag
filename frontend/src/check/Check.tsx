@@ -10,7 +10,7 @@ import { checkResponse } from '../api/schemas'
 import { useCountdown } from '../api/useCountdown'
 import Report from '../report/Report'
 import { Button, Card, Eyebrow } from '../ui/primitives'
-import { COUNTRY_NAMES, EMPTY, fieldFor, loadForm, MAX_CHARS, problems, saveForm, SECTIONS, shown, toProfile, type Field, type Form, type FieldKey } from './form'
+import { COUNTRY_NAMES, EMPTY, fieldFor, loadForm, MAX_CHARS, problems, RESULT_KEY, saveForm, SECTIONS, shown, toProfile, type Field, type Form, type FieldKey } from './form'
 import './check.css'
 
 type Programme = components['schemas']['Programme']
@@ -26,8 +26,6 @@ function today() {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
-
-const RESULT_KEY = 'mastersgapde.check.result'
 
 /** What a result was checked for; null while the form has problems (nothing could have been sent). */
 function detailsKey(form: Form, intake: string, year: number, targets: string[]) {

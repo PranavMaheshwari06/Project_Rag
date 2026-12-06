@@ -13,7 +13,10 @@ condition of the model provider.
 There is no sign-up. The app sets no cookies and loads no analytics. The check form, its last result and the Ask
 conversation (your questions and the answers) are kept in your browser's tab storage so a reload does not lose them.
 They are deleted when you close the tab. The form is sent only with a check you ask for, and a question only when
-you ask it.
+you ask it. On the Ask screen you can tick "Use the details I checked": the details of your last check then go with
+your questions, as described below. The tick is never remembered: it is off again after a reload, a new conversation
+or leaving the screen. A page you paste there is kept in memory only, never in your browser's storage. An answer
+that repeats words from your page, or states your results, is kept with the conversation like any other answer.
 
 ## What leaves the server
 

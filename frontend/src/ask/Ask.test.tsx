@@ -4,6 +4,8 @@ import { StrictMode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Ask from './Ask'
+import { RESULT_KEY } from '../check/form'
+import demo from '../generated/demo/india-cs.json'
 import { STORAGE_KEY } from './turns'
 
 const transcripts = import.meta.glob('../../fixtures/chat/*.sse', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
@@ -305,5 +307,437 @@ describe('Ask: leaving and reloading', () => {
     expect(screen.queryByRole('article')).toBeNull()
     expect(sessionStorage.getItem(STORAGE_KEY)).toBeNull()
     expect(askButton().getAttribute('aria-disabled')).toBeNull()
+  })
+})
+
+// what the Check screen keeps after a check: the details it was for, under one key (check/form.ts RESULT_KEY)
+const PROFILE = { schema_version: 'profile-v5', degree_country: 'Atlantis', grade: { obtained: '8.1', best: '10', passing: '5' } }
+const seedChecked = (intake = 'winter', year = 2027) =>
+  sessionStorage.setItem(RESULT_KEY, JSON.stringify({ key: JSON.stringify({ profile: PROFILE, intake, year, targets: ['tum-m-sc-informatics'] }), response: demo }))
+const tick = () => screen.getByRole('checkbox', { name: 'Use the details I checked' }) as HTMLInputElement
+const sent = (i = 0) => JSON.parse(fetchMock.mock.calls[i][1].body)
+
+describe('Ask: use the details I checked', () => {
+  it('without a check there is nothing to tick and a way to the check', async () => {
+    respond('oneshot-answered')
+    show()
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Check your eligibility first' }).getAttribute('href')).toBe('/check')
+    await ask('fee?')
+    expect(sent()).toEqual({ query: 'fee?', mode: 'auto', profile_confirmed: false })
+  })
+
+  it('offers the tick unticked, says what the AI provider gets, and sends no profile until it is ticked', async () => {
+    seedChecked()
+    respond('oneshot-answered')
+    show()
+    expect(tick().checked).toBe(false)
+    expect(screen.getByText(/does not get the values you entered/)).toBeTruthy()
+    expect(screen.getByText(/winter 2027/)).toBeTruthy()
+    await ask('fee?')
+    expect(sent()).toEqual({ query: 'fee?', mode: 'auto', profile_confirmed: false })
+  })
+
+  it('ticked: sends exactly the checked profile, confirmed, with its intake and year', async () => {
+    seedChecked('summer', 2028)
+    respond('oneshot-no-key')
+    show()
+    fireEvent.click(tick())
+    await ask('fee?')
+    expect(sent()).toEqual({ query: 'fee?', mode: 'auto', profile: PROFILE, profile_confirmed: true, intake: 'summer', starting_year: 2028 })
+  })
+
+  it('stays ticked between questions and reaches every way of sending: Enter, a suggestion, Ask again', async () => {
+    seedChecked()
+    respond('oneshot-no-key', 'error-agent-no-key', 'oneshot-no-key')
+    show()
+    fireEvent.click(tick())
+    fireEvent.change(box(), { target: { value: 'one' } })
+    await act(async () => void fireEvent.keyDown(box(), { key: 'Enter' }))
+    expect(tick().checked).toBe(true)
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Do I need APS for TUM?' })))
+    await act(async () => void fireEvent.click(within(turn('Do I need APS for TUM?')).getByRole('button', { name: 'Ask again' })))
+    for (const i of [0, 1, 2]) expect(sent(i)).toMatchObject({ profile: PROFILE, profile_confirmed: true })
+  })
+
+  it('Ask again does not drop the details silently: unticked, it is off and says what to do; it never sends without the tick', async () => {
+    seedChecked()
+    respond('error-agent-no-key')
+    show()
+    fireEvent.click(tick())
+    await ask('fee?')
+    fireEvent.click(tick())
+    const again = within(turn('fee?')).getByRole('button', { name: 'Ask again' })
+    expect(again.getAttribute('aria-disabled')).toBe('true')
+    expect(within(turn('fee?')).getByText(/Tick “Use the details I checked” to ask this again/)).toBeTruthy()
+    await act(async () => void fireEvent.click(again))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    fireEvent.click(tick())
+    respond('oneshot-no-key')
+    await act(async () => void fireEvent.click(within(turn('fee?')).getByRole('button', { name: 'Ask again' })))
+    expect(sent(1)).toMatchObject({ profile: PROFILE, profile_confirmed: true })
+  })
+
+  it('a turn asked without details is asked again without them, even if the tick is on now', async () => {
+    seedChecked()
+    respond('error-agent-no-key', 'oneshot-answered')
+    show()
+    await ask('fee?')
+    fireEvent.click(tick())
+    await act(async () => void fireEvent.click(within(turn('fee?')).getByRole('button', { name: 'Ask again' })))
+    expect(sent(1)).toEqual({ query: 'fee?', mode: 'auto', profile_confirmed: false })
+  })
+
+  it('is unticked after a reload, and when the form was edited (Check dropped its result)', () => {
+    seedChecked()
+    show()
+    fireEvent.click(tick())
+    cleanup()
+    show()
+    expect(tick().checked).toBe(false)
+    cleanup()
+    sessionStorage.removeItem(RESULT_KEY)
+    show()
+    expect(screen.queryByRole('checkbox')).toBeNull()
+  })
+
+  it('ignores a stored result it cannot read', () => {
+    const key = (details: object) => JSON.stringify({ ...details, intake: 'winter', year: 2027 })
+    const bad = [
+      'nope', '{"key":"x"}',
+      JSON.stringify({ key: key({ profile: PROFILE }), response: 0 }), // never a real check response
+      JSON.stringify({ key: key({ profile: PROFILE }), response: { results: 'nope' } }),
+      JSON.stringify({ key: key({ profile: 5 }), response: demo }),
+      JSON.stringify({ key: key({ profile: { x: 1 } }), response: demo }), // not a profile
+      JSON.stringify({ key: JSON.stringify({ profile: PROFILE, intake: 'autumn', year: 2027 }), response: demo }),
+    ]
+    for (const entry of bad) {
+      sessionStorage.setItem(RESULT_KEY, entry)
+      show()
+      expect(screen.queryByRole('checkbox')).toBeNull()
+      cleanup()
+    }
+  })
+
+  it('never writes the profile into the conversation kept for the tab, only that details were used', async () => {
+    seedChecked()
+    respond('oneshot-no-key')
+    show()
+    fireEvent.click(tick())
+    await ask('fee?')
+    const kept = sessionStorage.getItem(STORAGE_KEY) ?? ''
+    expect(kept).not.toContain('Atlantis')
+    expect(JSON.parse(kept)[0].used).toBe('profile')
+  })
+
+  it('says the details were not used when no model answered', async () => {
+    seedChecked()
+    respond('oneshot-no-key')
+    show()
+    fireEvent.click(tick())
+    await ask('fee?')
+    expect(within(turn('fee?')).getByText('Your details were not used: no AI model is set up on this server.')).toBeTruthy()
+  })
+
+  it('does not say that when the agent answered', async () => {
+    seedChecked()
+    respond('agent-answered')
+    show()
+    fireEvent.click(tick())
+    await ask('fee?')
+    expect(within(turn('fee?')).queryByText(/were not used/)).toBeNull()
+  })
+
+  it('New conversation unticks it', async () => {
+    seedChecked()
+    respond('oneshot-no-key')
+    show()
+    fireEvent.click(tick())
+    await ask('fee?')
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'New conversation' })))
+    expect(tick().checked).toBe(false)
+  })
+})
+
+const PAGE = 'Tuition is 0 EUR. Secret-marker-4711.'
+const openPaste = () => fireEvent.click(screen.getByRole('button', { name: '+ Paste a page' }))
+const pasteBox = () => screen.getByRole('textbox', { name: 'Pasted page' }) as HTMLTextAreaElement
+const paste = (text: string) => (openPaste(), fireEvent.change(pasteBox(), { target: { value: text } }))
+
+describe('Ask: paste a page', () => {
+  it('opens a box that says it may be sent and is not stored, limited to 8,000 characters', () => {
+    show()
+    expect(screen.queryByRole('textbox', { name: 'Pasted page' })).toBeNull()
+    openPaste()
+    expect(pasteBox().maxLength).toBe(8000)
+    expect(screen.getByText('May be sent to an AI provider. Not stored.')).toBeTruthy()
+  })
+
+  it('sends the page with the question, trimmed, and nothing else new', async () => {
+    respond('oneshot-pasted')
+    show()
+    paste(`  ${PAGE}\n`)
+    await ask('fee?')
+    expect(sent()).toEqual({ query: 'fee?', mode: 'auto', profile_confirmed: false, user_source: PAGE })
+  })
+
+  it('a blank paste is not sent', async () => {
+    respond('oneshot-answered')
+    show()
+    paste('  \n ')
+    await ask('fee?')
+    expect(sent()).toEqual({ query: 'fee?', mode: 'auto', profile_confirmed: false })
+  })
+
+  it('stays in the box for the next question until it is removed', async () => {
+    respond('oneshot-pasted', 'oneshot-pasted', 'oneshot-answered')
+    show()
+    paste(PAGE)
+    await ask('one')
+    await ask('two')
+    expect(pasteBox().value).toBe(PAGE)
+    expect(sent(1).user_source).toBe(PAGE)
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the pasted page' }))
+    expect(screen.queryByRole('textbox', { name: 'Pasted page' })).toBeNull()
+    await ask('three')
+    expect(sent(2)).toEqual({ query: 'three', mode: 'auto', profile_confirmed: false })
+  })
+
+  it('never goes with the details: one turns the other off', async () => {
+    seedChecked()
+    respond('oneshot-pasted', 'oneshot-no-key')
+    show()
+    fireEvent.click(tick())
+    openPaste()
+    expect(tick().checked).toBe(false)
+    fireEvent.change(pasteBox(), { target: { value: PAGE } })
+    await ask('a')
+    expect(sent()).not.toHaveProperty('profile')
+    fireEvent.click(tick())
+    expect(screen.queryByRole('textbox', { name: 'Pasted page' })).toBeNull()
+    await ask('b')
+    expect(sent(1)).not.toHaveProperty('user_source')
+    expect(sent(1)).toMatchObject({ profile_confirmed: true })
+  })
+
+  it('is never written to the tab storage, and the turn keeps only that a page was used', async () => {
+    respond('oneshot-pasted')
+    show()
+    paste(PAGE)
+    await ask('fee?')
+    const everything = JSON.stringify({ ...sessionStorage }) + JSON.stringify({ ...localStorage })
+    expect(everything).not.toContain('Secret-marker-4711')
+    expect(JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]')[0].used).toBe('page')
+  })
+
+  it('heads an answer that used it as unverified, and its source has no link', async () => {
+    respond('oneshot-pasted')
+    show()
+    paste(PAGE)
+    await ask('fee?')
+    const t = turn('fee?')
+    expect(within(t).getByText('UNVERIFIED: uses text you pasted')).toBeTruthy()
+    expect(within(sourcesPanel()).getByText('Pasted by you (user-provided, not verified)')).toBeTruthy()
+    expect(within(sourcesPanel()).queryByRole('link')).toBeNull()
+  })
+
+  it('an answer that did not use it has no such heading', async () => {
+    respond('oneshot-answered')
+    show()
+    await ask('fee?')
+    expect(screen.queryByText(/UNVERIFIED/)).toBeNull()
+  })
+
+  it('Ask again sends the page only while it is in the box: after a reload it is off until the page is pasted again', async () => {
+    respond('error-agent-no-key', 'oneshot-pasted')
+    show()
+    paste(PAGE)
+    await ask('fee?')
+    cleanup()
+    show()
+    const again = within(turn('fee?')).getByRole('button', { name: 'Ask again' })
+    expect(again.getAttribute('aria-disabled')).toBe('true')
+    expect(within(turn('fee?')).getByText('Paste the page again to ask this again.')).toBeTruthy()
+    await act(async () => void fireEvent.click(again))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    paste(PAGE)
+    await act(async () => void fireEvent.click(within(turn('fee?')).getByRole('button', { name: 'Ask again' })))
+    expect(sent(1).user_source).toBe(PAGE)
+  })
+
+  it('New conversation removes the page', async () => {
+    respond('oneshot-pasted')
+    show()
+    paste(PAGE)
+    await ask('fee?')
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'New conversation' })))
+    expect(screen.queryByRole('textbox', { name: 'Pasted page' })).toBeNull()
+  })
+})
+
+const withId = (name: string, id = 'req_1') => fetchMock.mockImplementationOnce(async () => new Response(sse(name), { headers: { 'content-type': 'text/event-stream', 'x-request-id': id } }))
+const reply = (status: number, body: unknown = {}, headers: Record<string, string> = {}) =>
+  fetchMock.mockImplementationOnce(async () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } }))
+const reportButton = (q: string) => within(turn(q)).getByRole('button', { name: 'Report a problem' })
+const noteBox = () => screen.getByRole('textbox', { name: /What is wrong/ }) as HTMLTextAreaElement
+const consent = () => screen.getByRole('checkbox', { name: /may be stored/ }) as HTMLInputElement
+const sendNote = () => screen.getByRole('button', { name: 'Send note' }) as HTMLButtonElement
+const write = (text: string) => fireEvent.change(noteBox(), { target: { value: text } })
+
+describe('Ask: report a problem', () => {
+  it('is offered on an answer that has a request id, and kept with the turn', async () => {
+    withId('oneshot-answered', 'req_77')
+    show()
+    await ask('fee?')
+    expect(reportButton('fee?')).toBeTruthy()
+    expect(JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]')[0].requestId).toBe('req_77')
+  })
+
+  it('is not offered without an id (an older stored turn) or on an error', async () => {
+    respond('oneshot-answered', 'error-agent-no-key')
+    show()
+    await ask('fee?')
+    await ask('again?')
+    expect(screen.queryByRole('button', { name: 'Report a problem' })).toBeNull()
+  })
+
+  it('needs a note and the tick before it can be sent, and the Privacy link opens in a new tab', async () => {
+    withId('oneshot-answered')
+    show()
+    await ask('fee?')
+    fireEvent.click(reportButton('fee?'))
+    expect(sendNote().disabled).toBe(true)
+    expect(noteBox().maxLength).toBe(500)
+    write('  ')
+    fireEvent.click(consent())
+    expect(sendNote().disabled).toBe(true)
+    write('The fee is 90')
+    expect(sendNote().disabled).toBe(false)
+    fireEvent.click(consent())
+    expect(sendNote().disabled).toBe(true)
+    const link = within(turn('fee?')).getByRole('link', { name: 'Privacy' })
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toContain('noopener')
+  })
+
+  it('sends exactly the id, the note and the consent, then says how long it is kept and the reference', async () => {
+    withId('oneshot-answered', 'req_9')
+    reply(201, { stored: true, kept_days: 90 })
+    show()
+    await ask('fee?')
+    fireEvent.click(reportButton('fee?'))
+    write('The fee is 90')
+    fireEvent.click(consent())
+    await act(async () => void fireEvent.click(sendNote()))
+    expect(String(fetchMock.mock.calls[1][0])).toMatch(/\/feedback$/)
+    expect(sent(1)).toEqual({ request_id: 'req_9', note: 'The fee is 90', consent: true })
+    expect(within(turn('fee?')).getByText('Saved for 90 days. Reference: req_9')).toBeTruthy()
+    expect(screen.queryByRole('textbox', { name: /What is wrong/ })).toBeNull()
+  })
+
+  it('sends nothing without the tick, even if the form is submitted by the keyboard', async () => {
+    withId('oneshot-answered')
+    show()
+    await ask('fee?')
+    fireEvent.click(reportButton('fee?'))
+    write('The fee is 90')
+    await act(async () => void fireEvent.submit(noteBox().closest('form')!))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('a full box says so without a countdown, and the note stays', async () => {
+    withId('oneshot-answered')
+    reply(429, { detail: 'full' }, { 'Retry-After': '86400' })
+    show()
+    await ask('fee?')
+    fireEvent.click(reportButton('fee?'))
+    write('The fee is 90')
+    fireEvent.click(consent())
+    await act(async () => void fireEvent.click(sendNote()))
+    expect(within(turn('fee?')).getByRole('alert').textContent).toBe('The limit for notes is reached. Try again later.')
+    expect(noteBox().value).toBe('The fee is 90')
+  })
+
+  it('an unavailable store or a lost connection says the note was not saved, keeps it, and can be sent again', async () => {
+    withId('oneshot-answered')
+    reply(503, { detail: 'x' })
+    fetchMock.mockImplementationOnce(async () => {
+      throw new TypeError('offline')
+    })
+    reply(201, { stored: true, kept_days: 90 })
+    show()
+    await ask('fee?')
+    fireEvent.click(reportButton('fee?'))
+    write('The fee is 90')
+    fireEvent.click(consent())
+    for (const _ of [1, 2]) {
+      await act(async () => void fireEvent.click(sendNote()))
+      expect(within(turn('fee?')).getByRole('alert').textContent).toBe('Your note was not saved.')
+      expect(noteBox().value).toBe('The fee is 90')
+    }
+    await act(async () => void fireEvent.click(sendNote()))
+    expect(within(turn('fee?')).getByText(/Saved for 90 days/)).toBeTruthy()
+  })
+
+  it('the note is never written to the tab storage', async () => {
+    withId('oneshot-answered')
+    show()
+    await ask('fee?')
+    fireEvent.click(reportButton('fee?'))
+    write('Secret-note-5150')
+    expect(JSON.stringify({ ...sessionStorage }) + JSON.stringify({ ...localStorage })).not.toContain('Secret-note-5150')
+  })
+})
+
+describe('Ask: focus, announcements and an edited page', () => {
+  it('moves focus into the paste box on open and back to the question box on remove', () => {
+    show()
+    openPaste()
+    expect(document.activeElement).toBe(pasteBox())
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the pasted page' }))
+    expect(document.activeElement).toBe(box())
+  })
+
+  it('says aloud what one extra took away from the other', () => {
+    seedChecked()
+    show()
+    fireEvent.click(tick())
+    openPaste()
+    expect(screen.getByRole('status').textContent).toBe('Your details are no longer used with your question.')
+    fireEvent.change(pasteBox(), { target: { value: PAGE } })
+    fireEvent.click(tick())
+    expect(screen.getByRole('status').textContent).toBe('The pasted page was removed.')
+  })
+
+  it('Ask again will not answer a different page than the one the question was asked with', async () => {
+    respond('error-agent-no-key', 'oneshot-pasted')
+    show()
+    paste(PAGE)
+    await ask('fee?')
+    fireEvent.change(pasteBox(), { target: { value: 'Another page entirely.' } })
+    const again = within(turn('fee?')).getByRole('button', { name: 'Ask again' })
+    expect(again.getAttribute('aria-disabled')).toBe('true')
+    expect(within(turn('fee?')).getByText(/pasted page changed/)).toBeTruthy()
+    await act(async () => void fireEvent.click(again))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    fireEvent.change(pasteBox(), { target: { value: PAGE } })
+    await act(async () => void fireEvent.click(within(turn('fee?')).getByRole('button', { name: 'Ask again' })))
+    expect(sent(1).user_source).toBe(PAGE)
+  })
+
+  it('the note form takes focus on open, gives it back on cancel, and the saved line takes it after sending', async () => {
+    withId('oneshot-answered', 'req_f')
+    reply(201, { stored: true, kept_days: 90 })
+    show()
+    await ask('fee?')
+    fireEvent.click(reportButton('fee?'))
+    expect(document.activeElement).toBe(noteBox())
+    fireEvent.click(within(turn('fee?')).getByRole('button', { name: 'Cancel' }))
+    expect(document.activeElement).toBe(reportButton('fee?'))
+    fireEvent.click(reportButton('fee?'))
+    write('The fee is 90')
+    fireEvent.click(consent())
+    await act(async () => void fireEvent.click(sendNote()))
+    expect(document.activeElement).toBe(within(turn('fee?')).getByText('Saved for 90 days. Reference: req_f'))
   })
 })

@@ -863,6 +863,24 @@
         "title": "Feedback",
         "type": "object"
       },
+      "FeedbackStored": {
+        "properties": {
+          "kept_days": {
+            "title": "Kept Days",
+            "type": "integer"
+          },
+          "stored": {
+            "title": "Stored",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stored",
+          "kept_days"
+        ],
+        "title": "FeedbackStored",
+        "type": "object"
+      },
       "FinanceSummary": {
         "properties": {
           "counts": {
@@ -3271,9 +3289,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Feedback Feedback Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/FeedbackStored"
                 }
               }
             },

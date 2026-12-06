@@ -80,6 +80,8 @@ export const answerEvent = z.object({
 
 export const errorEvent = z.object({ detail: z.string() })
 
+export const feedbackStored = z.object({ stored: z.boolean(), kept_days: z.number() })
+
 const counts = z.record(z.string(), z.number())
 const headline = z.enum(['meets_checked_published_requirements', 'does_not_meet_published_requirements', 'needs_information_or_review', 'not_covered'])
 const maybe = <T extends z.ZodMiniType>(t: T) => z.optional(z.nullable(t))
@@ -155,5 +157,6 @@ const contract: [
   Same<z.infer<typeof answerEvent>, S['AnswerEvent']>,
   Same<z.infer<typeof errorEvent>, S['ErrorEvent']>,
   Same<z.infer<typeof checkResponse>, S['CheckResponse']>,
-] = [true, true, true, true, true, true, true, true]
+  Same<z.infer<typeof feedbackStored>, S['FeedbackStored']>,
+] = [true, true, true, true, true, true, true, true, true]
 void contract
