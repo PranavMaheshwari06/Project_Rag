@@ -3,8 +3,8 @@ registry, or another country, gets a short fixed note with official links instea
 The answer stays refused, so the refusal numbers keep their meaning.
 
 Two rules, by what a false hit costs. `detect_scope` is wide: it only rewords a refusal that already happened.
-`clear_scope` is narrow: without a model it is the refusal, so a name that is only the student's own background
-("my degree is from the UK") must not match."""
+`clear_scope` is narrow: without a model it is the refusal, and in `auto` a note stops the agent only when it
+agrees, so a name that is only the student's own background ("my degree is from the UK") must not match."""
 
 import re
 from functools import lru_cache
@@ -34,8 +34,8 @@ COUNTRIES = (r"netherlands|holland|united kingdom|britain|england|scotland|irela
 ACRONYMS = r"\b(UK|US|USA)\b"
 GERMANY = r"german|deutschland"
 
-# the student's own background, and phrases that only look like a university's name: a note about them is wrong, and
-# in `auto` a note also stops the agent. Every form is anchored to the student or the qualification, because a bare
+# the student's own background, and phrases that only look like a university's name: a note about them is wrong.
+# Every form is anchored to the student or the qualification, because a bare
 # "from X" or "studied at X" is often the thing being asked about
 OWN_PLACE = rf"(?:{COUNTRIES}|american|british|uk|usa?)\b"
 # an institution as one writes one's own ("Mumbai University", "the University of Delhi"). No verb or full stop

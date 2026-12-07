@@ -175,7 +175,7 @@ Engineering due diligence, not legal advice; have a lawyer review it before any 
   2. **The full eligibility report** covers only verified programmes.
   3. **An uncovered programme or university** (for example Passau or Regensburg) gets a "not covered yet" notice, the tier-1 rules, a DAAD programme-database link and the paste-text unverified check. Its requirements are never invented.
   4. **Another country** gets "I only cover studying in Germany" and no foreign links (see 2.1).
-  - Built 2026-11-30 for refused questions: tiers 3 and 4 are a fixed note with registry links attached to the refusal (`coverage` in the answer event), detected by rules, never by the LLM; the answer stays refused and `auto` does not escalate it.
+  - Built 2026-11-30 for refused questions: tiers 3 and 4 are a fixed note with registry links attached to the refusal (`coverage` in the answer event), detected by rules, never by the LLM; the answer stays refused and `auto` does not escalate it. Updated 2026-12-07: a note stops the agent only when the stricter rule agrees.
 - **No fragile scrapers.** Fetch registry URLs, cache raw HTML/PDF, convert to text, run LLM extraction over the text. Tables use pdfplumber. No per-site CSS selectors.
 
 **Demo reliability:** the frontend pings `/health` on load and shows an honest wake-up status. 2–3 precomputed demo profiles ship as static JSON so a full report renders even when the backend is asleep or the quota is hit.

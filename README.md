@@ -80,7 +80,7 @@ flowchart TD
     PR -- no --> ONE[one-shot: retrieve, rerank, gate, LLM]
     ONE --> ANS{cited answer?}
     ANS -- yes --> OUT[answer event]
-    ANS -- refused --> COV{names an uncovered university or another country?}
+    ANS -- refused --> COV{plainly about an uncovered university or another country?}
     COV -- yes --> PTR[coverage pointer, stays refused]
     COV -- no --> ESC{worth escalating?}
     ESC -- "model or citation refusal; gate refusal above the cut" --> AGENT
@@ -230,7 +230,7 @@ A field counts as unchanged only if its status, value and citations are identica
 | refusal and coverage probes refused | 13 of 14 | 13 of 14 |
 | LLM calls per question | 0.90 | 1.46 |
 
-An escalated question waits another 16 s at the median (29 s at p95). The one probe answered is d25 ("my chances with a 7.8 CGPA?"): the model declines to estimate a chance and lists the published requirements instead, which matches the product rule. Refused questions that name an uncovered university or another country are not escalated; they get the coverage pointer (live probe: 9 of 9 pointers right, none on the other 5 probes).
+An escalated question waits another 16 s at the median (29 s at p95). The one probe answered is d25 ("my chances with a 7.8 CGPA?"): the model declines to estimate a chance and lists the published requirements instead, which matches the product rule. Refused questions plainly about an uncovered university or another country are not escalated; they get the coverage pointer (live probe: 9 of 9 pointers right, none on the other 5 probes).
 
 <details>
 <summary>Why most one-shot refusals happen, and the prompt change behind 17.5%</summary>

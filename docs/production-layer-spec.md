@@ -80,7 +80,7 @@ is about the student's own case, since it costs the agent's calls. Otherwise:
 | answered (a partial answer included) | no | the cheap path worked |
 | any refusal of a request with `filters` | no | the agent ignores filters, so it could answer from outside them |
 | any refusal of a request with `user_source` | no | the agent does not see pasted text |
-| any refusal that gets a `coverage` pointer | no | the question is out of scope; the pointer is the answer |
+| a refusal with a `coverage` pointer that the strict rule agrees with (`clear_scope`, below) | no | plainly out of scope; the pointer is the answer |
 | `model` or `uncited` refusal | yes | mostly retrieval misses, which the agent's own lookups can recover |
 | `gate` refusal, best score 0.02 or more | yes | in scope, but the passages ranked low |
 | `gate` refusal, best score under 0.02 | no | out of scope; six calls would be spent to say so |
@@ -126,7 +126,8 @@ is about the student's own case, since it costs the agent's calls. Otherwise:
   narrower rule (`clear_scope`) also refuses it (`refusal_reason: "extractive"`): a German university from a fixed
   city list, or another country worded as the study destination. It is built to miss rather than over-refuse: it
   skips common ways of naming where you come from, exchange and travel questions, and requests with pasted text.
-  A case it misses is answered from the covered pages. With an LLM the model alone decides.
+  A case it misses is answered from the covered pages. With an LLM the model alone decides what is refused, and in
+  `auto` a `coverage` note stops the agent only when `clear_scope` agrees: the wider rule alone never does.
 
   ```json
   "coverage": {

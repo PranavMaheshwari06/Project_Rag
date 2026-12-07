@@ -119,7 +119,15 @@ def test_auto_runs_the_agent_only_where_auto_would_escalate(settings, outcome, s
         assert row["outcome"] == outcome and row["answer"] == "one-shot answer"
 
 
-def test_auto_does_not_escalate_a_question_that_gets_the_coverage_pointer(settings):
+def test_auto_escalates_when_the_strict_coverage_rule_is_not_sure(settings):
+    llm = LLM(SEARCH, FINAL)
+    item = GoldItem(qid="a", question="Can I work in the UK after my master's?",
+                    relevant_doc_ids=[], kind="refusal", expect_refusal=True)
+    row = run_auto_item(item, base("a", "llm", True, "refusal"), settings, Scores(0.9), llm)
+    assert row["escalated"] is True
+
+
+def test_auto_does_not_escalate_a_question_plainly_outside_coverage(settings):
     llm = LLM(SEARCH, FINAL)
     item = GoldItem(qid="d35", question="what GPA do I need for the LMU Munich data science master?",
                     relevant_doc_ids=[], kind="coverage", expect_refusal=True)
