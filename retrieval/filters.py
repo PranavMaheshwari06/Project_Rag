@@ -47,7 +47,7 @@ KNOWN = {"university": set(UNIVERSITIES), "programme": {p for ps in PROGRAMMES.v
          "stage": set(get_args(Stage)), "layer": set(get_args(Layer))}
 # another institution in a covered city (LMU in Munich, FU or HU in Berlin, a Hochschule): the city
 # name must not scope the question to the covered university, or the coverage refusal could not fire.
-# ponytail: a short list of the usual same-city names; extend it when the long tail adds cities
+# Limit: a short list of the usual same-city names; extend it when the long tail adds cities
 OTHER_INSTITUTIONS = (r"\blmu\b|ludwig|humboldt|\b(fu|hu) berlin\b|freie universit|free university|hochschule"
                       r"|\bhtw\b|\bfh\b|applied sciences")
 

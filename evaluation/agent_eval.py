@@ -42,7 +42,7 @@ def numbers(text: str) -> set[str]:
     "361,00" -> "361". [n] citation markers are not numbers of the answer."""
     out = set()
     for n in NUMBER_RE.findall(CITE_RE.sub("", text)):
-        n = re.sub(r"[.,](?=\d{3}(?!\d))", "", n).replace(",", ".")  # ponytail: "1.500" is 1500, never 1.5
+        n = re.sub(r"[.,](?=\d{3}(?!\d))", "", n).replace(",", ".")  # "1.500" is 1500, never 1.5
         out.add(n.rstrip("0").rstrip(".") if "." in n else n)
     return out
 

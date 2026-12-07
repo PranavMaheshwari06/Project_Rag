@@ -3,7 +3,7 @@ one JSON line holding the time, the answer's request id, an optional source id a
 client address. Lines older than `serve.feedback_retention_days` are removed at startup and whenever a note arrives
 (docs/privacy-notice.md). The note is never logged.
 
-ponytail: one file rewritten under a process lock, enough for one worker and a few thousand notes; a second worker
+Limit: one file rewritten under a process lock, enough for one worker and a few thousand notes; a second worker
 or real traffic needs a database."""
 
 import json

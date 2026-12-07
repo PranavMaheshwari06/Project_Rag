@@ -13,7 +13,7 @@ QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 #   embedder and reranker together) left broken models behind;
 # - calls: torch already uses every core for one forward pass, so parallel calls add no throughput, only activation
 #   memory (25 concurrent reranks were OOM-killed at 4 GB). Requests queue here instead.
-# ponytail: one lock per process; a second worker or a GPU would want a pool sized to the hardware
+# Limit: one lock per process; a second worker or a GPU would want a pool sized to the hardware
 MODEL_LOCK = threading.Lock()
 
 
