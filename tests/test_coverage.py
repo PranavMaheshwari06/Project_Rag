@@ -160,6 +160,10 @@ BACKGROUND = [
     "I finished my bachelor's at LMU Munich, do I need to prove German?",
     "I did an exchange semester at Uni Mannheim, do those credits count towards the 180 ECTS?",
     "Is the language course at Uni Hamburg accepted as proof of German for admission?",
+    "I have a diploma from the University of Bremen, is it recognised?",
+    "My CS degree is from Leipzig University, can I apply with one backlog?",
+    "I am from Hamburg University, can I apply with one backlog?",
+    "I did my masters at the University of Hamburg, can I do a second one?",
     # a city used as a city
     "Does Cologne require city registration within two weeks?",
     "Does Frankfurt require an airport transit visa?",
@@ -188,6 +192,9 @@ def test_a_students_own_background_is_not_a_reason_to_refuse(query):
     ("I want to study computer science in the US, how much money do I need?", "other_country"),
     ("how to apply for a master\u2019s in Canada", "other_country"),  # a phone keyboard's apostrophe
     ("msc program at hamburg deadline", "uncovered_university"),
+    # the answer cache folds spacing, so the rule has to as well
+    ("does  hamburg require ielts?", "uncovered_university"),
+    ("msc fees at university  of hamburg", "uncovered_university"),
     ("does hamburg require ielts for the msc?", "uncovered_university"),
     ("I have a bachelor's from India. What does University of Hamburg need?", "uncovered_university"),
     ("what is the semester fee at university of hamburg", "uncovered_university"),

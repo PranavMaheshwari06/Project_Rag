@@ -7,6 +7,7 @@ Two rules, by what a false hit costs. `detect_scope` is wide: it only rewords a 
 ("my degree is from the UK") must not match."""
 
 import re
+from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 
@@ -101,9 +102,26 @@ MESSAGES = {
 }
 
 
+def _without_own_background(rule: Callable[[str], Scope | None], query: str) -> Scope | None:
+    # spacing is folded as the answer cache folds it, so spacing alone cannot change what a rule says
+    query = " ".join(query.split()).replace("\u2019", "'")
+    if rule(query) is None:
+        return None
+    # the cut only ever takes a scope away: the words cut ("German universities", TUM) may be what kept one away
+    return rule(re.sub(OWN_BACKGROUND, " ", query, flags=re.IGNORECASE))
+
+
 def clear_scope(query: str) -> Scope | None:
     """The scope only when the question is plainly about it."""
-    text = re.sub(OWN_UNIVERSITY, " ", query.lower().replace("\u2019", "'"))
+    return _without_own_background(_strict_scope, query)
+
+
+def detect_scope(query: str) -> Scope | None:
+    return _without_own_background(_wide_scope, query)
+
+
+def _strict_scope(query: str) -> Scope | None:
+    text = re.sub(OWN_UNIVERSITY, " ", query.lower())
     rest = re.sub(UNCOVERED_NAME, " ", text)
     if any(re.search(p, rest) for p in UNIVERSITIES.values()):
         return None  # a covered university is asked about too
@@ -112,13 +130,6 @@ def clear_scope(query: str) -> Scope | None:
     if re.search(DESTINATION, text) and not re.search(NOT_ABROAD, text):
         return "other_country"
     return None
-
-
-def detect_scope(query: str) -> Scope | None:
-    if _wide_scope(query) is None:
-        return None
-    # the cut only ever takes a note away: the words cut ("German universities", TUM) may be what kept one away
-    return _wide_scope(re.sub(OWN_BACKGROUND, " ", query.replace("\u2019", "'"), flags=re.IGNORECASE))
 
 
 def _wide_scope(query: str) -> Scope | None:
