@@ -356,6 +356,13 @@ def test_auto_hands_a_refused_question_to_the_agent(make, logs):
     assert end["escalated"] is True and end["llm_calls"] == 3 and end["answered_by"] == "agent"
 
 
+def test_auto_tries_the_agent_when_the_question_names_the_students_own_university(make):
+    _, client, _, _ = make(REFUSAL_TEXT, SEARCH, FINAL)
+    ask = {"query": "My degree is from Mumbai University, can I apply with one backlog?", "mode": "auto"}
+    assert [name for name, _ in events(client.post("/chat/stream", json=ask))] == ["sources", "escalated", "step",
+                                                                                  "answer"]
+
+
 @pytest.mark.parametrize("score,expected", [
     (0.001, ["sources", "answer"]),                         # out of scope: no agent calls
     (0.1, ["sources", "escalated", "step", "answer"]),      # in scope, ranked low

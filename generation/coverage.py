@@ -34,6 +34,31 @@ COUNTRIES = (r"netherlands|holland|united kingdom|britain|england|scotland|irela
 ACRONYMS = r"\b(UK|US|USA)\b"
 GERMANY = r"german|deutschland"
 
+# the student's own background, and phrases that only look like a university's name: a note about them is wrong, and
+# in `auto` a note also stops the agent. Every form is anchored to the student or the qualification, because a bare
+# "from X" or "studied at X" is often the thing being asked about
+OWN_PLACE = rf"(?:{COUNTRIES}|american|british|uk|usa?)\b"
+# an institution as one writes one's own ("Mumbai University", "the University of Delhi"). No verb or full stop
+# inside, so a match does not run on into the question
+OWN_SCHOOL = (r"(?:(?!(?:to|for|and|do|does|is|can|i)\b)[\w'-]+ ){0,3}?"
+              r"(?:university|universit(?:ä|ae)t|college|institute|hochschule)(?: of(?: [\w-]+){1,2})?")
+OWN = rf"(?:the |a |an )?(?:{OWN_PLACE}|{OWN_SCHOOL})"
+OWN_BACKGROUND = (
+    # "my degree is from Mumbai University", "a bachelor's from the UK", "I am from ..."
+    r"\b(?:i am|i'm|degree(?: is| was)?|bachelor'?s?(?: degree)?(?: is| was)?|diploma|graduated?|transcripts?)"
+    rf" from {OWN}"
+    # "I studied at the University of Delhi", "I did my bachelor's at Anna University"
+    rf"|\bi (?:have )?(?:studied|graduated|did|finished|completed)(?: [\w'-]+){{0,3}}? (?:at|in|from) {OWN}"
+    # "I have a US bachelor's", "I am a US citizen", "my UK transcripts"
+    rf"|\b(?:i have|i hold|i am|i'm|my)(?: an?)? {OWN_PLACE}"
+    r" (?:bachelor'?s?|degree|diploma|citizen|passport|national|transcripts?)\b"
+    # "I live in France", not "can I live in France"
+    r"|(?<!can )(?<!could )(?<!should )\bi(?: am|'m)? (?:currently )?(?:live|living|based|working|studying) in "
+    rf"(?:the )?{OWN_PLACE}"
+    # not a university's name
+    r"|\bgerman (?:university|universities|uni)\b(?! (?:of|in)\b)|\buni[- ]assist\b"
+    r"|\buniversity entrance qualification\b")
+
 # German university cities outside the registry
 # A fixed list: a university missing here is answered as if the rule did not exist, so add its city
 CITY = (r"(?:hamburg|k(?:ö|oe)ln|cologne|bonn|t(?:ü|ue)bingen|mannheim|heidelberg|freiburg|g(?:ö|oe)ttingen"
@@ -90,6 +115,13 @@ def clear_scope(query: str) -> Scope | None:
 
 
 def detect_scope(query: str) -> Scope | None:
+    if _wide_scope(query) is None:
+        return None
+    # the cut only ever takes a note away: the words cut ("German universities", TUM) may be what kept one away
+    return _wide_scope(re.sub(OWN_BACKGROUND, " ", query.replace("\u2019", "'"), flags=re.IGNORECASE))
+
+
+def _wide_scope(query: str) -> Scope | None:
     text = query.lower()
     covered = any(re.search(p, text) for p in UNIVERSITIES.values())
     if (re.search(OTHER_INSTITUTIONS, text) or re.search(LONG_TAIL, text)

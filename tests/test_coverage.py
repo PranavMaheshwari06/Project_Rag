@@ -45,6 +45,62 @@ def test_detect_scope_edge_cases(query, scope):
     assert detect_scope(query) == scope
 
 
+# the wide rule words a model's refusal and, in `auto`, a note stops the agent: the student's own background and
+# phrases that only look like a name must get none
+@pytest.mark.parametrize("query", [
+    "My degree is from Mumbai University, can I apply with one backlog?",
+    "Can I apply to a German University with one backlog?",
+    "I have a US bachelor's, can I apply with one backlog?",
+    "My degree is from the UK, do I need an APS?",
+    "Do I have to use Uni Assist?",
+    "I studied at the University of Delhi, how do I convert my grade?",
+    "I did my bachelor's at Anna University, can I apply with one backlog?",
+    "Is a bachelor's from a university of applied sciences accepted?",
+    "What is a University Entrance Qualification?",
+    "I live in France, where do I apply for the visa?",
+    "I am a US citizen, do I need a visa?",
+])
+def test_a_students_own_background_gets_no_note(query):
+    assert detect_scope(query) is None
+
+
+@pytest.mark.parametrize("query, scope", [
+    ("My degree is from India. Does Jacobs University need the GRE?", "uncovered_university"),  # a new sentence
+    ("I want to move from India to Mannheim University, what is the deadline?", "uncovered_university"),
+    ("Is there a master's degree in data science at the University of Siegen?", "uncovered_university"),
+    ("Can I work in the UK after my master's?", "other_country"),
+    ("How much is a US master's?", "other_country"),
+    # "from", "studied" and "degree" are often about the destination
+    ("Can I get a scholarship from Jacobs University?", "uncovered_university"),
+    ("I got an offer from Leipzig University, how much money do I need?", "uncovered_university"),
+    ("Do I need an APS from India for Jacobs University?", "uncovered_university"),
+    ("I am from Nepal does Leipzig University need the GRE", "uncovered_university"),
+    ("What are the Leipzig University entrance requirements?", "uncovered_university"),
+    ("Is my degree accepted at the University of Mannheim?", "uncovered_university"),
+    ("Which subjects are studied at Leipzig University?", "uncovered_university"),
+    ("What is the German University in Cairo tuition?", "uncovered_university"),
+    ("Is an Indian bachelor's accepted in the UK?", "other_country"),
+    ("What bachelor's do I need in the Netherlands?", "other_country"),
+    ("Can I live in France after my master's?", "other_country"),
+    ("How much does a US degree cost?", "other_country"),
+    ("How much does a master's from the UK cost?", "other_country"),
+])
+def test_a_place_being_asked_about_keeps_its_note(query, scope):
+    assert detect_scope(query) == scope
+
+
+# cutting a phrase must never create a note: the words cut may be what keeps one away
+@pytest.mark.parametrize("query", [
+    "Do German universities accept IELTS taken in the UK?",
+    "Do German universities accept Australian degrees?",
+    "Which German universities have a campus in Canada?",
+    "How long does a letter from the Technical University of Munich take to reach the US?",
+    "I have an offer from the Technical University of Munich, can I apply for the visa while in the UK?",
+])
+def test_the_cut_never_adds_a_note(query):
+    assert detect_scope(query) is None
+
+
 def test_every_link_points_to_a_registry_entry_or_the_daad_database():
     settings = load_settings()
     urls = {str(e.url) for e in load_registry(ROOT / settings.paths.registry_path)}

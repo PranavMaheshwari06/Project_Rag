@@ -119,7 +119,8 @@ is about the student's own case, since it costs the agent's calls. Otherwise:
   which a tool crashed. A cached agent answer comes with no `step` events.
 - `coverage` is set only on a refusal whose question names a German university outside the registry
   (`uncovered_university`) or another country (`other_country`); it is detected by rules in
-  `generation/coverage.py`, with no LLM call. `refused` stays `true`, `text` is the note's fixed message and
+  `generation/coverage.py`, with no LLM call. Naming the university or country you come from does not count (the
+  common phrasings are cut out first). `refused` stays `true`, `text` is the note's fixed message and
   `citations` is empty. Show `links` as plain links. `other_country` has no links: only Germany is covered.
   `POST /answer` carries the same field. With no LLM configured nothing else can decline such a question, so a
   narrower rule (`clear_scope`) also refuses it (`refusal_reason: "extractive"`): a German university from a fixed
