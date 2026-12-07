@@ -1,6 +1,6 @@
 // Journey 1 (D2): form -> check -> report against the real API, nothing stubbed. Skipped unless asked for:
 //   API:  CORS_ORIGINS=http://localhost:4173 GEMINI_API_KEY= make run
-//   here: VITE_API_BASE=http://localhost:8000 npm run build && REAL_API=1 npx playwright test journey --project=desktop --project=phone
+//   here: VITE_API_BASE=http://localhost:8000 npm run build && REAL_API=1 npx playwright test journey-check --project=desktop --project=phone
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
