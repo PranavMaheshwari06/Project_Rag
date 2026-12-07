@@ -545,6 +545,24 @@ def test_a_refused_uncovered_university_question_gets_the_pointer_and_no_agent(m
     assert answer["coverage"]["links"]
 
 
+# the wide rule words a note for this one, but the strict rule is not sure it is outside coverage
+NOTE_NOT_CERTAIN = {**AUTO, "query": "Can I work in the UK after my master's?"}
+
+
+def test_a_note_alone_does_not_stop_the_agent(make):
+    _, client, _, _ = make(REFUSAL_TEXT, SEARCH, FINAL)
+    out = events(client.post("/chat/stream", json=NOTE_NOT_CERTAIN))
+    assert [name for name, _ in out] == ["sources", "escalated", "step", "answer"]
+    assert not out[-1][1]["refused"] and out[-1][1]["coverage"] is None
+
+
+def test_the_note_is_still_shown_when_the_agent_also_refuses(make):
+    _, client, _, _ = make(REFUSAL_TEXT, SEARCH, GIVE_UP)
+    answer = events(client.post("/chat/stream", json=NOTE_NOT_CERTAIN))[-1][1]
+    assert answer["answered_by"] == "agent" and answer["refused"]
+    assert answer["coverage"]["scope"] == "other_country"
+
+
 def test_an_answered_question_carries_no_coverage(make):
     _, client, _, _ = make(ANSWERED)
     assert events(client.post("/chat/stream", json=AUTO))[-1][1]["coverage"] is None

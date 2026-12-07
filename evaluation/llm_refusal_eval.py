@@ -32,7 +32,7 @@ from evaluation.agent_eval import Metered, load_rows
 from evaluation.bootstrap import bootstrap_ci
 from evaluation.retrieval_eval import GoldItem
 from generation.answer_generator import generate_answer
-from generation.coverage import detect_scope
+from generation.coverage import clear_scope, detect_scope
 from generation.llm_client import is_provider_error
 
 log = logging.getLogger(__name__)
@@ -58,8 +58,9 @@ def run_auto_item(item: GoldItem, base: dict, settings: Settings, pipeline, llm)
     if reason == "gate":  # the row keeps no score; retrieval is deterministic, so ask again (no LLM call)
         hits = pipeline.search(item.question, mode="hybrid_rerank", top_k=settings.retrieval.final_top_k)
         top = (hits[0].rerank_score or 0.0) if hits else 0.0
-    # as shipped (api/routes/chat.py): a refusal that gets the coverage pointer is not escalated
-    if detect_scope(item.question) is not None or not should_escalate(reason, top, settings.agent.escalate_min_score):
+    # as shipped (api/routes/chat.py): not escalated when there is a coverage note and the strict rule agrees
+    noted = detect_scope(item.question) is not None and clear_scope(item.question) is not None
+    if noted or not should_escalate(reason, top, settings.agent.escalate_min_score):
         return {"escalated": False, "outcome": base["outcome"], "answer": base["answer"], "cites_gold": None}
     toolbox = Toolbox(settings, pipeline, as_of=date.today())
     t0, slept = time.perf_counter(), llm.slept if isinstance(llm, Metered) else 0.0

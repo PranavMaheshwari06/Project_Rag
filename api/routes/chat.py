@@ -18,7 +18,7 @@ from api.routes.answer import answer_steps
 from api.stream import Event, sse
 from core.config import get_settings
 from core.exceptions import BadRequestError, ServiceUnavailableError
-from generation.coverage import coverage_note
+from generation.coverage import clear_scope, coverage_note
 from schemas.answer import AnswerResponse
 from schemas.chat import ChatRequest
 
@@ -86,7 +86,8 @@ def auto_events(body: ChatRequest, request: Request, cache: TTLCache | None) -> 
             top = data["chunks"][0]["rerank_score"] or 0.0  # the score the refusal gate looked at
         if (name == "answer" and get_llm_client().available
                 and not body.filters and body.user_source is None  # the agent sees neither
-                and data["coverage"] is None  # out of scope: the pointer is the answer, the agent would refuse too
+                # a note alone may be wrong; when the strict rule agrees, the agent would refuse too
+                and (data["coverage"] is None or clear_scope(body.query) is None)
                 and should_escalate(data["refusal_reason"], top, get_settings().agent.escalate_min_score)):
             yield "escalated", {"refusal_reason": data["refusal_reason"]}
             yield from agent_stream(body, cache)
