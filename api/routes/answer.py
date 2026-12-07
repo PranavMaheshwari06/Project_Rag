@@ -44,7 +44,7 @@ def answer_steps(query: str, filters: dict | None, request_id: str, cache: TTLCa
         draft = generate_answer(query, retrieved, settings, get_llm_client(),
                                 user_source_chunk(pasted) if pasted is not None else None)
         text, citations = map_citations(draft.text, draft.evidence)
-    note = coverage_note(query, settings) if draft.refused else None
+    note = coverage_note(query, settings, draft.scope) if draft.refused else None
     if note is not None:  # still refused; the bare refusal sentence becomes a pointer to the official sources
         text = note.message
 

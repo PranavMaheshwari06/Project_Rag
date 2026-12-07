@@ -109,7 +109,8 @@ is about the student's own case, since it costs the agent's calls. Otherwise:
   `true`, `text` is the refusal sentence and `citations` is empty.
 - `refusal_reason`: `gate` (no passage scored high enough), `model` (the model said the evidence does not answer
   it), `uncited` (no valid citation after one repair), `guardrail` (the answer repeated the system prompt),
-  `extractive` (no LLM configured and no sentence matched); agent only: `budget` (no answer within 6 calls),
+  `extractive` (no LLM configured, and no sentence matched or the question is clearly outside coverage);
+  agent only: `budget` (no answer within 6 calls),
   `bad_output` (two unreadable replies in a row).
 - `cached: true` means this answer came from the in-memory cache, with no retrieval or LLM call of its own
   (`usage.llm_calls` is 0, except in `auto` when the one-shot stage before it was not cached). Cached: answers and
@@ -120,7 +121,11 @@ is about the student's own case, since it costs the agent's calls. Otherwise:
   (`uncovered_university`) or another country (`other_country`); it is detected by rules in
   `generation/coverage.py`, with no LLM call. `refused` stays `true`, `text` is the note's fixed message and
   `citations` is empty. Show `links` as plain links. `other_country` has no links: only Germany is covered.
-  `POST /answer` carries the same field.
+  `POST /answer` carries the same field. With no LLM configured nothing else can decline such a question, so a
+  narrower rule (`clear_scope`) also refuses it (`refusal_reason: "extractive"`): a German university from a fixed
+  city list, or another country worded as the study destination. It is built to miss rather than over-refuse: it
+  skips common ways of naming where you come from, exchange and travel questions, and requests with pasted text.
+  A case it misses is answered from the covered pages. With an LLM the model alone decides.
 
   ```json
   "coverage": {
