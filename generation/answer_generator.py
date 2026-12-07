@@ -14,7 +14,9 @@ from typing import Literal
 from core.config import Settings
 from generation.llm_client import LLMClient
 from generation.citation_mapper import map_citations
+from generation.coverage import clear_scope
 from generation.prompt_builder import REFUSAL_TEXT, REPAIR_CITE, SYSTEM_PROMPT, build_messages, leaks_prompt
+from schemas.answer import Scope
 from schemas.common import Chunk, RetrievedChunk
 
 SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
@@ -27,7 +29,8 @@ STOPWORDS = frozenset(
 
 
 # gate: top score under the threshold | model: the LLM gave the refusal text |
-# uncited: no valid marker after the one repair | extractive: the no-LLM fallback found no sentence |
+# uncited: no valid marker after the one repair |
+# extractive: the no-LLM fallback found no sentence, or the question is plainly outside what is covered |
 # guardrail: the answer repeats the system prompt (an injection got through)
 RefusalReason = Literal["gate", "model", "uncited", "extractive", "guardrail"]
 
@@ -39,10 +42,11 @@ class AnswerDraft:
     mode: str  # "llm" | "extractive" | "refusal"
     evidence: list[Chunk] = field(default_factory=list)
     refusal_reason: RefusalReason | None = None
+    scope: Scope | None = None  # set only when the no-LLM path refused for it
 
 
-def _refusal(reason: RefusalReason) -> AnswerDraft:
-    return AnswerDraft(text=REFUSAL_TEXT, refused=True, mode="refusal", refusal_reason=reason)
+def _refusal(reason: RefusalReason, scope: Scope | None = None) -> AnswerDraft:
+    return AnswerDraft(text=REFUSAL_TEXT, refused=True, mode="refusal", refusal_reason=reason, scope=scope)
 
 
 def content_words(text: str) -> set[str]:
@@ -90,7 +94,7 @@ def generate_answer(query: str, retrieved: list[RetrievedChunk], settings: Setti
     threshold = settings.generation.refusal_threshold
     passed = bool(retrieved) and (retrieved[0].rerank_score or 0.0) >= threshold
     if not passed and pasted is None:
-        return _refusal("gate")
+        return _refusal("gate", None if llm.available else clear_scope(query))  # the wide rule may not know the name
 
     # passages that fail the gate are never evidence. The gate says nothing about pasted text, so a paste is not
     # refused by it: it then stands alone, and otherwise comes after the official passages
@@ -112,6 +116,9 @@ def generate_answer(query: str, retrieved: list[RetrievedChunk], settings: Setti
             return _refusal("guardrail")
         return AnswerDraft(text=text, refused=False, mode="llm", evidence=evidence)
 
+    # no model to decline it, and the gate passes on other universities' passages. A paste may be that very page
+    if pasted is None and (scope := clear_scope(query)):
+        return _refusal("extractive", scope)
     text = _extractive_answer(query, evidence, settings.generation.max_sentences_per_chunk)
     if text == REFUSAL_TEXT:
         return _refusal("extractive")
