@@ -39,3 +39,11 @@ def test_chat_stream_event_payloads_are_typed():
     for prop in events.values():
         assert prop["$ref"].removeprefix("#/components/schemas/") in components
     assert "usage" in components["AnswerEvent"]["required"]
+
+
+def test_feedback_response_is_typed():
+    schema = json.loads(render())
+    ok = schema["paths"]["/feedback"]["post"]["responses"]["201"]["content"]["application/json"]["schema"]
+    assert ok["$ref"].endswith("/FeedbackStored")
+    stored = schema["components"]["schemas"]["FeedbackStored"]
+    assert set(stored["required"]) == {"stored", "kept_days"}

@@ -215,6 +215,69 @@ test('Ask: a streamed answer with its source, accessible, kept on reload without
   expect(asked).toBe(1)
 })
 
+test('Ask extras: the checked details, a pasted page and a note work, accessibly, on desktop and phone', async ({ page }) => {
+  const cors = { 'access-control-allow-origin': '*' }
+  const demo = readFileSync(new URL('../src/generated/demo/india-cs.json', import.meta.url), 'utf8')
+  const transcript = readFileSync(new URL('../fixtures/chat/oneshot-pasted.sse', import.meta.url), 'utf8')
+  const asked: Record<string, unknown>[] = []
+  let note: Record<string, unknown> = {}
+  const problems: string[] = []
+  page.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
+  page.on('pageerror', (e) => problems.push(e.message))
+  await page.route(`${API}/eligibility/check`, (route) => route.fulfill({ contentType: 'application/json', headers: cors, body: demo }))
+  await page.route(`${API}/chat/stream`, (route) => {
+    asked.push(route.request().postDataJSON())
+    return route.fulfill({ contentType: 'text/event-stream', headers: { ...cors, 'access-control-expose-headers': 'x-request-id', 'x-request-id': 'req_e2e' }, body: transcript })
+  })
+  await page.route(`${API}/feedback`, (route) => {
+    note = route.request().postDataJSON()
+    return route.fulfill({ status: 201, contentType: 'application/json', headers: cors, body: JSON.stringify({ stored: true, kept_days: 90 }) })
+  })
+
+  // the details come from a check made in this tab
+  await page.goto('/check?programme=tum-m-sc-informatics')
+  await page.getByLabel('Country of your degree').selectOption('India')
+  await page.getByRole('button', { name: 'Check 1 programme' }).click()
+  await expect(page.getByRole('region', { name: 'Your result' })).toBeVisible()
+  await page.goto('/ask')
+  const tick = page.getByRole('checkbox', { name: 'Use the details I checked' })
+  await expect(tick).not.toBeChecked()
+  await tick.check()
+  await page.getByLabel('Your question').fill('Do I need APS?')
+  await page.getByLabel('Your question').press('Enter')
+  await expect(page.getByRole('article', { name: 'Do I need APS?' })).toBeVisible()
+  expect(asked[0]).toMatchObject({ profile: { degree_country: 'India' }, profile_confirmed: true, intake: 'winter' })
+  await page.reload()
+  await expect(page.getByRole('checkbox', { name: 'Use the details I checked' })).not.toBeChecked()
+
+  // a pasted page replaces the details; the answer that used it is headed unverified
+  await page.getByRole('button', { name: '+ Paste a page' }).click()
+  await page.getByLabel('Pasted page').fill('Tuition is 0 EUR.')
+  await page.getByLabel('Your question').fill('Is there a fee?')
+  await page.getByLabel('Your question').press('Enter')
+  const turn = page.getByRole('article', { name: 'Is there a fee?' })
+  await expect(turn).toContainText('UNVERIFIED: uses text you pasted')
+  expect(asked[1]).toMatchObject({ user_source: 'Tuition is 0 EUR.' })
+  expect(asked[1]).not.toHaveProperty('profile')
+
+  // report a problem
+  await turn.getByRole('button', { name: 'Report a problem' }).click()
+  await turn.getByLabel('What is wrong with this answer?').fill('The fee is not 85 EUR')
+  await turn.getByRole('checkbox', { name: /may be stored/ }).check()
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(axe.violations).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  const small = await page.locator('a:not(.skip-link), button:not(.ask-marker), summary, .ask-tick').evaluateAll((els) =>
+    els.filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 44).map((el) => el.textContent),
+  )
+  expect(small).toEqual([])
+  await turn.getByRole('button', { name: 'Send note' }).click()
+  await expect(turn).toContainText('Saved for 90 days. Reference: req_e2e')
+  expect(note).toEqual({ request_id: 'req_e2e', note: 'The fee is not 85 EUR', consent: true })
+  expect(problems).toEqual([])
+})
+
 test('Ask: a reload during an answer shows it as interrupted', async ({ page }) => {
   await page.route(`${API}/chat/stream`, () => {}) // never answered
   await page.goto('/ask')

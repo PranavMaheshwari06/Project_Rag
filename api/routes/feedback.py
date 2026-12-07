@@ -48,6 +48,11 @@ class Feedback(BaseModel):
         return value
 
 
+class FeedbackStored(BaseModel):
+    stored: bool
+    kept_days: int  # how long the note is kept: the UI says so
+
+
 def _path() -> Path:
     settings = get_settings()
     return settings.resolve(settings.paths.feedback_dir) / "feedback.jsonl"
@@ -93,8 +98,8 @@ def purge() -> None:
         log.error("expired feedback could not be removed: %s", type(e).__name__)
 
 
-@router.post("/feedback", status_code=201)
-def feedback(body: Feedback, request: Request) -> dict:
+@router.post("/feedback", status_code=201, response_model=FeedbackStored)
+def feedback(body: Feedback, request: Request) -> FeedbackStored:
     spend_feedback(request)  # after validation: a rejected note costs no allowance
     cfg = get_settings().serve
     entry = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "answer_request_id": body.request_id,
@@ -110,4 +115,4 @@ def feedback(body: Feedback, request: Request) -> dict:
         raise ServiceUnavailableError("feedback cannot be saved right now") from None
     if full:
         raise TooManyRequestsError("the feedback box is full; try again another day", DAY)
-    return {"stored": True, "kept_days": cfg.feedback_retention_days}
+    return FeedbackStored(stored=True, kept_days=cfg.feedback_retention_days)

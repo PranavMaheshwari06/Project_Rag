@@ -3,7 +3,7 @@
 import * as z from 'zod/mini'
 import { DEFAULT_API_BASE } from '../../csp'
 import type { components } from './schema'
-import { answerEvent, checkResponse, errorBody, errorEvent, escalatedEvent, programmes, readiness, sourcesEvent, stepEvent } from './schemas'
+import { answerEvent, checkResponse, errorBody, errorEvent, escalatedEvent, feedbackStored, programmes, readiness, sourcesEvent, stepEvent } from './schemas'
 import { readSse, SseError } from './sse'
 
 // a production build refuses to run without VITE_API_BASE (vite.config.ts); the default is for the dev server
@@ -147,6 +147,10 @@ export const getProgrammes = (opts?: RequestOptions) => getJson('/programmes', p
 export const postCheck = (body: components['schemas']['CheckRequest'], opts?: Omit<RequestOptions, 'body' | 'method'>) =>
   request('/eligibility/check', { ...opts, method: 'POST', body }, (res) => parsed(res, checkResponse))
 
+/** A note about an answer, kept only with `consent: true`; it has no field for a profile or a contact detail. */
+export const postFeedback = (body: components['schemas']['Feedback'], opts?: Omit<RequestOptions, 'body' | 'method'>) =>
+  request('/feedback', { ...opts, method: 'POST', body }, (res) => parsed(res, feedbackStored))
+
 /** /ready answers 503 with the same body while it is not ready: both are a stage, not an error. */
 export async function getReady(opts?: RequestOptions): Promise<z.infer<typeof readiness>> {
   try {
@@ -185,8 +189,11 @@ export async function* chatEvents(body: ReadableStream<Uint8Array>): AsyncGenera
   }
 }
 
-export async function* chatStream(req: components['schemas']['ChatRequest'], opts: Omit<RequestOptions, 'body'> = {}) {
+/** `onRequestId` gets the answer's `x-request-id` as soon as the headers arrive: the id a note about the answer cites. */
+export async function* chatStream(req: components['schemas']['ChatRequest'], { onRequestId, ...opts }: Omit<RequestOptions, 'body'> & { onRequestId?: (id: string) => void } = {}) {
   const res = await request('/chat/stream', { ...opts, method: 'POST', body: req })
+  const id = requestIdOf(res)
+  if (id) onRequestId?.(id)
   if (!res.body) throw new ApiError('bad_response', 'The server sent an empty stream.')
   let finished = false
   try {

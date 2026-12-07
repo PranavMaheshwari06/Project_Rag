@@ -110,3 +110,15 @@
   color: var(--hl);
 }
 .ask-source[aria-current='true'] .ask-badge { background: var(--hl); color: var(--hl-ink); }
+
+.ask-extras { display: flex; flex-direction: column; gap: var(--space-10); }
+.ask-extra { display: flex; flex-direction: column; gap: var(--space-4); }
+.ask-tick { display: inline-flex; align-items: center; gap: var(--space-10); min-height: var(--tap); cursor: pointer; font-weight: 600; }
+.ask-tick input { width: var(--space-18); height: var(--space-18); flex: none; accent-color: var(--hl); }
+.ask-extras textarea { resize: vertical; }
+.ask-answer.is-unverified { border-color: var(--need-line); }
+.ask-unverified { display: inline-flex; gap: var(--space-8); align-items: center; font-size: var(--fs-13); letter-spacing: 0.04em; }
+.ask-unverified span { font-weight: 700; }
+.ask-feedback { display: flex; flex-direction: column; gap: var(--space-8); align-self: stretch; }
+.ask-feedback-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.ask-note a { padding-block: var(--space-14); } /* an inline link keeps the full tap area, as in the trust line */

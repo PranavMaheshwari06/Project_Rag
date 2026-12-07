@@ -2,6 +2,7 @@
 // Every value is a string while the student types; '' means "not supplied" and is never sent, so the engine answers
 // "we need your details" for it, never a fail. "I have none" is its own choice and is sent as [] or "none".
 import type { components } from '../api/schema'
+import { checkResponse } from '../api/schemas'
 import COUNTRIES from '../generated/countries.json'
 
 type Profile = components['schemas']['Profile-Input']
@@ -234,5 +235,32 @@ export function saveForm(form: Form): boolean {
     return true
   } catch {
     return false
+  }
+}
+
+/** The last result this tab kept. Check writes it and drops it on any edit; Ask reads it. */
+export const RESULT_KEY = 'mastersgapde.check.result'
+
+export type Checked = { profile: Profile; intake: 'winter' | 'summer'; year: number }
+
+/** The details of the last check, if this tab still holds one (the form was not edited since); null otherwise. Check's
+ * entry is the only confirmation: pressing Check is what makes the details the student's own. */
+export function loadChecked(): Checked | null {
+  try {
+    const saved: unknown = JSON.parse(sessionStorage.getItem(RESULT_KEY) ?? 'null')
+    if (!saved || typeof saved !== 'object') return null
+    // an entry counts only if it holds a real check response, as Check reads it: the details were really checked
+    if (!checkResponse.safeParse((saved as { response?: unknown }).response).success) return null
+    const key: unknown = (saved as { key?: unknown }).key
+    const d: unknown = typeof key === 'string' ? JSON.parse(key) : undefined
+    if (!d || typeof d !== 'object') return null
+    const { profile, intake, year } = d as Record<string, unknown>
+    if (!profile || typeof profile !== 'object' || Array.isArray(profile)) return null
+    if ((profile as { schema_version?: unknown }).schema_version !== 'profile-v5') return null
+    if (intake !== 'winter' && intake !== 'summer') return null
+    if (typeof year !== 'number' || !Number.isInteger(year) || year < 2000 || year > 2100) return null
+    return { profile: profile as Profile, intake, year }
+  } catch {
+    return null
   }
 }

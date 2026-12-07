@@ -9,6 +9,10 @@ export const STORAGE_KEY = 'mastersgapde.ask'
 const turn = z.object({
   id: z.number(),
   query: z.string(),
+  // which extra went with the question, never its content: "Ask again" needs to know what to ask for
+  used: z.optional(z.enum(['profile', 'page'])),
+  // the answer's x-request-id: what a note about it cites. Turns stored before this have none, and offer no note
+  requestId: z.optional(z.string()),
   chunks: z.optional(sourcesEvent.shape.chunks),
   escalated: z.optional(z.boolean()),
   steps: z.array(stepEvent),
@@ -17,7 +21,9 @@ const turn = z.object({
 })
 export type Turn = z.infer<typeof turn>
 
-export const newTurn = (id: number, query: string): Turn => ({ id, query, steps: [] })
+export type Used = NonNullable<Turn['used']>
+
+export const newTurn = (id: number, query: string, used?: Used): Turn => ({ id, query, ...(used && { used }), steps: [] })
 
 export function apply(t: Turn, event: ChatEvent): Turn {
   switch (event.type) {

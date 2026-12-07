@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
-import { ApiError, API_BASE, chatStream, getProgrammes, getReady, parseRetryAfter, postCheck, request } from './client'
+import { ApiError, API_BASE, chatStream, getProgrammes, getReady, parseRetryAfter, postCheck, postFeedback, request } from './client'
 import demo from '../generated/demo/india-cs.json'
 import { useCountdown } from './useCountdown'
 import oneshot from '../../fixtures/chat/oneshot-answered.sse?raw'
@@ -185,6 +185,22 @@ describe('chat stream', () => {
     expect(fetchFn.mock.calls[0][1]).toMatchObject({ method: 'POST', body: JSON.stringify({ query: 'TUM semester fee?', mode: 'auto', profile_confirmed: false }) })
   })
 
+  it('hands the answer\'s request id to the caller as soon as the headers arrive', async () => {
+    stubFetch(() => new Response(oneshot, { headers: { 'content-type': 'text/event-stream', 'x-request-id': 'req_abc-1' } }))
+    const ids: string[] = []
+    const seen: string[] = []
+    for await (const e of chatStream(ask, { onRequestId: (id) => (ids.push(id), seen.push('id')) })) seen.push(e.type)
+    expect(ids).toEqual(['req_abc-1'])
+    expect(seen[0]).toBe('id')
+  })
+
+  it('gives no id when the server sent none', async () => {
+    stubFetch(() => new Response(oneshot))
+    const ids: string[] = []
+    for await (const _ of chatStream(ask, { onRequestId: (id) => ids.push(id) })) void _
+    expect(ids).toEqual([])
+  })
+
   it('stops with "aborted" when the caller leaves mid-stream', async () => {
     const caller = new AbortController()
     stubFetch((_, init) => new Response(new ReadableStream({
@@ -226,5 +242,28 @@ describe('eligibility check', () => {
     ;(broken.results[0].report.criteria[0] as { verdict: string }).verdict = 'probably'
     stubFetch(() => json(broken))
     await expect(postCheck(body)).rejects.toMatchObject({ kind: 'bad_response' })
+  })
+})
+
+describe('feedback', () => {
+  const note = { request_id: 'req_abc-1', note: 'The fee is wrong', consent: true } as const
+
+  it('posts exactly the id, the note and the consent, and reads the stored reply', async () => {
+    const fetchFn = stubFetch(() => json({ stored: true, kept_days: 90 }, 201))
+    expect(await postFeedback(note)).toEqual({ stored: true, kept_days: 90 })
+    expect(String(fetchFn.mock.calls[0][0])).toBe(`${API_BASE}/feedback`)
+    expect(JSON.parse(fetchFn.mock.calls[0][1].body as string)).toEqual(note)
+  })
+
+  it('a reply that breaks the contract is an error, not a saved note', async () => {
+    stubFetch(() => json({ stored: 'yes' }, 201))
+    await expect(postFeedback(note)).rejects.toMatchObject({ kind: 'bad_response' })
+  })
+
+  it('tells 429 and 503 apart', async () => {
+    stubFetch(() => json({ detail: 'full' }, 429, { 'Retry-After': '86400' }))
+    await expect(postFeedback(note)).rejects.toMatchObject({ kind: 'rate_limited' })
+    stubFetch(() => json({ detail: 'x' }, 503))
+    await expect(postFeedback(note)).rejects.toMatchObject({ kind: 'unavailable' })
   })
 })

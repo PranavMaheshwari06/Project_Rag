@@ -1,12 +1,16 @@
 // The Ask screen (canvas board "Ask"): one question at a time to /chat/stream in `auto` mode, a process panel fed by
 // the stream's events, the answer with numbered sources, and the conversation kept for the tab (D2 journey 2).
-// Profile, pasted page and feedback are F9; saving an answer is F11.
+// The checked details, a pasted page and feedback are F9; saving an answer is F11.
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, chatStream } from '../api/client'
+import type { components } from '../api/schema'
+import { loadChecked } from '../check/form'
 import { safeLink } from '../api/links'
 import { useCountdown } from '../api/useCountdown'
 import { Button, Card, Eyebrow, Pill } from '../ui/primitives'
-import { apply, loadTurns, newTurn, progress, saveTurns, type Turn } from './turns'
+import Extras from './Extras'
+import Feedback from './Feedback'
+import { apply, loadTurns, newTurn, progress, saveTurns, type Turn, type Used } from './turns'
 import './ask.css'
 
 const MAX_QUERY = 1000 // the API's limit (schemas/chat.py)
@@ -15,6 +19,7 @@ const ANSWER_LIMIT_MS = 150_000
 const SUGGESTIONS = ['Do I need APS for TUM?', 'How much money goes in the blocked account?', 'How does TUM choose applicants for Informatics?']
 
 type Picked = { turn: number; marker?: number }
+type ChatRequest = components['schemas']['ChatRequest']
 type Citation = NonNullable<Turn['answer']>['citations'][number]
 
 export default function Ask() {
@@ -22,6 +27,15 @@ export default function Ask() {
   const [stored, setStored] = useState(true)
   useEffect(() => setStored(saveTurns(turns)), [turns])
   const [draft, setDraft] = useState('')
+  // the details of the last check, read once: Check drops them on any edit, and it is another screen. The tick is
+  // in memory only (D2): a reload, leaving the screen or a new conversation starts it off
+  const [checked] = useState(loadChecked)
+  const [useDetails, setUseDetails] = useState(false)
+  // a page the student pasted: in memory only, kept until removed; null while the box is closed
+  const [page, setPage] = useState<string | null>(null)
+  const pasted = page?.trim() || undefined
+  // the page each turn was asked with, in memory only, so "Ask again" never answers a different page
+  const sentPage = useRef(new Map<number, string>())
   const [running, setRunning] = useState<number | null>(null)
   const [picked, setPicked] = useState<Picked | null>(null)
   const [announce, setAnnounce] = useState('')
@@ -42,12 +56,33 @@ export default function Ask() {
   const busy = running !== null
   const blocked = busy || wait > 0
 
-  async function send(query: string, id: number) {
+  /** The one place a request body is made. Details go only with `used: 'profile'`, which needs the tick's checked
+   * details, a page only with the pasted text; null when what the turn used is no longer there, so nothing is sent in
+   * its place. The two never go together (the server refuses it). */
+  function bodyFor(query: string, used?: Used): ChatRequest | null {
+    if (used === 'profile') {
+      return checked ? { query, mode: 'auto', profile: checked.profile, profile_confirmed: true, intake: checked.intake, starting_year: checked.year } : null
+    }
+    if (used === 'page') return pasted ? { query, mode: 'auto', profile_confirmed: false, user_source: pasted } : null
+    return { query, mode: 'auto', profile_confirmed: false }
+  }
+  /** Why a turn cannot be asked again as it was, if it cannot. */
+  const missing = ({ id, used }: Turn) =>
+    used === 'profile' && !(useDetails && checked) ? 'Tick “Use the details I checked” to ask this again with your details.' :
+    used === 'page' && !pasted ? 'Paste the page again to ask this again.' :
+    // the page this turn was asked with, while this screen still knows it (after a reload it does not, and any paste serves)
+    used === 'page' && sentPage.current.has(id) && sentPage.current.get(id) !== pasted ? 'The pasted page changed. Put the original page back to ask this again.' :
+    undefined
+
+  async function send(query: string, id: number, used?: Used) {
+    const body = bodyFor(query, used)
+    if (!body) return
+    if (body.user_source) sentPage.current.set(id, body.user_source)
     const ctl = new AbortController()
     inflight.current = ctl
     let tooLong = false
     const limit = setTimeout(() => ((tooLong = true), ctl.abort()), ANSWER_LIMIT_MS)
-    let turn = newTurn(id, query)
+    let turn = newTurn(id, query, used)
     const put = () => setTurns((all) => (all.some((t) => t.id === id) ? all.map((t) => (t.id === id ? turn : t)) : [...all, turn]))
     put()
     setActed(true)
@@ -55,7 +90,11 @@ export default function Ask() {
     setPicked({ turn: id })
     setAnnounce('Sending your question')
     try {
-      for await (const event of chatStream({ query, mode: 'auto', profile_confirmed: false }, { signal: ctl.signal })) {
+      for await (const event of chatStream(body, {
+        signal: ctl.signal,
+        // only an id the notes route would accept: otherwise there is no note to offer
+        onRequestId: (requestId) => /^[A-Za-z0-9_-]{1,64}$/.test(requestId) && (turn = { ...turn, requestId }),
+      })) {
         if (inflight.current !== ctl) return
         turn = apply(turn, event)
         put()
@@ -85,7 +124,7 @@ export default function Ask() {
     const query = text.trim()
     if (!query || blocked) return // aria-disabled keeps focus on the button, so the click still arrives
     setDraft('')
-    void send(query, (turns[turns.length - 1]?.id ?? 0) + 1)
+    void send(query, (turns[turns.length - 1]?.id ?? 0) + 1, useDetails && checked ? 'profile' : pasted ? 'page' : undefined)
   }
 
   function reset() {
@@ -93,6 +132,9 @@ export default function Ask() {
     inflight.current = null
     setRunning(null)
     setTurns([])
+    setUseDetails(false)
+    setPage(null)
+    sentPage.current.clear()
     setPicked(null)
     setAnnounce('')
     input.current?.focus()
@@ -126,12 +168,12 @@ export default function Ask() {
         <div className="ask-main">
           {turns.map((t) => (
             <Exchange key={t.id} turn={t} running={running === t.id} animate={acted} picked={picked?.turn === t.id ? picked.marker : undefined}
-              blocked={blocked}
+              blocked={blocked} needs={missing(t)}
               onPick={(marker) => setPicked({ turn: t.id, marker })}
               onAgain={() => {
-                if (blocked) return
+                if (blocked || missing(t)) return
                 input.current?.focus() // the pressed button goes away
-                void send(t.query, t.id)
+                void send(t.query, t.id, t.used)
               }} />
           ))}
 
@@ -149,6 +191,16 @@ export default function Ask() {
                   if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
                   e.preventDefault()
                   submit(draft)
+                }} />
+              <Extras checked={checked} useDetails={useDetails} page={page}
+                onDetails={(on) => {
+                  setUseDetails(on)
+                  if (on && page !== null) (setPage(null), setAnnounce('The pasted page was removed.'))
+                }}
+                onPage={(text) => {
+                  setPage(text)
+                  if (text === null) input.current?.focus() // the pressed button goes away
+                  else if (useDetails) (setUseDetails(false), setAnnounce('Your details are no longer used with your question.'))
                 }} />
               <div className="ask-send">
                 <span id="ask-note" className="ask-note">
@@ -199,19 +251,24 @@ type ExchangeProps = {
   animate: boolean
   picked?: number
   blocked: boolean
+  /** why "Ask again" is off, if it is */
+  needs?: string
   onPick: (marker: number) => void
   onAgain: () => void
 }
 
-function Exchange({ turn, running, animate, picked, blocked, onPick, onAgain }: ExchangeProps) {
+function Exchange({ turn, running, animate, picked, blocked, needs, onPick, onAgain }: ExchangeProps) {
   const { answer, error } = turn
   const steps = progress(turn)
   const motion = (cls: string) => (animate ? ` ${cls}` : '')
   const interrupted = !running && !answer && !error
   const again = (
-    <Button variant="ghost" small aria-disabled={blocked || undefined} onClick={onAgain}>
-      Ask again
-    </Button>
+    <>
+      <Button variant="ghost" small aria-disabled={blocked || !!needs || undefined} onClick={onAgain}>
+        Ask again
+      </Button>
+      {needs && <span className="ask-note">{needs}</span>}
+    </>
   )
   return (
     <article aria-labelledby={`ask-q-${turn.id}`} className="ask-turn">
@@ -258,7 +315,12 @@ function Exchange({ turn, running, animate, picked, blocked, onPick, onAgain }: 
       )}
 
       {answer && (
-        <Card className={`ask-answer${answer.refused ? ' is-refusal' : ''}${motion('m-rise')}`}>
+        <Card className={`ask-answer${answer.refused ? ' is-refusal' : ''}${answer.used_pasted_text ? ' is-unverified' : ''}${motion('m-rise')}`}>
+          {answer.used_pasted_text && (
+            <strong className="ask-unverified">
+              <span aria-hidden="true">!</span> UNVERIFIED: uses text you pasted
+            </strong>
+          )}
           {answer.cached && <Pill>Reused answer</Pill>}
           <p className="ask-text">
             {answer.refused ? (answer.coverage?.message ?? answer.text) : <Cited text={answer.text} citations={answer.citations} picked={picked} onPick={onPick} />}
@@ -274,12 +336,17 @@ function Exchange({ turn, running, animate, picked, blocked, onPick, onAgain }: 
           )}
           <div className="ask-foot">
             <span className="ask-note">{answer.refused ? 'No answer given: it does not guess.' : 'Check the official page before you rely on it.'}</span>
+            {/* with a model and details the agent answers; a one-shot reply cannot see them */}
+            {turn.used === 'profile' && answer.answered_by === 'oneshot' && (
+              <span className="ask-note">Your details were not used: no AI model is set up on this server.</span>
+            )}
             {answer.refused && (
               <Button to="/check" small>
                 Check my eligibility
               </Button>
             )}
           </div>
+          {turn.requestId && <Feedback key={turn.requestId} requestId={turn.requestId} />}
         </Card>
       )}
 

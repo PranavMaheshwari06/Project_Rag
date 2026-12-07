@@ -452,6 +452,13 @@ export interface components {
             /** Request Id */
             request_id: string;
         };
+        /** FeedbackStored */
+        FeedbackStored: {
+            /** Kept Days */
+            kept_days: number;
+            /** Stored */
+            stored: boolean;
+        };
         /** FinanceSummary */
         FinanceSummary: {
             /** Counts */
@@ -1214,9 +1221,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["FeedbackStored"];
                 };
             };
             /** @description Validation Error */
