@@ -140,10 +140,10 @@ def test_a_clear_case_is_refusable(query, scope):
     assert clear_scope(query) == scope
 
 
-def passages():
+def passages(score=0.9):
     chunk = Chunk(chunk_id="c1", doc_id="d1", source="d1", title="t", section_path="s", url="https://example.org",
                   text="Admission requirements include an APS certificate for some degrees.", token_count=9)
-    return [RetrievedChunk(chunk=chunk, rerank_score=0.9)]
+    return [RetrievedChunk(chunk=chunk, rerank_score=score)]
 
 
 class NoKey:
@@ -154,6 +154,11 @@ class NoKey:
 def test_without_a_model_a_clear_case_is_refused(query):
     draft = generate_answer(query, passages(), load_settings(), NoKey())
     assert draft.refused and draft.refusal_reason == "extractive"
+
+
+def test_a_clear_case_the_gate_refuses_still_gets_its_pointer():
+    draft = generate_answer("msc fees at university of hamburg", passages(0.0), load_settings(), NoKey())
+    assert draft.refusal_reason == "gate" and draft.scope == "uncovered_university"
 
 
 def test_without_a_model_the_uk_degree_question_is_still_answered():

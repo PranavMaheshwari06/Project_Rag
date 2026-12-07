@@ -94,7 +94,7 @@ def generate_answer(query: str, retrieved: list[RetrievedChunk], settings: Setti
     threshold = settings.generation.refusal_threshold
     passed = bool(retrieved) and (retrieved[0].rerank_score or 0.0) >= threshold
     if not passed and pasted is None:
-        return _refusal("gate")
+        return _refusal("gate", None if llm.available else clear_scope(query))  # the wide rule may not know the name
 
     # passages that fail the gate are never evidence. The gate says nothing about pasted text, so a paste is not
     # refused by it: it then stands alone, and otherwise comes after the official passages
