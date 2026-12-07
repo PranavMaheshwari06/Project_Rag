@@ -4,16 +4,15 @@ const secondsLeft = (until: number | undefined) => (until ? Math.max(0, Math.cei
 
 /** Whole seconds until `until` (epoch ms, e.g. ApiError.retryAt), ticking down to 0; a new time restarts it. */
 export function useCountdown(until: number | undefined): number {
-  const [left, setLeft] = useState(() => secondsLeft(until))
+  // read while rendering, so the first render with a new time already shows it; the timer only asks for another render
+  const [, tick] = useState(0)
   useEffect(() => {
-    setLeft(secondsLeft(until))
     if (!until) return
     const id = setInterval(() => {
-      const s = secondsLeft(until)
-      setLeft(s)
-      if (s === 0) clearInterval(id)
+      tick((n) => n + 1)
+      if (secondsLeft(until) === 0) clearInterval(id)
     }, 250)
     return () => clearInterval(id)
   }, [until])
-  return left
+  return secondsLeft(until)
 }
