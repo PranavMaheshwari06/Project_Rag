@@ -125,7 +125,7 @@ def _from_pdf(data: bytes, max_pages: int) -> tuple[str, str | None]:
                 rest = rest.outside_bbox(t.bbox)  # table text appears once, as a table
             parts.append(rest.extract_text() or "")
             parts.extend(_md_table(t.extract()) for t in tables)
-    # ponytail: tables go after their page's text, not in reading position; fine for retrieval
+    # Limit: tables go after their page's text, not in reading position; fine for retrieval
     return "\n\n".join(p for p in parts if p.strip()), None
 
 

@@ -60,7 +60,7 @@ class RetrievalPipeline:
         cfg = self.settings.retrieval
         final_k = top_k or cfg.final_top_k
 
-        # ponytail: a filtered search ranks the whole corpus, then keeps the allowed
+        # Limit: a filtered search ranks the whole corpus, then keeps the allowed
         # chunks; fine at ~600 chunks, move to store-native filters past ~10k
         scan_k = len(self.chunks) if filters else None
         dense_hits: list[tuple[str, float]] = []

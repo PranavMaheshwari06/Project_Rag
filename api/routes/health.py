@@ -33,7 +33,7 @@ def warm_up(app: FastAPI) -> None:
     try:
         get_retrieval_pipeline().search(WARM_UP_QUERY, mode="hybrid_rerank", top_k=1)
     except Exception:
-        # ponytail: no retry in process; the stage says so and the operator (or platform) restarts
+        # No retry in process: the stage says so and the operator (or platform) restarts
         log.exception("model warm-up failed: /ready stays 503")
         app.state.warm_up_failed = True
         return

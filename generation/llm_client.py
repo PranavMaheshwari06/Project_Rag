@@ -122,7 +122,7 @@ class LLMClient:
                 raise _EmptyReply
             content = resp.choices[0].message.content
             if not content:
-                # ponytail: an empty reply (e.g. safety-blocked) is returned as "" as before; rejecting it is
+                # An empty reply (e.g. safety-blocked) is returned as "" as before; rejecting it is
                 # the answer contract in PR-D 6a, and the agent loop already repairs it
                 log.warning("llm model %s returned empty content (finish_reason=%s)", model,
                             getattr(resp.choices[0], "finish_reason", "-"))

@@ -82,7 +82,7 @@ def _shingles(words: list[str]) -> set[tuple[str, ...]]:
 def leaks_prompt(answer: str, prompt: str) -> bool:
     """True if the answer repeats LEAK_WORDS words of the prompt in a row, ignoring case, spacing, punctuation
     and [n] markers. The refusal text is in the prompt on purpose, so it is cut out (the parts on either side
-    are shingled apart, so no run bridges the gap). ponytail: exact runs only; a translated or paraphrased
+    are shingled apart, so no run bridges the gap). Limit: exact runs only; a translated or paraphrased
     leak passes, which is acceptable because the prompt holds no secret and the citation contract still holds."""
     shingles = set().union(*(_shingles(_words(part)) for part in prompt.split(REFUSAL_TEXT)))
     return bool(_shingles(_words(answer)) & shingles)

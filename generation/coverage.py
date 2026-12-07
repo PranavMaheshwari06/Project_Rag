@@ -21,7 +21,7 @@ DAAD_PROGRAMMES_URL = "https://www2.daad.de/deutschland/studienangebote/internat
 REGISTRY_LINKS = {"de/rules/daad-requirements-overview": "DAAD: requirements for studying in Germany",
                   "de/rules/uni-assist-apply-in-6-steps": "uni-assist: apply in 6 steps"}
 
-# ponytail: German universities the long tail will add first; a name here is "not covered yet" until it is
+# German universities the long tail will add first; a name here is "not covered yet" until it is
 LONG_TAIL = r"\bbonn\b|t(ü|ue)bingen|mannheim|heidelberg"
 # an institution word next to a capitalised name ("Universität Hamburg", "University of Cologne", "Leipzig
 # University"), so "does the university need ..." does not count
