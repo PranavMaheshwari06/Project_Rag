@@ -97,9 +97,14 @@ MESSAGES = {
     "uncovered_university": (
         "I'm not sure about this one: that university isn't covered here yet. Kindly refer to the official "
         f"programme database: {DAAD_PROGRAMMES_URL}. The general German rules (APS, uni-assist, visa) still apply."),
-    "other_country": ("I'm not sure about this one: I only cover studying in Germany. Kindly check that country's "
-                      "official sources."),
+    # true whether the country is the target or only the student's background, so no rule has to guess which
+    "other_country": (
+        "I don't have information on studying outside Germany. This assistant covers English-taught master's "
+        "programmes in Germany only, so please refer to that country's official education and immigration pages. "
+        "If you are asking about applying to Germany, name the university or programme and I will look it up in "
+        "the official pages I cover."),
 }
+GERMANY_LINK = "de/rules/daad-requirements-overview"  # for the "applying to Germany" reading of the message
 
 
 def _without_own_background(rule: Callable[[str], Scope | None], query: str) -> Scope | None:
@@ -153,9 +158,10 @@ def coverage_note(query: str, settings: Settings, scope: Scope | None = None) ->
     scope = scope or detect_scope(query)
     if scope is None:
         return None
-    links = []
+    urls = _registry_urls(settings.paths.registry_path)
     if scope == "uncovered_university":
-        urls = _registry_urls(settings.paths.registry_path)
         links = [Link(title="DAAD international programmes database", url=DAAD_PROGRAMMES_URL)]
         links += [Link(title=title, url=urls[rid]) for rid, title in REGISTRY_LINKS.items() if rid in urls]
+    else:  # German pages only: another country's portal is that country's to name
+        links = [Link(title=REGISTRY_LINKS[GERMANY_LINK], url=urls[GERMANY_LINK])] if GERMANY_LINK in urls else []
     return CoverageNote(scope=scope, message=MESSAGES[scope], links=links)

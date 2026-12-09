@@ -73,8 +73,9 @@ test('journey 2: an answer with its source, a refusal, the pointers, a pasted pa
   await expect(hamburg.turn).toContainText("that university isn't covered here yet")
   await expect(hamburg.turn.getByRole('link', { name: 'DAAD international programmes database' })).toBeVisible()
   const canada = await ask(page, 'How do I apply for a masters in computer science in Canada?')
-  expect(canada.answer).toMatchObject({ refused: true, citations: [], coverage: { scope: 'other_country', links: [] } })
-  await expect(canada.turn).toContainText('I only cover studying in Germany')
+  expect(canada.answer).toMatchObject({ refused: true, citations: [], coverage: { scope: 'other_country' } })
+  await expect(canada.turn).toContainText("I don't have information on studying outside Germany")
+  await expect(canada.turn.getByRole('link', { name: 'DAAD: requirements for studying in Germany' })).toBeVisible()
   await accessible(page)
 
   // a pasted page is quoted and marked as unchecked
