@@ -1,0 +1,31 @@
+{"qid": "a05", "must_contain": ["APS", "Vietnam"], "author": "model", "reviewed_by": null}
+{"qid": "a11", "must_contain": ["MyBest"], "author": "model", "reviewed_by": null}
+{"qid": "a14", "must_contain": ["academic"], "author": "model", "reviewed_by": null}
+{"qid": "a19", "must_contain": ["cloud", "deep learning"], "author": "model", "reviewed_by": null}
+{"qid": "a21", "must_contain": ["German"], "author": "model", "reviewed_by": null}
+{"qid": "a22", "must_contain": ["EU"], "author": "model", "reviewed_by": null}
+{"qid": "a23", "must_contain": ["thesis"], "author": "model", "reviewed_by": null}
+{"qid": "b01", "must_contain": ["GATE", "no minimum"], "author": "model", "reviewed_by": null}
+{"qid": "b04", "must_contain": ["review form"], "author": "model", "reviewed_by": null}
+{"qid": "b05", "must_contain": ["APS", "digitally signed"], "author": "model", "reviewed_by": null}
+{"qid": "c08", "must_contain": ["upload"], "author": "model", "reviewed_by": null}
+{"qid": "c09", "must_contain": ["Visual Computing", "Distributed Computing"], "author": "model", "reviewed_by": null}
+{"qid": "c10", "must_contain": ["research and development"], "author": "model", "reviewed_by": null}
+{"qid": "c11", "must_contain": ["international career"], "author": "model", "reviewed_by": null}
+{"qid": "c15", "must_contain": ["unchanged"], "author": "model", "reviewed_by": null}
+{"qid": "d02", "must_contain": ["dMAT"], "author": "model", "reviewed_by": null}
+{"qid": "d04", "must_contain": ["fee"], "author": "model", "reviewed_by": null}
+{"qid": "d05", "must_contain": ["Duolingo", "IELTS"], "author": "model", "reviewed_by": null}
+{"qid": "d06", "must_contain": ["rejection"], "author": "model", "reviewed_by": null}
+{"qid": "d07", "must_contain": ["DAAD"], "author": "model", "reviewed_by": null}
+{"qid": "d10", "must_contain": ["health insurance"], "author": "model", "reviewed_by": null}
+{"qid": "d11", "must_contain": ["English"], "author": "model", "reviewed_by": null}
+{"qid": "d13", "must_contain": ["Chancenkarte"], "author": "model", "reviewed_by": null}
+{"qid": "d14", "must_contain": ["Master's degree"], "author": "model", "reviewed_by": null}
+{"qid": "d15", "must_contain": ["one year"], "author": "model", "reviewed_by": null}
+{"qid": "d18", "must_contain": ["one week"], "author": "model", "reviewed_by": null}
+{"qid": "d21", "must_contain": ["online"], "author": "model", "reviewed_by": null}
+{"qid": "mh02", "must_contain": ["home edition"], "author": "model", "reviewed_by": null}
+{"qid": "mh13", "must_contain": ["Bürgeramt"], "author": "model", "reviewed_by": null}
+{"qid": "mh15", "must_contain": ["beneficiary", "two weeks"], "author": "model", "reviewed_by": null}
+{"qid": "mh23", "must_contain": ["internship"], "author": "model", "reviewed_by": null}

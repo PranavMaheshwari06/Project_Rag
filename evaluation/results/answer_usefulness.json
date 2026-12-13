@@ -1,0 +1,56 @@
+{
+  "keyless": {
+    "gold": {
+      "items": 108,
+      "graded_facts": 108,
+      "buckets": {
+        "buried": 15,
+        "ok": 34,
+        "retrieval_miss": 22,
+        "composition_miss": 22,
+        "selection_miss": 11,
+        "refused": 4
+      },
+      "fact_up_front": 0.3148148148148148,
+      "fact_in_answer": 0.4537037037037037,
+      "shape_failures": {
+        "off_topic": 23,
+        "too_long": 103,
+        "low_evidence": 43,
+        "question_line": 17
+      },
+      "shape_clean": 0.037037037037037035
+    },
+    "walk": {
+      "items": 40,
+      "graded_facts": 27,
+      "buckets": {
+        "composition_miss": 6,
+        "retrieval_miss": 3,
+        "buried": 7,
+        "selection_miss": 1,
+        "ok": 4,
+        "refused": 6
+      },
+      "fact_up_front": 0.14814814814814814,
+      "fact_in_answer": 0.4074074074074074,
+      "shape_failures": {
+        "low_evidence": 11,
+        "too_long": 24,
+        "question_line": 3,
+        "off_topic": 3
+      },
+      "shape_clean": 0.375,
+      "pass": 9,
+      "of": 40,
+      "by_expected": {
+        "answer": "4/27",
+        "clarify": "0/2",
+        "out_of_scope": "1/3",
+        "redirect_check": "1/1",
+        "refuse": "3/4",
+        "small_talk": "0/3"
+      }
+    }
+  }
+}
