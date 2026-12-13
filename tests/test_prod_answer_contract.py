@@ -88,6 +88,51 @@ def test_the_extractive_fallback_is_unchanged(settings):
     assert not draft.refused and draft.refusal_reason is None and draft.mode == "extractive" and "[1]" in draft.text
 
 
+class NoKey:
+    available = False
+
+
+def passage(i, text):
+    return RetrievedChunk(chunk=Chunk(chunk_id=f"c{i}", doc_id=f"d{i}", source=f"d{i}", title=f"t{i}",
+                                      section_path="s", url="https://example.org", text=text, token_count=3),
+                          rerank_score=0.9)
+
+
+# the shape of de/tum/tuition-fees::000: the list's lead-in was lost when the page was crawled
+TUM = ("# Tuition Fees\n\nWhether you have to pay tuition fees depends primarily on your citizenship.\n\n"
+       "- are from an EU/EEA country or an equivalent state (EU member states as well as Norway),\n\n"
+       "- were already enrolled at TUM before the winter semester 2024/25.\n\n"
+       "The tuition fee for a master's programme at TUM is 6,000 euros per semester.")
+
+
+def test_a_quoted_answer_never_starts_mid_list_or_mid_sentence(settings):
+    cut = "is paid before the semester starts. The semester fee at TUM is 85 euros per semester."
+    draft = generate_answer("tuition fee semester fee TUM", [passage(1, cut), passage(2, TUM)], settings, NoKey())
+    assert draft.mode == "extractive"
+    assert "are from an EU/EEA" not in draft.text and "is paid before" not in draft.text
+    assert draft.text.startswith("The semester fee at TUM is 85 euros")
+
+
+def test_a_sentence_starting_with_a_lower_case_name_is_still_quoted(settings):
+    text = "uni-assist checks your documents before the university does. e-mail them the VPD afterwards."
+    draft = generate_answer("uni-assist documents VPD", [passage(1, text)], settings, NoKey())
+    assert "uni-assist checks your documents" in draft.text and "e-mail them the VPD" in draft.text
+
+
+def test_a_quoted_sentence_does_not_end_at_an_abbreviation(settings):
+    text = "The semester fee must also be paid by exchange students (e.g. students on an Erasmus semester) at TUM."
+    draft = generate_answer("semester fee TUM", [passage(1, text)], settings, NoKey())
+    assert "students on an Erasmus semester) at TUM. [1]" in draft.text
+    capital = "Some programmes need more. E.g. the APS certificate is required for Indian applicants at TUM."
+    assert "the APS certificate is required" in generate_answer("APS TUM", [passage(1, capital)], settings, NoKey()).text
+
+
+def test_a_quoted_answer_never_repeats_a_passage(settings):
+    draft = generate_answer("tuition fee TUM", [passage(1, TUM), passage(2, TUM)], settings, NoKey())
+    assert draft.text.count("6,000 euros") == 1
+    assert "[2]" not in draft.text  # a passage that adds nothing new is not cited
+
+
 def test_the_answer_route_returns_the_refusal_reason(settings, monkeypatch):
     monkeypatch.setattr("api.main.get_settings", lambda: settings)
     app = create_app()

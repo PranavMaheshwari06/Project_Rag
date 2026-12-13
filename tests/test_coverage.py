@@ -112,9 +112,13 @@ def test_every_link_points_to_a_registry_entry_or_the_daad_database():
 
 
 def test_other_country_note_says_germany_only_and_gives_no_foreign_links():
-    note = coverage_note("how much proof of funds does Canada want for a study permit?", load_settings())
-    assert note.scope == "other_country" and "only cover studying in Germany" in note.message
-    assert note.links == []
+    settings = load_settings()
+    note = coverage_note("how much proof of funds does Canada want for a study permit?", settings)
+    assert note.scope == "other_country" and "studying outside Germany" in note.message
+    # true when the country is only background too: it says how to ask about Germany
+    assert "name the university or programme" in note.message
+    urls = {str(e.url): e.id for e in load_registry(ROOT / settings.paths.registry_path)}
+    assert [urls.get(link.url) for link in note.links] == ["de/rules/daad-requirements-overview"]
 
 
 def test_an_in_scope_question_gets_no_note():

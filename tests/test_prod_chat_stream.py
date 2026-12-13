@@ -578,4 +578,5 @@ def test_an_agent_refusal_gets_the_pointer_too(make):
 def test_post_answer_returns_the_pointer_on_a_refusal(make):
     _, client, _, _ = make(REFUSAL_TEXT)
     body = client.post("/answer", json={"query": "how much proof of funds does Canada want for a study permit?"}).json()
-    assert body["refused"] and body["coverage"]["scope"] == "other_country" and body["coverage"]["links"] == []
+    assert body["refused"] and body["coverage"]["scope"] == "other_country"
+    assert [link["title"] for link in body["coverage"]["links"]] == ["DAAD: requirements for studying in Germany"]

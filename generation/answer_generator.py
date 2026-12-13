@@ -19,8 +19,13 @@ from generation.prompt_builder import REFUSAL_TEXT, REPAIR_CITE, SYSTEM_PROMPT, 
 from schemas.answer import Scope
 from schemas.common import Chunk, RetrievedChunk
 
-SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
+SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")  # also the answer eval's splitter: change it there on purpose
+# quoted answers do not cut after "e.g.": the rest of the sentence would be lost
+QUOTE_SENTENCE_RE = re.compile(r"(?<=[.!?])(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bapprox\.)(?<!\bca\.)\s+", re.I)
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
+LEAD_RE = re.compile(r"^[\s\-*•\"'“(]+")  # list markers and opening punctuation before a sentence's first word
+# a plain lower-case first word; "uni-assist" and "e-mail" are names, not a continuation
+CONTINUES_RE = re.compile(r"[a-zäöüß]+\b(?![-'’])")
 STOPWORDS = frozenset(
     "a an the is are was were be been being do does did to of in on for with and or "
     "not no how what when where which who why can could should would you your it its "
@@ -64,8 +69,10 @@ def _prose_sentences(chunk_text: str) -> list[str]:
             continue
         if not in_fence and line.strip() and not line.lstrip().startswith("#"):
             prose_lines.append(line.strip())
-    sentences = SENTENCE_RE.split(" ".join(prose_lines))
-    return [s.strip() for s in sentences if len(s.strip()) > 20]
+    sentences = [s.strip() for s in QUOTE_SENTENCE_RE.split(" ".join(prose_lines))]
+    # a sentence starting in lower case continues text that is not shown: a chunk cut mid-sentence, or a list whose
+    # lead-in was lost in crawling ("- are from an EU/EEA country"). Quoted alone it can say the opposite
+    return [s for s in sentences if len(s) > 20 and not CONTINUES_RE.match(LEAD_RE.sub("", s))]
 
 
 def _extractive_answer(query: str, evidence: list[Chunk], max_sentences: int) -> str:
@@ -73,8 +80,9 @@ def _extractive_answer(query: str, evidence: list[Chunk], max_sentences: int) ->
     and stitch them together with citations."""
     q_words = content_words(query)
     parts = []
+    seen: set[str] = set()  # overlapping chunks and pages crawled twice carry the same sentences
     for i, chunk in enumerate(evidence, start=1):
-        sentences = _prose_sentences(chunk.text)
+        sentences = [s for s in _prose_sentences(chunk.text) if " ".join(s.lower().split()) not in seen]
         if not sentences:
             continue
         scored = [(len(q_words & content_words(s)), idx, s) for idx, s in enumerate(sentences)]
@@ -85,6 +93,7 @@ def _extractive_answer(query: str, evidence: list[Chunk], max_sentences: int) ->
         if not picked:
             continue
         picked.sort(key=lambda t: t[1])  # restore document order
+        seen.update(" ".join(s.lower().split()) for _, _, s in picked)
         parts.append(" ".join(s for _, _, s in picked) + f" [{i}]")
     return "\n\n".join(parts) if parts else REFUSAL_TEXT
 
