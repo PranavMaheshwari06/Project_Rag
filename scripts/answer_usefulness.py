@@ -158,14 +158,32 @@ def grade_keyed(raw: dict, facts: list[str], scores: dict[str, float], threshold
             "shape": [] if refused else shape_failures(raw["question"], text, cited, threshold, facts)}
 
 
+def grade_stored(threshold: float) -> list[dict]:
+    """Grade every stored keyed answer on today's reviewed facts. The `facts` saved with a row are the ones current
+    when it was asked; a later fact review must regrade it at no cost, not be shadowed by the old list."""
+    facts = gold_facts()
+    now = {("gold", q): f for q, f in facts.items()}
+    now |= {("walk", w["wid"]): w["must_contain"] for w in resolve_walk(load_jsonl(WALK), facts)}
+    keyless = {(r["set"], r["qid"]): r for r in load_jsonl(ROWS)}
+    rows = []
+    for raw in load_jsonl(KEYED):
+        raw = {**raw, "facts": now[(raw["set"], raw["qid"])]}  # KeyError: a stored row for a removed item
+        scores = {c["chunk_id"]: c["score"] for c in keyless.get((raw["set"], raw["qid"]), {}).get("scores", [])}
+        g = grade_keyed(raw, raw["facts"], scores, threshold)
+        if raw["set"] == "walk":
+            g["pass"] = walk_verdict(raw["expected"], raw["refused"], g["shown"], len(raw["citations"]),
+                                     g["bucket"])
+        rows.append({**raw, **g})
+    return rows
+
+
 def run_keyed(settings, max_calls: int, limit: int | None) -> dict:
     from fastapi.testclient import TestClient
 
     from api.dependencies import get_settings
     from api.main import create_app
 
-    keyless = {(r["set"], r["qid"]): r for r in load_jsonl(ROWS)}
-    if not keyless:
+    if not load_jsonl(ROWS):
         raise SystemExit("run the keyless grade first: the keyed grade reuses its rows")
     serve = get_settings().serve  # the route's own settings object (cached), before the app reads it
     serve.daily_llm_calls = max_calls
@@ -180,24 +198,16 @@ def run_keyed(settings, max_calls: int, limit: int | None) -> dict:
     todo += [("walk", w["wid"], w["question"], w["must_contain"], w["expected"]) for w in walk_items[:limit]]
     stopped = None
     with TestClient(create_app()) as client:
-        for set_, qid, question, facts, expected in pending_questions(todo, max_calls):
+        for set_, qid, question, asked_facts, expected in pending_questions(todo, max_calls):
             raw = ask_route(client, question)
             if "error" in raw:
                 stopped = f"{qid}: {raw['error']}"
                 break
             with KEYED.open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps({"set": set_, "qid": qid, "question": question, "facts": facts,
+                fh.write(json.dumps({"set": set_, "qid": qid, "question": question, "facts": asked_facts,
                                      "expected": expected, **raw}, ensure_ascii=False) + "\n")
 
-    rows = []
-    for raw in load_jsonl(KEYED):
-        base = keyless.get((raw["set"], raw["qid"]), {})
-        scores = {c["chunk_id"]: c["score"] for c in base.get("scores", [])}
-        g = grade_keyed(raw, raw["facts"], scores, settings.generation.refusal_threshold)
-        if raw["set"] == "walk":
-            g["pass"] = walk_verdict(raw["expected"], raw["refused"], g["shown"], len(raw["citations"]),
-                                     g["bucket"])
-        rows.append({**raw, **g})
+    rows = grade_stored(settings.generation.refusal_threshold)
     gold = [r for r in rows if r["set"] == "gold"]
     walk = [r for r in rows if r["set"] == "walk"]
     return {"gold": summarize(gold),

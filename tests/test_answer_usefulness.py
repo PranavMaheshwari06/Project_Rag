@@ -158,6 +158,7 @@ def test_walk_summary_counts_reviewed_items_per_split_with_intervals():
     assert s["dev"]["small_talk"]["pass"] == "1/1"
     assert s["test"]["small_talk"]["pass"] == "0/1"
     assert s["test"]["small_talk"]["interval"][0] == 0.0
+    assert (s["dev"]["small_talk"]["rate"], s["test"]["small_talk"]["rate"]) == (1.0, 0.0)  # a number the gate can bound
 
 
 def test_a_reworded_walk_item_takes_the_facts_of_its_gold_question():
@@ -208,3 +209,33 @@ def test_reviewed_fact_list_replaces_the_answer_hint_numbers(monkeypatch, tmp_pa
     assert au.gold_facts()["b13"] == ["151", "164"]  # a draft list is not used
     checks.write_text(json.dumps({"qid": "b13", "must_contain": [], "facts": ["EHEA"], "facts_reviewed_by": "human"}) + "\n")
     assert au.gold_facts()["b13"] == ["EHEA"]
+
+
+def test_stored_keyed_rows_are_graded_on_the_current_reviewed_facts(monkeypatch, tmp_path):
+    import json
+
+    import scripts.answer_usefulness as au
+
+    def write(name, rows):
+        p = tmp_path / name
+        p.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        return p
+
+    monkeypatch.setattr(au, "GOLD", write("gold.jsonl", [{
+        "qid": "b13", "question": "GRE for KIT if EHEA?", "kind": "fact", "answer_hint": "GRE 151 not needed.",
+        "relevant_doc_ids": ["d"], "expect_refusal": False}]))
+    monkeypatch.setattr(au, "CHECKS", write("checks.jsonl", [
+        {"qid": "b13", "must_contain": [], "facts": ["EHEA"], "facts_reviewed_by": "human"}]))
+    monkeypatch.setattr(au, "WALK", write("walk.jsonl", [
+        {"wid": "w9", "question": "kit gre?", "must_contain": [], "paraphrase_of": "b13", "expected": "answer",
+         "reviewed_by": "human"}]))
+    monkeypatch.setattr(au, "ROWS", write("keyless.jsonl", []))
+    stored = {"question": "q", "facts": ["151"], "refused": False, "coverage": None, "citations": [],
+              "text": "No GRE is needed with an EHEA degree [1].", "escalated": False, "usage": None}
+    monkeypatch.setattr(au, "KEYED", write("keyed.jsonl", [
+        {**stored, "set": "gold", "qid": "b13", "expected": None},
+        {**stored, "set": "walk", "qid": "w9", "expected": "answer"}]))
+
+    rows = au.grade_stored(threshold=0.5)
+    assert [(r["qid"], r["facts"], r["bucket"]) for r in rows] == [("b13", ["EHEA"], "ok"), ("w9", ["EHEA"], "ok")]
+    assert rows[1]["pass"]

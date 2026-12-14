@@ -154,6 +154,6 @@ def walk_summary(rows: list[dict]) -> dict:
         for e in sorted({r["expected"] for r in items}):
             group = [r for r in items if r["expected"] == e]
             k = sum(r["pass"] for r in group)
-            per[e] = {"pass": f"{k}/{len(group)}", "interval": wilson(k, len(group))}
+            per[e] = {"pass": f"{k}/{len(group)}", "rate": round(k / len(group), 3), "interval": wilson(k, len(group))}
         out[split] = per
     return out
