@@ -42,15 +42,20 @@ def test_shape_flags_a_quoted_question_line():
     assert "question_line" in shape_failures("blocked account amount", answer, [0.9], THRESHOLD, [])
 
 
-def test_shape_flags_a_sentence_unrelated_to_the_question():
-    answer = "Tuition fees are charged for students from third countries. [1]"
-    assert "off_topic" in shape_failures("When do I need the APS certificate?", answer, [0.9], THRESHOLD, [])
-
-
-def test_a_sentence_carrying_the_fact_is_on_topic_without_shared_words():
-    answer = "The amount is 11,904 euros. [1]"
+def test_no_off_topic_rule_a_side_sentence_is_not_a_failure():
+    # dropped 2026-12-14: agreed with 40 hand labels 47% of the time (every side note failed the answer)
+    answer = "The amount is 11,904 euros [1]. Tuition fees are charged for students from third countries. [1]"
     assert shape_failures("How much money do I need in a blocked account?", answer, [0.9], THRESHOLD,
                           ["11904"]) == []
+
+
+def test_fact_counts_as_up_front_within_the_first_80_words():
+    from evaluation.answer_usefulness import leads_with
+
+    intro = "Based on the provided evidence for this programme:\n\n* **Deadline:** "
+    assert leads_with(["31"], intro + "31 May [1].")  # a heading and a bullet do not bury the fact
+    assert not leads_with(["31"], " ".join(["word"] * 80) + " 31 May [1].")
+    assert not leads_with([], "anything")
 
 
 def test_shape_flags_a_wall_of_text():
@@ -106,7 +111,8 @@ def test_keyed_grade_shows_the_coverage_note_and_buckets_the_fact():
     raw = {"question": "TUM informatics deadline?", "refused": False, "coverage": None,
            "text": "The deadline is 31 May [1].\n\nMore text.", "citations": [{"chunk_id": "c1"}]}
     assert grade_keyed(raw, ["31"], {"c1": 0.9}, 0.2)["bucket"] == "ok"
-    assert grade_keyed({**raw, "text": "Apply online [1].\n\nIt closes 31 May."}, ["31"], {}, 0.2)["bucket"] == "buried"
+    buried = "Apply online [1]. " + " ".join(["More about the portal."] * 25) + " It closes 31 May."
+    assert grade_keyed({**raw, "text": buried}, ["31"], {}, 0.2)["bucket"] == "buried"
     assert grade_keyed({**raw, "text": "Apply online [1]."}, ["31"], {}, 0.2)["bucket"] == "missing"
     assert "low_evidence" in grade_keyed(raw, ["31"], {"c1": 0.1}, 0.2)["shape"]
     note = {**raw, "refused": True, "coverage": {"message": "Germany only."}}
@@ -164,3 +170,41 @@ def test_a_reworded_walk_item_takes_the_facts_of_its_gold_question():
     import pytest
     with pytest.raises(SystemExit):
         resolve_walk([{"wid": "w9", "question": "x", "must_contain": [], "paraphrase_of": "zz"}], {})
+
+
+def test_keyed_run_with_no_calls_only_regrades(monkeypatch, tmp_path):
+    import scripts.answer_usefulness as au
+
+    monkeypatch.setattr(au, "KEYED", tmp_path / "keyed.jsonl")
+    asked = []
+    monkeypatch.setattr(au, "ask_route", lambda client, q: asked.append(q) or {"error": "should not ask"})
+    assert au.pending_questions([("walk", "w1", "hi", [], "small_talk")], max_calls=0) == []
+    assert au.pending_questions([("walk", "w1", "hi", [], "small_talk")], max_calls=5) == [
+        ("walk", "w1", "hi", [], "small_talk")]
+    assert asked == []
+
+
+def test_date_fact_matches_any_way_the_date_is_written():
+    for text in ["closes on 31 May [1]", "closes May 31 [1]", "closes 31st May", "period 01.02. – 31.05.",
+                 "until May 31st, 2027"]:
+        assert has_all(["31 May"], text), text
+    assert not has_all(["31 May"], "closes 31 March")
+    assert not has_all(["1 May"], "closes 31 May")
+
+
+def test_reviewed_fact_list_replaces_the_answer_hint_numbers(monkeypatch, tmp_path):
+    import json
+
+    import scripts.answer_usefulness as au
+
+    gold = tmp_path / "gold.jsonl"
+    gold.write_text(json.dumps({"qid": "b13", "question": "GRE for KIT if EHEA?", "kind": "fact",
+                                "answer_hint": "No. GRE (Verbal 151, Quant 164) is not needed for EHEA degrees.",
+                                "relevant_doc_ids": ["d"], "expect_refusal": False}) + "\n")
+    checks = tmp_path / "checks.jsonl"
+    monkeypatch.setattr(au, "GOLD", gold)
+    monkeypatch.setattr(au, "CHECKS", checks)
+    checks.write_text(json.dumps({"qid": "b13", "must_contain": [], "facts": ["EHEA"], "facts_reviewed_by": None}) + "\n")
+    assert au.gold_facts()["b13"] == ["151", "164"]  # a draft list is not used
+    checks.write_text(json.dumps({"qid": "b13", "must_contain": [], "facts": ["EHEA"], "facts_reviewed_by": "human"}) + "\n")
+    assert au.gold_facts()["b13"] == ["EHEA"]

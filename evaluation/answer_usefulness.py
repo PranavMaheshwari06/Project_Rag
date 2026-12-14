@@ -6,19 +6,22 @@ grades the shown text against the reviewed facts:
 
 - facts: the numbers in a gold item's `answer_hint` (agent_eval.numbers) plus reviewed must-contain phrases.
 - bucket: the first stage that lost the fact: retrieval (not in the top 10), selection (not in the evidence the
-  answer was built from), composition (in the evidence, not in the answer), buried (not in the first paragraph).
+  answer was built from), composition (in the evidence, not in the answer), buried (not in the first LEAD_WORDS
+  words).
 - shape: plain-reader failures any answer can have, checked without a reference: a cited passage under the gate,
-  a quoted question line, a sentence that neither touches the question nor carries a fact, a wall of text."""
+  a quoted question line, a wall of text. (An off-topic sentence rule was dropped 2026-12-14: it agreed with
+  hand labels 47% of the time.)"""
 
 import math
 import re
 from collections import Counter
 
 from evaluation.agent_eval import numbers
-from generation.answer_generator import SENTENCE_RE, content_words
+from generation.answer_generator import SENTENCE_RE
 from generation.citation_mapper import CITE_RE
 from generation.prompt_builder import REFUSAL_TEXT, SYSTEM_PROMPT, leaks_prompt
 
+LEAD_WORDS = 80  # "up front" as a reader sees it: agreed with 40 hand labels 86% of the time (first paragraph: 54%)
 MAX_WORDS = 150  # a reader skims a wall of text; the longest reviewed gold answer_hint is well under this
 
 
@@ -26,13 +29,43 @@ def _norm(text: str) -> str:
     return " ".join(text.lower().split())
 
 
+MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august",
+                                       "september", "october", "november", "december"], start=1)}
+_MON = "(" + "|".join(MONTHS) + ")"
+_DAY = r"(\d{1,2})(?:st|nd|rd|th)?"
+DATE_FACT_RE = re.compile(rf"{_DAY} {_MON}", re.I)
+
+
+def dates(text: str) -> set[tuple[int, int]]:
+    """(day, month) of every date written as "31 May", "31st May", "May 31" or "31.05."."""
+    t = text.lower()
+    found = {(int(d), MONTHS[m]) for d, m in re.findall(rf"\b{_DAY}\s+{_MON}\b", t)}
+    found |= {(int(d), MONTHS[m]) for m, d in re.findall(rf"\b{_MON}\s+{_DAY}\b", t)}
+    found |= {(int(d), int(m)) for d, m in re.findall(r"\b(\d{1,2})\.(\d{1,2})\.", t) if 1 <= int(m) <= 12}
+    return found
+
+
 def has_all(facts: list[str], text: str) -> bool:
-    """Every fact appears in the text. A fact made only of digits is compared as a number (11.904 == 11,904);
-    any other fact is a phrase, compared ignoring case and spacing. No facts: nothing to find, so False."""
+    """Every fact appears in the text. A fact made only of digits is compared as a number (11.904 == 11,904); a
+    date fact ("31 May") as a date, however it is written; any other fact is a phrase, compared ignoring case and
+    spacing. No facts: nothing to find, so False."""
     if not facts:
         return False
-    nums, norm = numbers(text), _norm(text)
-    return all((f in nums) if re.fullmatch(r"\d+(?:\.\d+)?", f) else (_norm(f) in norm) for f in facts)
+    nums, norm, days = numbers(text), _norm(text), dates(text)
+
+    def found(f: str) -> bool:
+        if re.fullmatch(r"\d+(?:\.\d+)?", f):
+            return f in nums
+        if m := DATE_FACT_RE.fullmatch(f.strip()):
+            return (int(m.group(1)), MONTHS[m.group(2).lower()]) in days
+        return _norm(f) in norm
+
+    return all(found(f) for f in facts)
+
+
+def leads_with(facts: list[str], text: str) -> bool:
+    """Every fact sits in the first LEAD_WORDS words: a heading or a one-line intro does not bury it."""
+    return has_all(facts, " ".join(text.split()[:LEAD_WORDS]))
 
 
 def bucket(refused: bool, top10: bool, evidence: bool, answer: bool, lead: bool) -> str:
@@ -58,10 +91,6 @@ def shape_failures(query: str, answer: str, cited_scores: list[float], threshold
     sentences = [s.strip() for line in text.splitlines() for s in SENTENCE_RE.split(line) if len(s.strip()) > 10]
     if any(s.endswith("?") for s in sentences):
         fails.append("question_line")
-    q = content_words(query)
-    fact_nums = {f for f in facts if f.isdigit()}
-    if any(not (q & content_words(s)) and not (fact_nums & numbers(s)) for s in sentences):
-        fails.append("off_topic")
     if len(text.split()) > MAX_WORDS:
         fails.append("too_long")
     return fails

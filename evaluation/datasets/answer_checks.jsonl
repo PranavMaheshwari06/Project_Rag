@@ -1,31 +1,108 @@
-{"qid": "a05", "must_contain": ["APS", "Vietnam"], "author": "model", "reviewed_by": "human"}
-{"qid": "a11", "must_contain": ["MyBest"], "author": "model", "reviewed_by": "human"}
-{"qid": "a14", "must_contain": ["academic"], "author": "model", "reviewed_by": "human"}
-{"qid": "a19", "must_contain": ["cloud", "deep learning"], "author": "model", "reviewed_by": "human"}
-{"qid": "a21", "must_contain": ["German"], "author": "model", "reviewed_by": "human"}
-{"qid": "a22", "must_contain": ["EU"], "author": "model", "reviewed_by": "human"}
-{"qid": "a23", "must_contain": ["thesis"], "author": "model", "reviewed_by": "human"}
-{"qid": "b01", "must_contain": ["GATE", "no minimum"], "author": "model", "reviewed_by": "human"}
-{"qid": "b04", "must_contain": ["review form"], "author": "model", "reviewed_by": "human"}
-{"qid": "b05", "must_contain": ["APS", "digitally signed"], "author": "model", "reviewed_by": "human"}
-{"qid": "c08", "must_contain": ["upload"], "author": "model", "reviewed_by": "human"}
-{"qid": "c09", "must_contain": ["Visual Computing", "Distributed Computing"], "author": "model", "reviewed_by": "human"}
-{"qid": "c10", "must_contain": ["research and development"], "author": "model", "reviewed_by": "human"}
-{"qid": "c11", "must_contain": ["international career"], "author": "model", "reviewed_by": "human"}
-{"qid": "c15", "must_contain": ["unchanged"], "author": "model", "reviewed_by": "human"}
-{"qid": "d02", "must_contain": ["dMAT"], "author": "model", "reviewed_by": "human"}
-{"qid": "d04", "must_contain": ["fee"], "author": "model", "reviewed_by": "human"}
-{"qid": "d05", "must_contain": ["Duolingo", "IELTS"], "author": "model", "reviewed_by": "human"}
-{"qid": "d06", "must_contain": ["rejection"], "author": "model", "reviewed_by": "human"}
-{"qid": "d07", "must_contain": ["DAAD"], "author": "model", "reviewed_by": "human"}
-{"qid": "d10", "must_contain": ["health insurance"], "author": "model", "reviewed_by": "human"}
-{"qid": "d11", "must_contain": ["English"], "author": "model", "reviewed_by": "human"}
-{"qid": "d13", "must_contain": ["Chancenkarte"], "author": "model", "reviewed_by": "human"}
-{"qid": "d14", "must_contain": ["Master's degree"], "author": "model", "reviewed_by": "human"}
-{"qid": "d15", "must_contain": ["one year"], "author": "model", "reviewed_by": "human"}
-{"qid": "d18", "must_contain": ["one week"], "author": "model", "reviewed_by": "human"}
-{"qid": "d21", "must_contain": ["online"], "author": "model", "reviewed_by": "human"}
-{"qid": "mh02", "must_contain": ["home edition"], "author": "model", "reviewed_by": "human"}
-{"qid": "mh13", "must_contain": ["Bürgeramt"], "author": "model", "reviewed_by": "human"}
-{"qid": "mh15", "must_contain": ["beneficiary", "two weeks"], "author": "model", "reviewed_by": "human"}
-{"qid": "mh23", "must_contain": ["internship"], "author": "model", "reviewed_by": "human"}
+{"qid": "a01", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["164", "GATE"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a02", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["31 March", "31 May"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a03", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["97"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a04", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["90", "20", "30"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a05", "must_contain": ["APS", "Vietnam"], "author": "model", "reviewed_by": "human", "facts": ["Vietnam"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a06", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["6000"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a07", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["2 pages", "1000"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a08", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["75", "15", "3.5"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a09", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["1 December", "1 March", "1 June", "1 September"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a10", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["algorithms", "operating systems", "automata", "linear algebra"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a11", "must_contain": ["MyBest"], "author": "model", "reviewed_by": "human", "facts": ["MyBest", "single"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a12", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["8", "Programming"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a13", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["May"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a14", "must_contain": ["academic"], "author": "model", "reviewed_by": "human", "facts": ["academic"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a15", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["6.5"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a17", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["uni-assist", "VPD"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a18", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["Big Data", "1000"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a19", "must_contain": ["cloud", "deep learning"], "author": "model", "reviewed_by": "human", "facts": ["cloud", "deep learning"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a20", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["part-time", "proportion"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a21", "must_contain": ["German"], "author": "model", "reviewed_by": "human", "facts": ["German"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a22", "must_contain": ["EU"], "author": "model", "reviewed_by": "human", "facts": ["EU"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "a23", "must_contain": ["thesis"], "author": "model", "reviewed_by": "human", "facts": ["thesis"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b01", "must_contain": ["GATE", "no minimum"], "author": "model", "reviewed_by": "human", "facts": ["GATE", "no minimum"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b02", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["7"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b04", "must_contain": ["review form"], "author": "model", "reviewed_by": "human", "facts": ["form"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b05", "must_contain": ["APS", "digitally signed"], "author": "model", "reviewed_by": "human", "facts": ["APS"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b06", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["75", "3"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b07", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["home edition", "expired"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b08", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["95"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b09", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["uni-assist", "1 April", "31 May"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b10", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["361"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b11", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["CV", "module descriptions", "motivation"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b12", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["A2"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b13", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["EHEA"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b14", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["5"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b15", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["15 June", "15 January"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b16", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["100", "190"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b17", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["1500"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b18", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["6.5", "5.5"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b19", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["thesis", "6"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b21", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["20", "40", "12"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b22", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["GATE"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b23", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["12", "conditions"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "b24", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["mechanical"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c01", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["750", "20 August", "20 February"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c02", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["not"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c03", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["post", "15 July", "15 January"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c04", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["8"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c05", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["95", "7"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c06", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["6", "7", "9"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c07", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["184"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c08", "must_contain": ["upload"], "author": "model", "reviewed_by": "human", "facts": ["upload"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c09", "must_contain": ["Visual Computing", "Distributed Computing"], "author": "model", "reviewed_by": "human", "facts": ["Data Science", "Visual Computing", "Distributed"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c10", "must_contain": ["research and development"], "author": "model", "reviewed_by": "human", "facts": ["research"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c11", "must_contain": ["international career"], "author": "model", "reviewed_by": "human", "facts": ["international"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c12", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["6000", "11904"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c13", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["1500", "992"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c14", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["APS", "18000"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c15", "must_contain": ["unchanged"], "author": "model", "reviewed_by": "human", "facts": ["unchanged"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c16", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["dMAT", "2027"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c17", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["151", "164", "75", "15", "3.5", "5"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c18", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["6.5", "7"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c19", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["31 May", "8"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c20", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["97", "120", "130"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "c21", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["992", "6000"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d01", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["18000", "refund"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d02", "must_contain": ["dMAT"], "author": "model", "reviewed_by": "human", "facts": ["not"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d03", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["missing", "deadline"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d04", "must_contain": ["fee"], "author": "model", "reviewed_by": "human", "facts": ["after"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d05", "must_contain": ["Duolingo", "IELTS"], "author": "model", "reviewed_by": "human", "facts": ["not"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d06", "must_contain": ["rejection"], "author": "model", "reviewed_by": "human", "facts": ["rejection"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d07", "must_contain": ["DAAD"], "author": "model", "reviewed_by": "human", "facts": ["DAAD"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d08", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["900", "1200"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d09", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["120", "130"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d10", "must_contain": ["health insurance"], "author": "model", "reviewed_by": "human", "facts": ["passport", "acceptance", "health insurance"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d11", "must_contain": ["English"], "author": "model", "reviewed_by": "human", "facts": ["English"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d12", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["33", "21"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d13", "must_contain": ["Chancenkarte"], "author": "model", "reviewed_by": "human", "facts": ["Chancenkarte"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d14", "must_contain": ["Master's degree"], "author": "model", "reviewed_by": "human", "facts": ["not"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d15", "must_contain": ["one year"], "author": "model", "reviewed_by": "human", "facts": ["one year"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d16", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["not"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d17", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["300"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d18", "must_contain": ["one week"], "author": "model", "reviewed_by": "human", "facts": ["14"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d19", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["not"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d20", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["14", "free"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d21", "must_contain": ["online"], "author": "model", "reviewed_by": "human", "facts": ["degree", "health insurance"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d22", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["6"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d23", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["Fiktionsbescheinigung"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d24", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["Saarland University"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "d33", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["460"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh02", "must_contain": ["home edition"], "author": "model", "reviewed_by": "human", "facts": ["home edition", "not recognized"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh03", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["VPD", "31 March", "8"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh04", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["uni-assist", "paid"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh05", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["tuition-free", "1500"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh06", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["1 March", "May", "six weeks"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh07", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["Versicherungsbescheinigung", "120", "130"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh09", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["no minimum", "155", "165", "ETS"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh10", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["184", "234.18"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh11", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["TUM", "KIT", "MOI"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh13", "must_contain": ["Bürgeramt"], "author": "model", "reviewed_by": "human", "facts": ["before", "Wohnungsgeber"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh15", "must_contain": ["beneficiary", "two weeks"], "author": "model", "reviewed_by": "human", "facts": ["foreigners authority", "two weeks"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh18", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["not applicable", "992"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh19", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["12", "6"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh20", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["part-time", "8"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh21", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["no validity", "two years"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh22", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["English", "B2"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh23", "must_contain": ["internship"], "author": "model", "reviewed_by": "human", "facts": ["not awarded", "German provider"], "facts_author": "model", "facts_reviewed_by": null}
+{"qid": "mh24", "must_contain": [], "author": "model", "reviewed_by": null, "facts": ["7", "standard period"], "facts_author": "model", "facts_reviewed_by": null}
