@@ -4,7 +4,8 @@ Runs every answerable gold question and every walk-set question (evaluation/data
 students type them, each naming the behaviour it should get) through retrieval and the answer generator with no
 model (the quoted-answer path). Grades the shown answer with evaluation/answer_usefulness.py: where the reviewed
 fact was lost, which plain-reader rules the answer fails, and for the walk set whether the visitor got the named
-behaviour. Gold facts are the numbers in `answer_hint` plus the phrases in evaluation/datasets/answer_checks.jsonl.
+behaviour. Gold facts: the reviewed per-part `facts` in evaluation/datasets/answer_checks.jsonl, else the numbers in
+`answer_hint` plus its `must_contain` phrases.
 Rows go to answer_usefulness_keyless.jsonl, the summary to answer_usefulness.json. Local corpus and models only:
 no network, no key.
 
@@ -27,6 +28,7 @@ from evaluation.agent_eval import numbers  # noqa: E402
 from evaluation.answer_usefulness import (  # noqa: E402
     bucket,
     has_all,
+    leads_with,
     shape_failures,
     summarize,
     walk_summary,
@@ -63,7 +65,7 @@ def grade(question: str, facts: list[str], retrieved, settings, llm) -> dict:
         "top10": has_all(facts, " ".join(rc.chunk.text for rc in retrieved)),
         "evidence": has_all(facts, " ".join(c.text for c in draft.evidence)),
         "answer": not draft.refused and has_all(facts, text),
-        "lead": not draft.refused and has_all(facts, text.split("\n\n")[0]),
+        "lead": not draft.refused and leads_with(facts, text),
     }
     return {
         "refused": draft.refused, "mode": draft.mode, "refusal_reason": draft.refusal_reason, **stages,
@@ -79,10 +81,18 @@ def grade(question: str, facts: list[str], retrieved, settings, llm) -> dict:
 
 
 def gold_facts() -> dict[str, list[str]]:
-    """qid -> the reviewed facts of every answerable gold item: answer_hint numbers + answer_checks phrases."""
-    checks = {r["qid"]: r["must_contain"] for r in load_jsonl(CHECKS)}
-    return {g.qid: sorted(numbers(g.answer_hint)) + checks.get(g.qid, []) for g in load_gold(GOLD)
-            if not g.expect_refusal}
+    """qid -> the facts of every answerable gold item. A reviewed `facts` list in answer_checks (one fact per part
+    of the question) replaces the default: every number in answer_hint, which also catches context numbers,
+    plus the reviewed must_contain phrases."""
+    rows = {r["qid"]: r for r in load_jsonl(CHECKS)}
+    out = {}
+    for g in load_gold(GOLD):
+        if g.expect_refusal:
+            continue
+        r = rows.get(g.qid, {})
+        out[g.qid] = (r["facts"] if r.get("facts") and r.get("facts_reviewed_by") == "human"
+                      else sorted(numbers(g.answer_hint)) + r.get("must_contain", []))
+    return out
 
 
 def resolve_walk(walk: list[dict], facts: dict[str, list[str]]) -> list[dict]:
@@ -105,6 +115,15 @@ def walk_block(rows: list[dict], items: dict[str, dict]) -> dict:
     scored = [r for r in rows if r["reviewed"]]
     return {**summarize(scored), "pass": sum(r["pass"] for r in scored), "of": len(scored),
             "by_expected": {**walk_summary(rows), "drafts": sum(w.get("reviewed_by") != "human" for w in items.values())}}
+
+
+def pending_questions(todo: list[tuple], max_calls: int) -> list[tuple]:
+    """The questions not yet in the keyed file. --max-calls 0 only regrades: once the daily cap is spent the route
+    falls back to quoted answers, which must never be stored as keyed ones."""
+    if max_calls <= 0:
+        return []
+    done = {(r["set"], r["qid"]) for r in load_jsonl(KEYED)}
+    return [t for t in todo if (t[0], t[1]) not in done]
 
 
 def ask_route(client, question: str) -> dict:
@@ -132,7 +151,7 @@ def grade_keyed(raw: dict, facts: list[str], scores: dict[str, float], threshold
     refused = raw["refused"]
     text = raw["coverage"]["message"] if refused and raw["coverage"] else raw["text"]
     answer = not refused and has_all(facts, text)
-    lead = not refused and has_all(facts, text.split("\n\n")[0])
+    lead = not refused and leads_with(facts, text)
     b = None if not facts else "refused" if refused else "ok" if lead else "buried" if answer else "missing"
     cited = [scores[c["chunk_id"]] for c in raw["citations"] if c["chunk_id"] in scores]
     return {"answer": answer, "lead": lead, "bucket": b, "shown": text,
@@ -159,12 +178,9 @@ def run_keyed(settings, max_calls: int, limit: int | None) -> dict:
     walk_items = [w for w in resolve_walk(load_jsonl(WALK), facts) if w.get("reviewed_by") == "human"]  # no spend on drafts
     todo = [("gold", g.qid, g.question, facts[g.qid], None) for g in load_gold(GOLD) if not g.expect_refusal][:limit]
     todo += [("walk", w["wid"], w["question"], w["must_contain"], w["expected"]) for w in walk_items[:limit]]
-    done = {(r["set"], r["qid"]) for r in load_jsonl(KEYED)}
     stopped = None
     with TestClient(create_app()) as client:
-        for set_, qid, question, facts, expected in todo:
-            if (set_, qid) in done:
-                continue
+        for set_, qid, question, facts, expected in pending_questions(todo, max_calls):
             raw = ask_route(client, question)
             if "error" in raw:
                 stopped = f"{qid}: {raw['error']}"
