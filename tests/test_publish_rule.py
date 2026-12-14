@@ -30,6 +30,14 @@ def test_no_private_file_is_tracked():
     assert not bad, f"private build material is tracked, untrack it and add it to .gitignore: {bad}"
 
 
+def test_env_example_ships_no_secret_values():
+    lines = (ROOT / ".env.example").read_text(encoding="utf-8").splitlines()
+    pairs = [line.split("=", 1) for line in lines if "=" in line and not line.lstrip().startswith("#")]
+    secrets = {k.strip(): v.strip() for k, v in pairs if k.strip().endswith(("_KEY", "_TOKEN", "_SECRET"))}
+    assert {"GEMINI_API_KEY", "ADMIN_TOKEN"} <= set(secrets)  # the check is reading the file it means to
+    assert not {k: v for k, v in secrets.items() if v}, "a secret has a value in .env.example"
+
+
 def test_the_rule_matches_private_paths_and_only_those():
     for p in ("STATUS.md", ".env", "docs/working/LEARNING.md", "docs/agents/domain.md",
               "graphify-out/graph.json", ".toolstate/settings.json", "backup/all-refs.bundle",

@@ -343,6 +343,8 @@ def test_an_unexpected_error_is_a_json_500_with_the_id_and_no_message_in_any_log
     with caplog.at_level(logging.DEBUG):
         r = client.post("/eligibility/check", json=CHECK)
     assert r.status_code == 500 and r.json()["detail"] == "internal error" and r.json()["request_id"]
+    assert set(r.json()) == {"detail", "request_id"}  # no message, traceback or file path in the body
+    assert secret not in r.text and "Traceback" not in r.text and ".py" not in r.text
     assert r.headers["x-request-id"] == r.json()["request_id"]
     rendered = "\n".join(JsonFormatter().format(rec) for rec in caplog.records)
     assert secret not in rendered and "RuntimeError" in rendered
