@@ -52,5 +52,56 @@
         "small_talk": "0/3"
       }
     }
+  },
+  "keyed": {
+    "gold": {
+      "items": 108,
+      "graded_facts": 108,
+      "buckets": {
+        "buried": 38,
+        "ok": 30,
+        "missing": 40
+      },
+      "fact_up_front": 0.2777777777777778,
+      "fact_in_answer": 0.6296296296296297,
+      "shape_failures": {
+        "off_topic": 56,
+        "low_evidence": 14,
+        "too_long": 8,
+        "question_line": 2
+      },
+      "shape_clean": 0.39814814814814814
+    },
+    "walk": {
+      "items": 40,
+      "graded_facts": 27,
+      "buckets": {
+        "buried": 12,
+        "missing": 4,
+        "ok": 8,
+        "refused": 3
+      },
+      "fact_up_front": 0.2962962962962963,
+      "fact_in_answer": 0.7407407407407407,
+      "shape_failures": {
+        "off_topic": 16,
+        "too_long": 5,
+        "low_evidence": 6
+      },
+      "shape_clean": 0.575,
+      "pass": 14,
+      "of": 40,
+      "by_expected": {
+        "answer": "8/27",
+        "clarify": "0/2",
+        "out_of_scope": "3/3",
+        "redirect_check": "0/1",
+        "refuse": "3/4",
+        "small_talk": "0/3"
+      }
+    },
+    "escalated": 26,
+    "llm_calls": 219,
+    "stopped": null
   }
 }

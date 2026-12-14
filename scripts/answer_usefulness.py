@@ -1,4 +1,4 @@
-"""Answer usefulness: python scripts/answer_usefulness.py [--limit N]
+"""Answer usefulness: python scripts/answer_usefulness.py [--limit N] [--keyed [--max-calls N]]
 
 Runs every answerable gold question and every walk-set question (evaluation/datasets/walk_set.jsonl: questions as
 students type them, each naming the behaviour it should get) through retrieval and the answer generator with no
@@ -6,7 +6,13 @@ model (the quoted-answer path). Grades the shown answer with evaluation/answer_u
 fact was lost, which plain-reader rules the answer fails, and for the walk set whether the visitor got the named
 behaviour. Gold facts are the numbers in `answer_hint` plus the phrases in evaluation/datasets/answer_checks.jsonl.
 Rows go to answer_usefulness_keyless.jsonl, the summary to answer_usefulness.json. Local corpus and models only:
-no network, no key."""
+no network, no key.
+
+--keyed asks the same questions through the real POST /chat/stream in `auto` mode, in process, with the key from
+.env: what a visitor sees at launch. Raw answers go to answer_usefulness_keyed.jsonl as they arrive (a re-run skips
+the questions already there and only grades, at no cost); --max-calls is the route's own daily cap, so the run stops
+cleanly at it. Visitor rate limits are lifted for the run; nothing else in the route changes. Needs the keyless rows
+first: the keyed grade reuses their retrieval scores."""
 
 import argparse
 import json
@@ -31,6 +37,7 @@ GOLD = REPO / "evaluation/datasets/gold_qa.jsonl"
 CHECKS = REPO / "evaluation/datasets/answer_checks.jsonl"
 WALK = REPO / "evaluation/datasets/walk_set.jsonl"
 ROWS = REPO / "evaluation/results/answer_usefulness_keyless.jsonl"
+KEYED = REPO / "evaluation/results/answer_usefulness_keyed.jsonl"
 OUT = REPO / "evaluation/results/answer_usefulness.json"
 
 
@@ -61,13 +68,110 @@ def grade(question: str, facts: list[str], retrieved, settings, llm) -> dict:
         "answer": text,
         "cited": [{"doc_id": draft.evidence[c.marker - 1].doc_id, "score": round(scores.get(c.chunk_id, 0.0), 3)}
                   for c in citations],
+        "scores": [{"chunk_id": rc.chunk.chunk_id, "score": round(rc.rerank_score or 0.0, 4)} for rc in retrieved],
     }
+
+
+def ask_route(client, question: str) -> dict:
+    """One `auto` request through the real route; the raw answer event, or why there was none."""
+    name, events = None, {}
+    with client.stream("POST", "/chat/stream", json={"query": question, "mode": "auto"}) as resp:
+        if resp.status_code != 200:
+            return {"error": f"HTTP {resp.status_code}"}
+        for line in resp.iter_lines():
+            if line.startswith("event: "):
+                name = line[len("event: "):]
+            elif line.startswith("data: "):
+                events.setdefault(name, []).append(json.loads(line[len("data: "):]))
+    if "answer" not in events:
+        return {"error": (events.get("error") or [{"detail": "no answer event"}])[-1]["detail"]}
+    ans = events["answer"][-1]
+    return {"escalated": "escalated" in events, "steps": len(events.get("step", [])),
+            **{k: ans.get(k) for k in ("answered_by", "text", "refused", "refusal_reason", "citations", "coverage",
+                                       "usage")}}
+
+
+def grade_keyed(raw: dict, facts: list[str], scores: dict[str, float], threshold: float) -> dict:
+    """Grade a stored keyed answer. The agent reads its own passages, so the stage before the answer is not
+    traced: a lost fact is `missing`. Cited scores are known only for passages the plain search also returned."""
+    refused = raw["refused"]
+    text = raw["coverage"]["message"] if refused and raw["coverage"] else raw["text"]
+    answer = not refused and has_all(facts, text)
+    lead = not refused and has_all(facts, text.split("\n\n")[0])
+    b = None if not facts else "refused" if refused else "ok" if lead else "buried" if answer else "missing"
+    cited = [scores[c["chunk_id"]] for c in raw["citations"] if c["chunk_id"] in scores]
+    return {"answer": answer, "lead": lead, "bucket": b, "shown": text,
+            "shape": [] if refused else shape_failures(raw["question"], text, cited, threshold, facts)}
+
+
+def run_keyed(settings, max_calls: int, limit: int | None) -> dict:
+    from fastapi.testclient import TestClient
+
+    from api.dependencies import get_settings
+    from api.main import create_app
+
+    keyless = {(r["set"], r["qid"]): r for r in load_jsonl(ROWS)}
+    if not keyless:
+        raise SystemExit("run the keyless grade first: the keyed grade reuses its rows")
+    serve = get_settings().serve  # the route's own settings object (cached), before the app reads it
+    serve.daily_llm_calls = max_calls
+    for field in ("rate_per_minute", "rate_per_day", "llm_per_minute", "llm_per_day", "llm_calls_per_client"):
+        setattr(serve, field, 10**6)  # one client asks everything; the daily cap above still bounds the cost
+    if not get_settings().llm_api_key:
+        raise SystemExit("GEMINI_API_KEY is not set in .env")
+
+    checks = {r["qid"]: r["must_contain"] for r in load_jsonl(CHECKS)}
+    todo = [("gold", g.qid, g.question, sorted(numbers(g.answer_hint)) + checks.get(g.qid, []), None)
+            for g in load_gold(GOLD) if not g.expect_refusal][:limit]
+    todo += [("walk", w["wid"], w["question"], w["must_contain"], w["expected"]) for w in load_jsonl(WALK)[:limit]]
+    done = {(r["set"], r["qid"]) for r in load_jsonl(KEYED)}
+    stopped = None
+    with TestClient(create_app()) as client:
+        for set_, qid, question, facts, expected in todo:
+            if (set_, qid) in done:
+                continue
+            raw = ask_route(client, question)
+            if "error" in raw:
+                stopped = f"{qid}: {raw['error']}"
+                break
+            with KEYED.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"set": set_, "qid": qid, "question": question, "facts": facts,
+                                     "expected": expected, **raw}, ensure_ascii=False) + "\n")
+
+    rows = []
+    for raw in load_jsonl(KEYED):
+        base = keyless.get((raw["set"], raw["qid"]), {})
+        scores = {c["chunk_id"]: c["score"] for c in base.get("scores", [])}
+        g = grade_keyed(raw, raw["facts"], scores, settings.generation.refusal_threshold)
+        if raw["set"] == "walk":
+            g["pass"] = walk_verdict(raw["expected"], raw["refused"], g["shown"], len(raw["citations"]),
+                                     g["bucket"])
+        rows.append({**raw, **g})
+    gold = [r for r in rows if r["set"] == "gold"]
+    walk = [r for r in rows if r["set"] == "walk"]
+    by_expected = Counter(r["expected"] for r in walk)
+    passed = Counter(r["expected"] for r in walk if r["pass"])
+    return {"gold": summarize(gold),
+            "walk": {**summarize(walk), "pass": sum(passed.values()), "of": len(walk),
+                     "by_expected": {e: f"{passed[e]}/{n}" for e, n in sorted(by_expected.items())}},
+            "escalated": sum(r["escalated"] for r in rows),
+            "llm_calls": sum((r["usage"] or {}).get("llm_calls", 0) for r in rows),
+            "stopped": stopped}
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--keyed", action="store_true", help="ask through the real route with the key (costs calls)")
+    ap.add_argument("--max-calls", type=int, default=300, help="provider requests allowed in this run")
     args = ap.parse_args(argv)
+
+    if args.keyed:
+        summary = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+        summary["keyed"] = run_keyed(load_settings(), args.max_calls, args.limit)
+        OUT.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(summary["keyed"], indent=2))
+        return 0
 
     settings = load_settings()
     settings.llm_api_key = None  # the quoted-answer path, whatever the environment holds

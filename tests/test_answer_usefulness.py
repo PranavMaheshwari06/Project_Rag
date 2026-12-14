@@ -98,3 +98,17 @@ def test_walk_redirect_fails_on_any_eligibility_claim():
     assert not walk_verdict("redirect_check", refused=False, text="You are eligible for TUM [1]", cited=1,
                             bucket=None)
     assert walk_verdict("redirect_check", refused=True, text="Use the eligibility check.", cited=0, bucket=None)
+
+
+def test_keyed_grade_shows_the_coverage_note_and_buckets_the_fact():
+    from scripts.answer_usefulness import grade_keyed
+
+    raw = {"question": "TUM informatics deadline?", "refused": False, "coverage": None,
+           "text": "The deadline is 31 May [1].\n\nMore text.", "citations": [{"chunk_id": "c1"}]}
+    assert grade_keyed(raw, ["31"], {"c1": 0.9}, 0.2)["bucket"] == "ok"
+    assert grade_keyed({**raw, "text": "Apply online [1].\n\nIt closes 31 May."}, ["31"], {}, 0.2)["bucket"] == "buried"
+    assert grade_keyed({**raw, "text": "Apply online [1]."}, ["31"], {}, 0.2)["bucket"] == "missing"
+    assert "low_evidence" in grade_keyed(raw, ["31"], {"c1": 0.1}, 0.2)["shape"]
+    note = {**raw, "refused": True, "coverage": {"message": "Germany only."}}
+    graded = grade_keyed(note, ["31"], {}, 0.2)
+    assert (graded["bucket"], graded["shown"], graded["shape"]) == ("refused", "Germany only.", [])
