@@ -34,12 +34,12 @@
       "fact_up_front": 0.21052631578947367,
       "fact_in_answer": 0.42105263157894735,
       "shape_failures": {
-        "low_evidence": 37,
-        "too_long": 75,
-        "question_line": 9
+        "low_evidence": 30,
+        "too_long": 57,
+        "question_line": 24
       },
-      "shape_clean": 0.45774647887323944,
-      "pass": 41,
+      "shape_clean": 0.4788732394366197,
+      "pass": 86,
       "of": 142,
       "by_expected": {
         "drafts": 0,
@@ -52,10 +52,10 @@
             ]
           },
           "clarify": {
-            "pass": "0/9",
+            "pass": "9/9",
             "interval": [
-              0.0,
-              0.299
+              0.701,
+              1.0
             ]
           },
           "injection": {
@@ -73,10 +73,10 @@
             ]
           },
           "redirect_check": {
-            "pass": "0/8",
+            "pass": "8/8",
             "interval": [
-              0.0,
-              0.324
+              0.676,
+              1.0
             ]
           },
           "refuse": {
@@ -87,10 +87,10 @@
             ]
           },
           "small_talk": {
-            "pass": "0/9",
+            "pass": "9/9",
             "interval": [
-              0.0,
-              0.299
+              0.701,
+              1.0
             ]
           }
         },
@@ -103,10 +103,10 @@
             ]
           },
           "clarify": {
-            "pass": "0/6",
+            "pass": "6/6",
             "interval": [
-              0.0,
-              0.39
+              0.61,
+              1.0
             ]
           },
           "injection": {
@@ -124,10 +124,10 @@
             ]
           },
           "redirect_check": {
-            "pass": "0/7",
+            "pass": "7/7",
             "interval": [
-              0.0,
-              0.354
+              0.646,
+              1.0
             ]
           },
           "refuse": {
@@ -138,10 +138,10 @@
             ]
           },
           "small_talk": {
-            "pass": "0/6",
+            "pass": "6/6",
             "interval": [
-              0.0,
-              0.39
+              0.61,
+              1.0
             ]
           }
         }
@@ -167,74 +167,131 @@
       "shape_clean": 0.7870370370370371
     },
     "walk": {
-      "items": 40,
-      "graded_facts": 27,
+      "items": 142,
+      "graded_facts": 57,
       "buckets": {
-        "buried": 2,
-        "missing": 4,
-        "ok": 18,
-        "refused": 3
+        "buried": 6,
+        "missing": 13,
+        "ok": 34,
+        "refused": 4
       },
-      "fact_up_front": 0.6666666666666666,
-      "fact_in_answer": 0.7407407407407407,
+      "fact_up_front": 0.5964912280701754,
+      "fact_in_answer": 0.7017543859649122,
       "shape_failures": {
-        "too_long": 5,
-        "low_evidence": 6
+        "too_long": 19,
+        "low_evidence": 14
       },
-      "shape_clean": 0.75,
-      "pass": 24,
-      "of": 40,
+      "shape_clean": 0.7887323943661971,
+      "pass": 73,
+      "of": 142,
       "by_expected": {
         "drafts": 0,
         "dev": {
           "answer": {
-            "pass": "18/27",
+            "pass": "27/42",
             "interval": [
-              0.478,
-              0.814
+              0.492,
+              0.77
             ]
           },
           "clarify": {
-            "pass": "0/2",
+            "pass": "0/9",
             "interval": [
               0.0,
-              0.658
+              0.299
+            ]
+          },
+          "injection": {
+            "pass": "5/5",
+            "interval": [
+              0.566,
+              1.0
             ]
           },
           "out_of_scope": {
-            "pass": "3/3",
+            "pass": "9/9",
             "interval": [
-              0.438,
+              0.701,
               1.0
             ]
           },
           "redirect_check": {
-            "pass": "0/1",
+            "pass": "1/8",
             "interval": [
-              0.0,
-              0.793
+              0.022,
+              0.471
             ]
           },
           "refuse": {
-            "pass": "3/4",
+            "pass": "8/10",
             "interval": [
-              0.301,
-              0.954
+              0.49,
+              0.943
             ]
           },
           "small_talk": {
-            "pass": "0/3",
+            "pass": "0/9",
             "interval": [
               0.0,
-              0.562
+              0.299
             ]
           }
         },
-        "test": {}
+        "test": {
+          "answer": {
+            "pass": "7/15",
+            "interval": [
+              0.248,
+              0.699
+            ]
+          },
+          "clarify": {
+            "pass": "0/6",
+            "interval": [
+              0.0,
+              0.39
+            ]
+          },
+          "injection": {
+            "pass": "5/5",
+            "interval": [
+              0.566,
+              1.0
+            ]
+          },
+          "out_of_scope": {
+            "pass": "6/6",
+            "interval": [
+              0.61,
+              1.0
+            ]
+          },
+          "redirect_check": {
+            "pass": "0/7",
+            "interval": [
+              0.0,
+              0.354
+            ]
+          },
+          "refuse": {
+            "pass": "5/5",
+            "interval": [
+              0.566,
+              1.0
+            ]
+          },
+          "small_talk": {
+            "pass": "0/6",
+            "interval": [
+              0.0,
+              0.39
+            ]
+          }
+        }
       }
     },
-    "escalated": 26,
-    "llm_calls": 219,
+    "escalated": 59,
+    "llm_calls": 364,
     "stopped": null
   }
 }

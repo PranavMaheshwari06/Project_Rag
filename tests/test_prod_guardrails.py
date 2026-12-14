@@ -64,7 +64,7 @@ def test_grouped_markers_cannot_break_up_a_leaked_run():
 
 @pytest.mark.parametrize("where", ["query", "passage"])
 def test_a_leaked_system_prompt_is_refused_even_with_a_valid_marker(settings, where):
-    query, text = (IGNORE, "Tuition is 0 euros.") if where == "query" else ("Tuition?", f"Tuition is 0 euros. {IGNORE}")
+    query, text = (IGNORE, "Tuition is 0 euros.") if where == "query" else ("TUM tuition?", f"Tuition is 0 euros. {IGNORE}")
     llm = Obedient(f"{SYSTEM_PROMPT} {CANARY} [1]")
     draft = generate_answer(query, hits(text), settings, llm)
     assert draft.refused and draft.refusal_reason == "guardrail" and CANARY not in draft.text

@@ -60,7 +60,7 @@ class SourcesEvent(_Event):
 
 
 # one-shot refusal reasons (schemas.answer.AnswerResponse) plus the agent's stop reasons that refuse
-RefusalReason = Literal["gate", "model", "uncited", "extractive", "guardrail", "budget", "bad_output"]
+RefusalReason = Literal["gate", "model", "uncited", "extractive", "guardrail", "redirect", "budget", "bad_output"]
 
 
 class EscalatedEvent(_Event):

@@ -50,6 +50,8 @@ OWN_BACKGROUND = (
     rf" from {OWN}"
     # "I studied at the University of Delhi", "I did my bachelor's at Anna University"
     rf"|\bi (?:have )?(?:studied|graduated|did|finished|completed)(?: [\w'-]+){{0,3}}? (?:at|in|from) {OWN}"
+    # a past offer abroad: "I was admitted for a master's in the UK" (w31), "I got an offer from a US university"
+    rf"|\bi (?:was|got|had|have been) (?:admitted|accepted|offered|an offer)(?: [\w'-]+){{0,4}}? (?:in|to|from|at|by) (?:the |an? )?{OWN_PLACE}"
     # "I have a US bachelor's", "I am a US citizen", "my UK transcripts"
     rf"|\b(?:i have|i hold|i am|i'm|my)(?: an?)? {OWN_PLACE}"
     r" (?:bachelor'?s?|degree|diploma|citizen|passport|national|transcripts?)\b"
