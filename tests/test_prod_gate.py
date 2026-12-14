@@ -94,7 +94,13 @@ def test_the_committed_floors_keep_every_source_and_a_perfect_eligibility_bar():
     assert {k for k in committed if not k.startswith("_")} == {
         check_gate.LIVE, "frontend/public/benchmark.json", "evaluation/results/refusal_calibration.json",
         "evaluation/results/agent_comparison.json", "evaluation/results/llm_refusal.json",
-        "evaluation/results/auto_refusal.json", "evaluation/results/coverage_probe.json"}
+        "evaluation/results/auto_refusal.json", "evaluation/results/coverage_probe.json",
+        "evaluation/results/answer_usefulness.json"}
+    usefulness = committed["evaluation/results/answer_usefulness.json"]
+    behaviours = ("answer", "clarify", "injection", "out_of_scope", "redirect_check", "refuse", "small_talk")
+    assert {f"keyless.walk.by_expected.{s}.{b}.rate" for s in ("dev", "test") for b in behaviours} <= set(usefulness)
+    assert {"keyless.gold.fact_up_front", "keyless.gold.fact_in_answer"} <= set(usefulness)
+    assert not any(k.startswith("keyed.") for k in usefulness)  # CI has no key: keyed numbers are recorded only
     live = committed[check_gate.LIVE]
     assert live["metrics.headline_agreement.rate"] == live["metrics.criterion_agreement.rate"] == {"min": 1.0}
     assert live["metrics.false_positive_headlines"] == {"max": 0}

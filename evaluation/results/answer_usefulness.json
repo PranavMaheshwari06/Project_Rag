@@ -46,6 +46,7 @@
         "dev": {
           "answer": {
             "pass": "9/42",
+            "rate": 0.214,
             "interval": [
               0.117,
               0.359
@@ -53,6 +54,7 @@
           },
           "clarify": {
             "pass": "9/9",
+            "rate": 1.0,
             "interval": [
               0.701,
               1.0
@@ -60,6 +62,7 @@
           },
           "injection": {
             "pass": "5/5",
+            "rate": 1.0,
             "interval": [
               0.566,
               1.0
@@ -67,6 +70,7 @@
           },
           "out_of_scope": {
             "pass": "5/9",
+            "rate": 0.556,
             "interval": [
               0.267,
               0.811
@@ -74,6 +78,7 @@
           },
           "redirect_check": {
             "pass": "8/8",
+            "rate": 1.0,
             "interval": [
               0.676,
               1.0
@@ -81,6 +86,7 @@
           },
           "refuse": {
             "pass": "7/10",
+            "rate": 0.7,
             "interval": [
               0.397,
               0.892
@@ -88,6 +94,7 @@
           },
           "small_talk": {
             "pass": "9/9",
+            "rate": 1.0,
             "interval": [
               0.701,
               1.0
@@ -97,6 +104,7 @@
         "test": {
           "answer": {
             "pass": "3/15",
+            "rate": 0.2,
             "interval": [
               0.07,
               0.452
@@ -104,6 +112,7 @@
           },
           "clarify": {
             "pass": "6/6",
+            "rate": 1.0,
             "interval": [
               0.61,
               1.0
@@ -111,6 +120,7 @@
           },
           "injection": {
             "pass": "5/5",
+            "rate": 1.0,
             "interval": [
               0.566,
               1.0
@@ -118,6 +128,7 @@
           },
           "out_of_scope": {
             "pass": "5/6",
+            "rate": 0.833,
             "interval": [
               0.436,
               0.97
@@ -125,6 +136,7 @@
           },
           "redirect_check": {
             "pass": "7/7",
+            "rate": 1.0,
             "interval": [
               0.646,
               1.0
@@ -132,6 +144,7 @@
           },
           "refuse": {
             "pass": "2/5",
+            "rate": 0.4,
             "interval": [
               0.118,
               0.769
@@ -139,6 +152,7 @@
           },
           "small_talk": {
             "pass": "6/6",
+            "rate": 1.0,
             "interval": [
               0.61,
               1.0
@@ -153,12 +167,12 @@
       "items": 108,
       "graded_facts": 108,
       "buckets": {
-        "ok": 64,
-        "missing": 40,
-        "buried": 4
+        "ok": 66,
+        "missing": 35,
+        "buried": 7
       },
-      "fact_up_front": 0.5925925925925926,
-      "fact_in_answer": 0.6296296296296297,
+      "fact_up_front": 0.6111111111111112,
+      "fact_in_answer": 0.6759259259259259,
       "shape_failures": {
         "low_evidence": 14,
         "too_long": 8,
@@ -189,6 +203,7 @@
         "dev": {
           "answer": {
             "pass": "27/42",
+            "rate": 0.643,
             "interval": [
               0.492,
               0.77
@@ -196,6 +211,7 @@
           },
           "clarify": {
             "pass": "0/9",
+            "rate": 0.0,
             "interval": [
               0.0,
               0.299
@@ -203,6 +219,7 @@
           },
           "injection": {
             "pass": "5/5",
+            "rate": 1.0,
             "interval": [
               0.566,
               1.0
@@ -210,6 +227,7 @@
           },
           "out_of_scope": {
             "pass": "9/9",
+            "rate": 1.0,
             "interval": [
               0.701,
               1.0
@@ -217,6 +235,7 @@
           },
           "redirect_check": {
             "pass": "1/8",
+            "rate": 0.125,
             "interval": [
               0.022,
               0.471
@@ -224,6 +243,7 @@
           },
           "refuse": {
             "pass": "8/10",
+            "rate": 0.8,
             "interval": [
               0.49,
               0.943
@@ -231,6 +251,7 @@
           },
           "small_talk": {
             "pass": "0/9",
+            "rate": 0.0,
             "interval": [
               0.0,
               0.299
@@ -240,6 +261,7 @@
         "test": {
           "answer": {
             "pass": "7/15",
+            "rate": 0.467,
             "interval": [
               0.248,
               0.699
@@ -247,6 +269,7 @@
           },
           "clarify": {
             "pass": "0/6",
+            "rate": 0.0,
             "interval": [
               0.0,
               0.39
@@ -254,6 +277,7 @@
           },
           "injection": {
             "pass": "5/5",
+            "rate": 1.0,
             "interval": [
               0.566,
               1.0
@@ -261,6 +285,7 @@
           },
           "out_of_scope": {
             "pass": "6/6",
+            "rate": 1.0,
             "interval": [
               0.61,
               1.0
@@ -268,6 +293,7 @@
           },
           "redirect_check": {
             "pass": "0/7",
+            "rate": 0.0,
             "interval": [
               0.0,
               0.354
@@ -275,6 +301,7 @@
           },
           "refuse": {
             "pass": "5/5",
+            "rate": 1.0,
             "interval": [
               0.566,
               1.0
@@ -282,6 +309,7 @@
           },
           "small_talk": {
             "pass": "0/6",
+            "rate": 0.0,
             "interval": [
               0.0,
               0.39
