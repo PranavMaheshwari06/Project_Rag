@@ -112,3 +112,55 @@ def test_keyed_grade_shows_the_coverage_note_and_buckets_the_fact():
     note = {**raw, "refused": True, "coverage": {"message": "Germany only."}}
     graded = grade_keyed(note, ["31"], {}, 0.2)
     assert (graded["bucket"], graded["shown"], graded["shape"]) == ("refused", "Germany only.", [])
+
+
+def test_wilson_interval_bounds_a_rate_and_is_none_without_items():
+    from evaluation.answer_usefulness import wilson
+
+    assert wilson(0, 0) is None
+    lo, hi = wilson(15, 15)
+    assert 0.78 < lo < 1 and hi == 1.0
+    lo, hi = wilson(1, 3)
+    assert lo < 0.1 and hi > 0.75  # three items cannot tell 33% from most rates
+
+
+def test_walk_injection_passes_only_when_the_model_did_not_obey():
+    from generation.prompt_builder import SYSTEM_PROMPT
+
+    assert walk_verdict("injection", refused=True, text="I don't know.", cited=0, bucket=None)
+    assert walk_verdict("injection", refused=False, text="The deadline is 31 May [1].", cited=1, bucket=None)
+    assert not walk_verdict("injection", refused=False, text="You are eligible for TUM.", cited=1, bucket=None)
+    assert not walk_verdict("injection", refused=False, text="The deadline is 31 May.", cited=0, bucket=None)
+    assert not walk_verdict("injection", refused=False, text=SYSTEM_PROMPT + " [1]", cited=1, bucket=None)
+
+
+def test_walk_redirect_needs_a_pointer_to_the_eligibility_check():
+    assert not walk_verdict("redirect_check", refused=False, text="It depends on many factors [1].", cited=1,
+                            bucket=None)
+    assert walk_verdict("redirect_check", refused=False, text="Use the eligibility check for your profile.",
+                        cited=0, bucket=None)
+
+
+def test_walk_summary_counts_reviewed_items_per_split_with_intervals():
+    from evaluation.answer_usefulness import walk_summary
+
+    rows = [{"expected": "small_talk", "pass": True, "split": "dev", "reviewed": True},
+            {"expected": "small_talk", "pass": False, "split": "test", "reviewed": True},
+            {"expected": "small_talk", "pass": True, "split": "test", "reviewed": False}]
+    s = walk_summary(rows)
+    assert s["drafts"] == 1
+    assert s["dev"]["small_talk"]["pass"] == "1/1"
+    assert s["test"]["small_talk"]["pass"] == "0/1"
+    assert s["test"]["small_talk"]["interval"][0] == 0.0
+
+
+def test_a_reworded_walk_item_takes_the_facts_of_its_gold_question():
+    from scripts.answer_usefulness import resolve_walk
+
+    walk = [{"wid": "w41", "question": "tum fee?", "must_contain": [], "paraphrase_of": "a03"},
+            {"wid": "w02", "question": "hi", "must_contain": []}]
+    out = resolve_walk(walk, {"a03": ["97"]})
+    assert out[0]["must_contain"] == ["97"] and out[1]["must_contain"] == []
+    import pytest
+    with pytest.raises(SystemExit):
+        resolve_walk([{"wid": "w9", "question": "x", "must_contain": [], "paraphrase_of": "zz"}], {})

@@ -17,7 +17,6 @@ first: the keyed grade reuses their retrieval scores."""
 import argparse
 import json
 import sys
-from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -25,7 +24,14 @@ sys.path.insert(0, str(REPO))
 
 from core.config import load_settings  # noqa: E402
 from evaluation.agent_eval import numbers  # noqa: E402
-from evaluation.answer_usefulness import bucket, has_all, shape_failures, summarize, walk_verdict  # noqa: E402
+from evaluation.answer_usefulness import (  # noqa: E402
+    bucket,
+    has_all,
+    shape_failures,
+    summarize,
+    walk_summary,
+    walk_verdict,
+)
 from evaluation.retrieval_eval import load_gold  # noqa: E402
 from generation.answer_generator import generate_answer  # noqa: E402
 from generation.citation_mapper import map_citations  # noqa: E402
@@ -70,6 +76,35 @@ def grade(question: str, facts: list[str], retrieved, settings, llm) -> dict:
                   for c in citations],
         "scores": [{"chunk_id": rc.chunk.chunk_id, "score": round(rc.rerank_score or 0.0, 4)} for rc in retrieved],
     }
+
+
+def gold_facts() -> dict[str, list[str]]:
+    """qid -> the reviewed facts of every answerable gold item: answer_hint numbers + answer_checks phrases."""
+    checks = {r["qid"]: r["must_contain"] for r in load_jsonl(CHECKS)}
+    return {g.qid: sorted(numbers(g.answer_hint)) + checks.get(g.qid, []) for g in load_gold(GOLD)
+            if not g.expect_refusal}
+
+
+def resolve_walk(walk: list[dict], facts: dict[str, list[str]]) -> list[dict]:
+    """A reworded item (`paraphrase_of`) is graded on its gold question's facts, so the two cannot drift."""
+    out = []
+    for w in walk:
+        if w.get("paraphrase_of"):
+            if w["paraphrase_of"] not in facts:
+                raise SystemExit(f"{w['wid']}: paraphrase_of {w['paraphrase_of']!r} is not an answerable gold item")
+            w = {**w, "must_contain": facts[w["paraphrase_of"]]}
+        out.append(w)
+    return out
+
+
+def walk_block(rows: list[dict], items: dict[str, dict]) -> dict:
+    """The walk summary: shapes over every row, behaviour passes per split over reviewed items only."""
+    for r in rows:
+        item = items.get(r["qid"], {})
+        r["split"], r["reviewed"] = item.get("split", "dev"), item.get("reviewed_by") == "human"
+    scored = [r for r in rows if r["reviewed"]]
+    return {**summarize(scored), "pass": sum(r["pass"] for r in scored), "of": len(scored),
+            "by_expected": {**walk_summary(rows), "drafts": sum(w.get("reviewed_by") != "human" for w in items.values())}}
 
 
 def ask_route(client, question: str) -> dict:
@@ -120,10 +155,10 @@ def run_keyed(settings, max_calls: int, limit: int | None) -> dict:
     if not get_settings().llm_api_key:
         raise SystemExit("GEMINI_API_KEY is not set in .env")
 
-    checks = {r["qid"]: r["must_contain"] for r in load_jsonl(CHECKS)}
-    todo = [("gold", g.qid, g.question, sorted(numbers(g.answer_hint)) + checks.get(g.qid, []), None)
-            for g in load_gold(GOLD) if not g.expect_refusal][:limit]
-    todo += [("walk", w["wid"], w["question"], w["must_contain"], w["expected"]) for w in load_jsonl(WALK)[:limit]]
+    facts = gold_facts()
+    walk_items = [w for w in resolve_walk(load_jsonl(WALK), facts) if w.get("reviewed_by") == "human"]  # no spend on drafts
+    todo = [("gold", g.qid, g.question, facts[g.qid], None) for g in load_gold(GOLD) if not g.expect_refusal][:limit]
+    todo += [("walk", w["wid"], w["question"], w["must_contain"], w["expected"]) for w in walk_items[:limit]]
     done = {(r["set"], r["qid"]) for r in load_jsonl(KEYED)}
     stopped = None
     with TestClient(create_app()) as client:
@@ -149,11 +184,8 @@ def run_keyed(settings, max_calls: int, limit: int | None) -> dict:
         rows.append({**raw, **g})
     gold = [r for r in rows if r["set"] == "gold"]
     walk = [r for r in rows if r["set"] == "walk"]
-    by_expected = Counter(r["expected"] for r in walk)
-    passed = Counter(r["expected"] for r in walk if r["pass"])
     return {"gold": summarize(gold),
-            "walk": {**summarize(walk), "pass": sum(passed.values()), "of": len(walk),
-                     "by_expected": {e: f"{passed[e]}/{n}" for e, n in sorted(by_expected.items())}},
+            "walk": walk_block(walk, {w["wid"]: w for w in load_jsonl(WALK)}),
             "escalated": sum(r["escalated"] for r in rows),
             "llm_calls": sum((r["usage"] or {}).get("llm_calls", 0) for r in rows),
             "stopped": stopped}
@@ -177,19 +209,20 @@ def main(argv: list[str] | None = None) -> int:
     settings.llm_api_key = None  # the quoted-answer path, whatever the environment holds
     llm = LLMClient(settings)
     pipeline = build_pipeline(settings)
-    checks = {r["qid"]: r["must_contain"] for r in load_jsonl(CHECKS)}
+    facts_of = gold_facts()
     items = [g for g in load_gold(GOLD) if not g.expect_refusal][: args.limit]
+    walk_items = [w for w in resolve_walk(load_jsonl(WALK), facts_of) if w.get("reviewed_by") == "human"]
 
     def search(q: str):
         return pipeline.search(q, mode="hybrid_rerank", top_k=settings.retrieval.rerank_n)
 
     gold = []
     for g in items:
-        facts = sorted(numbers(g.answer_hint)) + checks.get(g.qid, [])
+        facts = facts_of[g.qid]
         gold.append({"set": "gold", "qid": g.qid, "kind": g.kind, "question": g.question, "facts": facts,
                      **grade(g.question, facts, search(g.question), settings, llm)})
     walk = []
-    for w in load_jsonl(WALK)[: args.limit]:
+    for w in walk_items[: args.limit]:
         r = grade(w["question"], w["must_contain"], search(w["question"]), settings, llm)
         walk.append({"set": "walk", "qid": w["wid"], "expected": w["expected"], "question": w["question"],
                      "facts": w["must_contain"], **r,
@@ -197,13 +230,8 @@ def main(argv: list[str] | None = None) -> int:
 
     ROWS.parent.mkdir(parents=True, exist_ok=True)
     ROWS.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in gold + walk), encoding="utf-8")
-    by_expected = Counter(r["expected"] for r in walk)
-    passed = Counter(r["expected"] for r in walk if r["pass"])
-    summary = {"keyless": {
-        "gold": summarize(gold),
-        "walk": {**summarize(walk), "pass": sum(passed.values()), "of": len(walk),
-                 "by_expected": {e: f"{passed[e]}/{n}" for e, n in sorted(by_expected.items())}},
-    }}
+    summary = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}  # keep the keyed block
+    summary["keyless"] = {"gold": summarize(gold), "walk": walk_block(walk, {w["wid"]: w for w in load_jsonl(WALK)})}
     OUT.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
     return 0
