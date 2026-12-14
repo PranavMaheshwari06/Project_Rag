@@ -109,7 +109,8 @@ is about the student's own case, since it costs the agent's calls. Otherwise:
   `true`, `text` is the refusal sentence and `citations` is empty.
 - `refusal_reason`: `gate` (no passage scored high enough), `model` (the model said the evidence does not answer
   it), `uncited` (no valid citation after one repair), `guardrail` (the answer repeated the system prompt),
-  `extractive` (no LLM configured, and no sentence matched or the question is clearly outside coverage);
+  `extractive` (no LLM configured, and no sentence matched or the question is clearly outside coverage),
+  `redirect` (a chance or eligibility question: fixed text pointing to the eligibility check, no model call);
   agent only: `budget` (no answer within 6 calls),
   `bad_output` (two unreadable replies in a row).
 - `cached: true` means this answer came from the in-memory cache, with no retrieval or LLM call of its own

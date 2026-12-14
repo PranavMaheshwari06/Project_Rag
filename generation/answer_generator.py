@@ -16,6 +16,7 @@ from generation.llm_client import LLMClient
 from generation.citation_mapper import map_citations
 from generation.coverage import clear_scope
 from generation.prompt_builder import REFUSAL_TEXT, REPAIR_CITE, SYSTEM_PROMPT, build_messages, leaks_prompt
+from generation.conversation import OFF_TOPIC, conversation_reply, off_topic
 from schemas.answer import Scope
 from schemas.common import Chunk, RetrievedChunk
 
@@ -37,14 +38,15 @@ STOPWORDS = frozenset(
 # uncited: no valid marker after the one repair |
 # extractive: the no-LLM fallback found no sentence, or the question is plainly outside what is covered |
 # guardrail: the answer repeats the system prompt (an injection got through)
-RefusalReason = Literal["gate", "model", "uncited", "extractive", "guardrail"]
+# redirect: a chance or eligibility question, sent to the eligibility check (generation.conversation)
+RefusalReason = Literal["gate", "model", "uncited", "extractive", "guardrail", "redirect"]
 
 
 @dataclass
 class AnswerDraft:
     text: str
     refused: bool
-    mode: str  # "llm" | "extractive" | "refusal"
+    mode: str  # "llm" | "extractive" | "refusal" | "conversation"
     evidence: list[Chunk] = field(default_factory=list)
     refusal_reason: RefusalReason | None = None
     scope: Scope | None = None  # set only when the no-LLM path refused for it
@@ -100,10 +102,17 @@ def _extractive_answer(query: str, evidence: list[Chunk], max_sentences: int) ->
 
 def generate_answer(query: str, retrieved: list[RetrievedChunk], settings: Settings,
                     llm: LLMClient, pasted: Chunk | None = None) -> AnswerDraft:
+    if pasted is None and (reply := conversation_reply(query)):  # fixed text: no evidence, no model call
+        # a redirect declines to estimate chances, so it counts as a refusal and is never escalated
+        return AnswerDraft(text=reply[1], refused=reply[0] == "redirect", mode="conversation",
+                           refusal_reason="redirect" if reply[0] == "redirect" else None)
     threshold = settings.generation.refusal_threshold
     passed = bool(retrieved) and (retrieved[0].rerank_score or 0.0) >= threshold
     if not passed and pasted is None:
-        return _refusal("gate", None if llm.available else clear_scope(query))  # the wide rule may not know the name
+        draft = _refusal("gate", None if llm.available else clear_scope(query))
+        if off_topic(query):  # still refused: only the wording points to what is covered
+            draft.text = OFF_TOPIC
+        return draft  # the wide rule may not know the name
 
     # passages that fail the gate are never evidence. The gate says nothing about pasted text, so a paste is not
     # refused by it: it then stands alone, and otherwise comes after the official passages

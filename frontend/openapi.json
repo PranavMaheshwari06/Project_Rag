@@ -78,6 +78,7 @@
                   "uncited",
                   "extractive",
                   "guardrail",
+                  "redirect",
                   "budget",
                   "bad_output"
                 ],
@@ -222,7 +223,8 @@
                   "model",
                   "uncited",
                   "extractive",
-                  "guardrail"
+                  "guardrail",
+                  "redirect"
                 ],
                 "type": "string"
               },
@@ -806,6 +808,7 @@
                   "uncited",
                   "extractive",
                   "guardrail",
+                  "redirect",
                   "budget",
                   "bad_output"
                 ],

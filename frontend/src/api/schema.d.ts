@@ -210,7 +210,7 @@ export interface components {
             citations: components["schemas"]["Citation"][];
             coverage: components["schemas"]["CoverageNote"] | null;
             /** Refusal Reason */
-            refusal_reason: ("gate" | "model" | "uncited" | "extractive" | "guardrail" | "budget" | "bad_output") | null;
+            refusal_reason: ("gate" | "model" | "uncited" | "extractive" | "guardrail" | "redirect" | "budget" | "bad_output") | null;
             /** Refused */
             refused: boolean;
             /** Text */
@@ -251,7 +251,7 @@ export interface components {
             /** Query */
             query: string;
             /** Refusal Reason */
-            refusal_reason?: ("gate" | "model" | "uncited" | "extractive" | "guardrail") | null;
+            refusal_reason?: ("gate" | "model" | "uncited" | "extractive" | "guardrail" | "redirect") | null;
             /** Refused */
             refused: boolean;
             /** Request Id */
@@ -439,7 +439,7 @@ export interface components {
         /** EscalatedEvent */
         EscalatedEvent: {
             /** Refusal Reason */
-            refusal_reason: ("gate" | "model" | "uncited" | "extractive" | "guardrail" | "budget" | "bad_output") | null;
+            refusal_reason: ("gate" | "model" | "uncited" | "extractive" | "guardrail" | "redirect" | "budget" | "bad_output") | null;
         };
         /** Feedback */
         Feedback: {

@@ -258,3 +258,12 @@ def test_the_answer_route_sends_the_pointer_without_a_model(monkeypatch):
     body = TestClient(app).post("/answer", json={"query": "msc fees at university of hamburg"}).json()
     assert body["refused"] and body["coverage"]["scope"] == "uncovered_university" and body["citations"] == []
     assert body["answer"] == body["coverage"]["message"]
+
+
+def test_w31_a_past_offer_abroad_is_not_the_destination():
+    q = "I was admitted for a master's in the UK but declined, can I reuse my IELTS?"
+    assert clear_scope(q) is None and detect_scope(q) is None
+    assert detect_scope("I got an offer from a UK university, does TUM accept my IELTS?") is None
+    # the other side: the country as the goal is still another country
+    assert detect_scope("masters in AI in UK deadlines") == "other_country"
+    assert clear_scope("what do I need to study in the UK for a master's") == "other_country"

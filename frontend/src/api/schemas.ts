@@ -7,7 +7,7 @@ import type { components } from './schema'
 
 type S = components['schemas']
 
-const refusalReason = z.nullable(z.enum(['gate', 'model', 'uncited', 'extractive', 'guardrail', 'budget', 'bad_output']))
+const refusalReason = z.nullable(z.enum(['gate', 'model', 'uncited', 'extractive', 'guardrail', 'redirect', 'budget', 'bad_output']))
 
 export const readiness = z.object({
   ready: z.boolean(),
