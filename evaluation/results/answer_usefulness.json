@@ -41,15 +41,55 @@
         "off_topic": 3
       },
       "shape_clean": 0.375,
-      "pass": 9,
+      "pass": 8,
       "of": 40,
       "by_expected": {
-        "answer": "4/27",
-        "clarify": "0/2",
-        "out_of_scope": "1/3",
-        "redirect_check": "1/1",
-        "refuse": "3/4",
-        "small_talk": "0/3"
+        "drafts": 102,
+        "dev": {
+          "answer": {
+            "pass": "4/27",
+            "interval": [
+              0.059,
+              0.325
+            ]
+          },
+          "clarify": {
+            "pass": "0/2",
+            "interval": [
+              0.0,
+              0.658
+            ]
+          },
+          "out_of_scope": {
+            "pass": "1/3",
+            "interval": [
+              0.061,
+              0.792
+            ]
+          },
+          "redirect_check": {
+            "pass": "0/1",
+            "interval": [
+              0.0,
+              0.793
+            ]
+          },
+          "refuse": {
+            "pass": "3/4",
+            "interval": [
+              0.301,
+              0.954
+            ]
+          },
+          "small_talk": {
+            "pass": "0/3",
+            "interval": [
+              0.0,
+              0.562
+            ]
+          }
+        },
+        "test": {}
       }
     }
   },
@@ -92,12 +132,52 @@
       "pass": 14,
       "of": 40,
       "by_expected": {
-        "answer": "8/27",
-        "clarify": "0/2",
-        "out_of_scope": "3/3",
-        "redirect_check": "0/1",
-        "refuse": "3/4",
-        "small_talk": "0/3"
+        "drafts": 102,
+        "dev": {
+          "answer": {
+            "pass": "8/27",
+            "interval": [
+              0.159,
+              0.485
+            ]
+          },
+          "clarify": {
+            "pass": "0/2",
+            "interval": [
+              0.0,
+              0.658
+            ]
+          },
+          "out_of_scope": {
+            "pass": "3/3",
+            "interval": [
+              0.438,
+              1.0
+            ]
+          },
+          "redirect_check": {
+            "pass": "0/1",
+            "interval": [
+              0.0,
+              0.793
+            ]
+          },
+          "refuse": {
+            "pass": "3/4",
+            "interval": [
+              0.301,
+              0.954
+            ]
+          },
+          "small_talk": {
+            "pass": "0/3",
+            "interval": [
+              0.0,
+              0.562
+            ]
+          }
+        },
+        "test": {}
       }
     },
     "escalated": 26,
