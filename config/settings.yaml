@@ -35,7 +35,7 @@ retrieval:
   bm25_top_k: 20
   rrf_k: 60
   rerank_n: 15
-  final_top_k: 5
+  final_top_k: 6
   max_chunks_per_doc: 2      # reranked result: at most this many chunks from one page, so a second page gets in
 
 models:
@@ -52,7 +52,7 @@ extraction:
 
 generation:
   refusal_threshold: 0.20149040532450285  # calibrated; see evaluation/results/
-  max_evidence_chunks: 4
+  max_evidence_chunks: 6       # funnel 2026-12-16: 4 -> 6 puts 15 more gold items' facts in the evidence, none lost
   max_sentences_per_chunk: 3
 
 evaluation:
