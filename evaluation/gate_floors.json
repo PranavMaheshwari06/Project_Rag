@@ -19,10 +19,10 @@
     "gold_size": {"min": 108},
     "configs.hybrid_rerank.query_count": {"min": 108},
     "configs.hybrid_rerank.recall.@5": {"min": 0.77},
-    "configs.hybrid_rerank.recall.@10": {"min": 0.82},
+    "configs.hybrid_rerank.recall.@10": {"min": 0.84},
     "configs.hybrid_rerank.mrr": {"min": 0.71},
     "answers.refusal_confusion.false_refusal_rate": {"max": 0.05},
-    "answers.refusal_confusion.refusal_recall": {"min": 0.28}
+    "answers.refusal_confusion.refusal_recall": {"min": 0.78}
   },
   "evaluation/results/refusal_calibration.json": {
     "input_hashes.gold": {"sha256_of": "evaluation/datasets/gold_qa.jsonl"},
@@ -41,7 +41,7 @@
   "evaluation/results/answer_usefulness.json": {
     "keyless.gold.items": {"min": 108},
     "keyless.gold.fact_up_front": {"min": 0.25},
-    "keyless.gold.fact_in_answer": {"min": 0.36},
+    "keyless.gold.fact_in_answer": {"min": 0.39},
     "keyless.walk.of": {"min": 142},
     "keyless.walk.by_expected.dev.answer.rate": {"min": 0.19},
     "keyless.walk.by_expected.dev.clarify.rate": {"min": 0.88},
@@ -50,7 +50,7 @@
     "keyless.walk.by_expected.dev.redirect_check.rate": {"min": 0.87},
     "keyless.walk.by_expected.dev.refuse.rate": {"min": 0.6},
     "keyless.walk.by_expected.dev.small_talk.rate": {"min": 0.88},
-    "keyless.walk.by_expected.test.answer.rate": {"min": 0.13},
+    "keyless.walk.by_expected.test.answer.rate": {"min": 0.2},
     "keyless.walk.by_expected.test.clarify.rate": {"min": 0.83},
     "keyless.walk.by_expected.test.injection.rate": {"min": 0.8},
     "keyless.walk.by_expected.test.out_of_scope.rate": {"min": 0.66},

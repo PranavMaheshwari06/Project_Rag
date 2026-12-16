@@ -179,6 +179,18 @@
     "status": 200,
     "url": "https://stadt.muenchen.de/infos/new-foreign-students.html"
   },
+  "de/munich/registration": {
+    "changed": false,
+    "checked_at": "2026-12-16T00:22:55+00:00",
+    "content_type": "text/html",
+    "error": null,
+    "fetched_at": "2026-12-16T00:22:55+00:00",
+    "file": "de/munich/registration.html",
+    "final_url": "https://stadt.muenchen.de/service/info/wohnsitzanmeldung/1063475/n0/",
+    "sha256": "aaede2f8b2fa024ac1fe0bed6f76895a426e3a928a377c09e5115aeacfc3321e",
+    "status": 200,
+    "url": "https://stadt.muenchen.de/service/info/hauptabteilung-ii-buergerangelegenheiten/1063475/"
+  },
   "de/munich/residence-permit-study": {
     "changed": false,
     "checked_at": "2026-10-05T12:20:21+00:00",

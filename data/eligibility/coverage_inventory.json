@@ -2,14 +2,14 @@
   "schema_version": "rule-inventory-v1",
   "created_on": "2026-10-27",
   "baseline_commit": "b85ae75",
-  "baseline_refreshed_on": "2026-11-30",
+  "baseline_refreshed_on": "2026-12-16",
   "status": "accepted",
   "author": "model_assisted",
   "reviewed_by": "human",
   "scope": "Step 0 coverage inventory only; no executable eligibility rules or measured eligibility coverage.",
   "hash_method": "sha256; files are raw bytes; record hashes use original record JSON with sorted keys, compact separators and UTF-8 ensure_ascii=False; text hashes use cleaned source UTF-8.",
   "baseline_inputs": {
-    "config/settings.yaml": "8de0fe3455f38d28e0243285665be4904f009854935dbe0b0f82a7ccabcc8813",
+    "config/settings.yaml": "884d75aad6548055be15963d0c1c555cb527faef4dc8e914cf2ef117db7b02a5",
     "data/audit/second_pass_audit.json": "1380635bf248f8087012260c785823a3a720dfebdc30ffa6195174f6d818c096",
     "data/checked/kit-m-sc-computational-and-data-science.json": "b5bf8372c3e1988d3b3d383cdce04f3c7455270036d38234abb3c2f7adc17161",
     "data/checked/kit-m-sc-computer-science.json": "fe21342cf7d081c1bd0bbb1afe13af1cdac4398f40072cd42e5e96dfb3d49779",
@@ -51,13 +51,13 @@
     "data/verified/tum-m-sc-informatics.json": "f12889d8b0d808599e219261cc85e0f45f2616d37ccf22440855e1803999f5fb",
     "data/verified/university-of-stuttgart-m-sc-computer-science.json": "e9c0e7d2c49f1e64eebb43affa7d5338d1beaa8751af1fd4fbd5b16fb45f82bb",
     "evaluation/datasets/README.md": "56289e296f3a00c50787c57f6af29bdf606ab851a6ab8ca616325f8397c1b7bb",
-    "evaluation/datasets/gold_qa.jsonl": "9ac2d58c61516753fdddd47c4f60ebb9825b2619dd18f41b0751b0b0dfd200eb",
+    "evaluation/datasets/gold_qa.jsonl": "210a207f616d737dd337cab5cd3efdce4d895905097ad0e5cccd960e357c6d89",
     "evaluation/datasets/gold_review.md": "f4a5b2c31b69232a99d136dfef3c8b2beaabc56f31396c69c4f722b6c86242b3",
-    "evaluation/results/refusal_calibration.json": "04ac845fee5aa9f07b3c062b6d6b125196ee357e8f98a1db543f7973266a1bfa",
+    "evaluation/results/refusal_calibration.json": "3781612fe14cc949684ead5f0c86e3898d6b0484e96ba4b22447ecbd67dcf4c7",
     "extraction/schemas.py": "8e7930917a10c83895e727b15f8d49448b5a54d1e8a2b83c9fab2d524ae1af65",
-    "frontend/public/benchmark.json": "1fa85d64066aef45a9be885269f8a555e33cdb1c65c518f86c16ae72698be0d8",
-    "sources/manifest.json": "20f8e6191a8836e6e78c3ad08b7ca334988c2b6ab7bfa46115f1bf5f0d9b4014",
-    "sources/registry.yaml": "e9638bdefd8e65238a87e32310afca0459340db34531d87265291294c2dd9f00"
+    "frontend/public/benchmark.json": "481735092997f64049879f8c1f403fd4b6130ce841554008e700d9a25fc3197c",
+    "sources/manifest.json": "b091f232f2cc9f929feb5cf77f8e06dfda0ca734f3d4a95ee27389052b98d22e",
+    "sources/registry.yaml": "849bebb62d56d0c243f214dff821b8cb01f7c4d5a5256d43ab35c067fdaf8a50"
   },
   "sources": {
     "de/kit/cds-msc/programme": {

@@ -34,7 +34,7 @@ retrieval:
   dense_top_k: 20
   bm25_top_k: 20
   rrf_k: 60
-  rerank_n: 10
+  rerank_n: 15
   final_top_k: 5
 
 models:

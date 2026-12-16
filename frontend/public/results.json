@@ -34,42 +34,42 @@
     "modes": [
       {
         "name": "vector",
-        "recall_at_5": 0.748,
+        "recall_at_5": 0.744,
         "recall_at_5_ci": [
-          0.677,
-          0.818
+          0.673,
+          0.815
         ],
-        "latency_p50_ms": 22.4,
+        "latency_p50_ms": 15.0,
         "query_count": 108
       },
       {
         "name": "bm25",
-        "recall_at_5": 0.693,
+        "recall_at_5": 0.679,
         "recall_at_5_ci": [
-          0.617,
-          0.772
+          0.603,
+          0.758
         ],
-        "latency_p50_ms": 2.9,
+        "latency_p50_ms": 1.6,
         "query_count": 108
       },
       {
         "name": "hybrid",
-        "recall_at_5": 0.748,
+        "recall_at_5": 0.744,
         "recall_at_5_ci": [
-          0.676,
-          0.819
+          0.674,
+          0.815
         ],
-        "latency_p50_ms": 25.0,
+        "latency_p50_ms": 18.3,
         "query_count": 108
       },
       {
         "name": "hybrid_rerank",
-        "recall_at_5": 0.801,
+        "recall_at_5": 0.785,
         "recall_at_5_ci": [
-          0.731,
-          0.861
+          0.718,
+          0.847
         ],
-        "latency_p50_ms": 2868.7,
+        "latency_p50_ms": 3746.0,
         "query_count": 108
       }
     ]

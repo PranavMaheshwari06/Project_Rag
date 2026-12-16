@@ -1,6 +1,7 @@
 """End-to-end: real ingestion -> real indexes -> grounded answer with working
 citations, and an explicit refusal for a question the corpus can't answer."""
 
+from generation.conversation import OFF_TOPIC
 from generation.prompt_builder import REFUSAL_TEXT
 
 
@@ -32,7 +33,7 @@ def test_refuses_out_of_corpus_question(client):
     body = resp.json()
 
     assert body["refused"] is True
-    assert body["answer"] == REFUSAL_TEXT
+    assert body["answer"] == OFF_TOPIC  # off-topic wording points to what is covered (#114)
     assert body["citations"] == []
     assert body["mode"] == "refusal"
 
