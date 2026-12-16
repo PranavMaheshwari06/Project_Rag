@@ -56,6 +56,9 @@ eval-parse:
 ablation:
 	$(PY) scripts/run_ablation.py
 
+funnel:  # where retrieval loses the reviewed facts; local, no key
+	$(PY) scripts/retrieval_funnel.py $(ARGS)
+
 eval-eligibility:
 	$(PY) scripts/eval_eligibility.py $(ARGS)
 
@@ -103,4 +106,4 @@ fmt:
 up:
 	docker compose up --build
 
-.PHONY: venv install crawl ingest index extract review eval ablation compare-agent eval-llm-refusal eval-parse eval-eligibility eligibility parse-profile validate-rule-inventory openapi transcripts ui-contract gate test run fmt up
+.PHONY: venv install crawl ingest index extract review eval ablation funnel compare-agent eval-llm-refusal eval-parse eval-eligibility eligibility parse-profile validate-rule-inventory openapi transcripts ui-contract gate test run fmt up
