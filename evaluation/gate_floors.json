@@ -18,9 +18,9 @@
     "settings_snapshot.refusal_threshold": {"equals_setting": "generation.refusal_threshold"},
     "gold_size": {"min": 108},
     "configs.hybrid_rerank.query_count": {"min": 108},
-    "configs.hybrid_rerank.recall.@5": {"min": 0.77},
-    "configs.hybrid_rerank.recall.@10": {"min": 0.84},
-    "configs.hybrid_rerank.mrr": {"min": 0.71},
+    "configs.hybrid_rerank.recall.@5": {"min": 0.85},
+    "configs.hybrid_rerank.recall.@10": {"min": 0.93},
+    "configs.hybrid_rerank.mrr": {"min": 0.82},
     "answers.refusal_confusion.false_refusal_rate": {"max": 0.05},
     "answers.refusal_confusion.refusal_recall": {"min": 0.78}
   },
@@ -40,8 +40,8 @@
   },
   "evaluation/results/answer_usefulness.json": {
     "keyless.gold.items": {"min": 108},
-    "keyless.gold.fact_up_front": {"min": 0.25},
-    "keyless.gold.fact_in_answer": {"min": 0.39},
+    "keyless.gold.fact_up_front": {"min": 0.26},
+    "keyless.gold.fact_in_answer": {"min": 0.48},
     "keyless.walk.of": {"min": 142},
     "keyless.walk.by_expected.dev.answer.rate": {"min": 0.19},
     "keyless.walk.by_expected.dev.clarify.rate": {"min": 0.88},
@@ -73,5 +73,9 @@
     "answerable.refusal_rate": {"max": 0.22},
     "expected_refusals.n": {"min": 14},
     "expected_refusals.answered_anyway": {"max": 1}
+  },
+  "evaluation/results/retrieval_funnel.json": {
+    "gold.items": {"min": 108},
+    "gold.facts_in_evidence": {"min": 82}
   }
 }

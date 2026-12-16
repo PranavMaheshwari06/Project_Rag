@@ -4,52 +4,52 @@
       "items": 108,
       "graded_facts": 108,
       "buckets": {
-        "composition_miss": 22,
-        "buried": 16,
-        "selection_miss": 17,
-        "ok": 29,
-        "retrieval_miss": 20,
-        "refused": 4
+        "buried": 24,
+        "ok": 38,
+        "composition_miss": 29,
+        "refused": 3,
+        "retrieval_miss": 11,
+        "selection_miss": 3
       },
-      "fact_up_front": 0.26851851851851855,
-      "fact_in_answer": 0.4166666666666667,
+      "fact_up_front": 0.35185185185185186,
+      "fact_in_answer": 0.5740740740740741,
       "shape_failures": {
-        "too_long": 104,
-        "question_line": 16,
-        "low_evidence": 32
+        "low_evidence": 66,
+        "too_long": 105,
+        "question_line": 27
       },
-      "shape_clean": 0.037037037037037035
+      "shape_clean": 0.027777777777777776
     },
     "walk": {
       "items": 142,
       "graded_facts": 57,
       "buckets": {
+        "refused": 7,
+        "retrieval_miss": 4,
+        "buried": 15,
+        "ok": 17,
         "composition_miss": 11,
-        "buried": 14,
-        "selection_miss": 4,
-        "ok": 13,
-        "retrieval_miss": 5,
-        "refused": 10
+        "selection_miss": 3
       },
-      "fact_up_front": 0.22807017543859648,
-      "fact_in_answer": 0.47368421052631576,
+      "fact_up_front": 0.2982456140350877,
+      "fact_in_answer": 0.5614035087719298,
       "shape_failures": {
-        "low_evidence": 26,
-        "too_long": 57,
-        "question_line": 23
+        "low_evidence": 44,
+        "question_line": 28,
+        "too_long": 62
       },
-      "shape_clean": 0.4859154929577465,
-      "pass": 87,
+      "shape_clean": 0.4507042253521127,
+      "pass": 93,
       "of": 142,
       "by_expected": {
         "drafts": 0,
         "dev": {
           "answer": {
-            "pass": "9/42",
-            "rate": 0.214,
+            "pass": "14/42",
+            "rate": 0.333,
             "interval": [
-              0.117,
-              0.359
+              0.21,
+              0.484
             ]
           },
           "clarify": {
@@ -85,11 +85,11 @@
             ]
           },
           "refuse": {
-            "pass": "7/10",
-            "rate": 0.7,
+            "pass": "8/10",
+            "rate": 0.8,
             "interval": [
-              0.397,
-              0.892
+              0.49,
+              0.943
             ]
           },
           "small_talk": {
@@ -103,11 +103,11 @@
         },
         "test": {
           "answer": {
-            "pass": "4/15",
-            "rate": 0.267,
+            "pass": "3/15",
+            "rate": 0.2,
             "interval": [
-              0.109,
-              0.52
+              0.07,
+              0.452
             ]
           },
           "clarify": {
@@ -143,11 +143,11 @@
             ]
           },
           "refuse": {
-            "pass": "2/5",
-            "rate": 0.4,
+            "pass": "3/5",
+            "rate": 0.6,
             "interval": [
-              0.118,
-              0.769
+              0.231,
+              0.882
             ]
           },
           "small_talk": {

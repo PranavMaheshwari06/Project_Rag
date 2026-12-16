@@ -9,7 +9,7 @@
   "scope": "Step 0 coverage inventory only; no executable eligibility rules or measured eligibility coverage.",
   "hash_method": "sha256; files are raw bytes; record hashes use original record JSON with sorted keys, compact separators and UTF-8 ensure_ascii=False; text hashes use cleaned source UTF-8.",
   "baseline_inputs": {
-    "config/settings.yaml": "884d75aad6548055be15963d0c1c555cb527faef4dc8e914cf2ef117db7b02a5",
+    "config/settings.yaml": "c54ed6c48cae047d934a4be91791ffa51e3ead9b7ba7b2115e629967277ac7b9",
     "data/audit/second_pass_audit.json": "1380635bf248f8087012260c785823a3a720dfebdc30ffa6195174f6d818c096",
     "data/checked/kit-m-sc-computational-and-data-science.json": "b5bf8372c3e1988d3b3d383cdce04f3c7455270036d38234abb3c2f7adc17161",
     "data/checked/kit-m-sc-computer-science.json": "fe21342cf7d081c1bd0bbb1afe13af1cdac4398f40072cd42e5e96dfb3d49779",
@@ -53,9 +53,9 @@
     "evaluation/datasets/README.md": "56289e296f3a00c50787c57f6af29bdf606ab851a6ab8ca616325f8397c1b7bb",
     "evaluation/datasets/gold_qa.jsonl": "210a207f616d737dd337cab5cd3efdce4d895905097ad0e5cccd960e357c6d89",
     "evaluation/datasets/gold_review.md": "f4a5b2c31b69232a99d136dfef3c8b2beaabc56f31396c69c4f722b6c86242b3",
-    "evaluation/results/refusal_calibration.json": "3781612fe14cc949684ead5f0c86e3898d6b0484e96ba4b22447ecbd67dcf4c7",
+    "evaluation/results/refusal_calibration.json": "06d547f35bc5ba4e09218546cd031bc2ecc91855d885351e1da3919051fbf1e4",
     "extraction/schemas.py": "8e7930917a10c83895e727b15f8d49448b5a54d1e8a2b83c9fab2d524ae1af65",
-    "frontend/public/benchmark.json": "481735092997f64049879f8c1f403fd4b6130ce841554008e700d9a25fc3197c",
+    "frontend/public/benchmark.json": "66702e3e48ef63db1db14025822097f8b74ba252408310cf8eedcd50ac20aa56",
     "sources/manifest.json": "b091f232f2cc9f929feb5cf77f8e06dfda0ca734f3d4a95ee27389052b98d22e",
     "sources/registry.yaml": "849bebb62d56d0c243f214dff821b8cb01f7c4d5a5256d43ab35c067fdaf8a50"
   },
