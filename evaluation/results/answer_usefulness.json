@@ -5,18 +5,18 @@
       "graded_facts": 108,
       "buckets": {
         "composition_miss": 22,
-        "buried": 12,
-        "retrieval_miss": 30,
-        "ok": 30,
-        "selection_miss": 10,
+        "buried": 16,
+        "selection_miss": 17,
+        "ok": 29,
+        "retrieval_miss": 20,
         "refused": 4
       },
-      "fact_up_front": 0.2777777777777778,
-      "fact_in_answer": 0.3888888888888889,
+      "fact_up_front": 0.26851851851851855,
+      "fact_in_answer": 0.4166666666666667,
       "shape_failures": {
-        "too_long": 103,
-        "low_evidence": 43,
-        "question_line": 17
+        "too_long": 104,
+        "question_line": 16,
+        "low_evidence": 32
       },
       "shape_clean": 0.037037037037037035
     },
@@ -24,22 +24,22 @@
       "items": 142,
       "graded_facts": 57,
       "buckets": {
-        "composition_miss": 12,
-        "retrieval_miss": 8,
-        "buried": 12,
-        "selection_miss": 2,
-        "ok": 12,
-        "refused": 11
+        "composition_miss": 11,
+        "buried": 14,
+        "selection_miss": 4,
+        "ok": 13,
+        "retrieval_miss": 5,
+        "refused": 10
       },
-      "fact_up_front": 0.21052631578947367,
-      "fact_in_answer": 0.42105263157894735,
+      "fact_up_front": 0.22807017543859648,
+      "fact_in_answer": 0.47368421052631576,
       "shape_failures": {
-        "low_evidence": 30,
+        "low_evidence": 26,
         "too_long": 57,
-        "question_line": 24
+        "question_line": 23
       },
-      "shape_clean": 0.4788732394366197,
-      "pass": 86,
+      "shape_clean": 0.4859154929577465,
+      "pass": 87,
       "of": 142,
       "by_expected": {
         "drafts": 0,
@@ -103,11 +103,11 @@
         },
         "test": {
           "answer": {
-            "pass": "3/15",
-            "rate": 0.2,
+            "pass": "4/15",
+            "rate": 0.267,
             "interval": [
-              0.07,
-              0.452
+              0.109,
+              0.52
             ]
           },
           "clarify": {

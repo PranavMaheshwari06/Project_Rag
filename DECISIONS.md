@@ -52,6 +52,11 @@ the latency budget: rerank cost is capped by a config knob, not by corpus
 size. I force a sigmoid on the reranker logits so the refusal threshold in
 config compares against a stable 0..1 scale regardless of library defaults.
 
+Updated 2026-12-16: rerank_n 10 -> 15. Measured on CPU with no key: 10 gold facts
+more in the top 10 (77 -> 87 of 108), recall@10 0.853 -> 0.877, p95 latency
++1.0 s (2.8 -> 3.8 s), refusals unchanged. 20 found 5 more facts but cost
++2.3 s p95, past the 1 s budget.
+
 ## 2026-07-29 — refuse on weak evidence, threshold on the rerank score
 
 The refusal gate uses the *reranker's* top score, not cosine similarity —

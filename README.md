@@ -11,7 +11,7 @@ A cited eligibility and gap report for international students applying to Englis
 | What is measured | Result | Source |
 |---|---|---|
 | Eligibility engine vs 43 frozen cases | 43/43 headlines, 234/234 criteria, 0 false "meets" | [eligibility_baseline.json](evaluation/results/eligibility_baseline.json) |
-| Retrieval, hybrid + rerank, 108 answerable questions | Recall@5 0.801 [0.731, 0.861], MRR 0.748 [0.678, 0.813] | [benchmark.json](frontend/public/benchmark.json) |
+| Retrieval, hybrid + rerank, 108 answerable questions | Recall@5 0.785 [0.718, 0.847], MRR 0.744 [0.676, 0.808] | [benchmark.json](frontend/public/benchmark.json) |
 | Extraction, hand-verified tier (102 fields) | 79.4% of LLM-drafted fields unchanged after review | [benchmark.json](frontend/public/benchmark.json) |
 | Agent vs one-shot RAG, 28 multi-hop questions | cited-page recall 0.786 vs 0.125, +0.661 [+0.482, +0.821] | [agent_comparison.json](evaluation/results/agent_comparison.json) |
 | `auto` mode (one-shot, then the agent), 80 answerable questions | 0 refused as the script counts, from 14 for one-shot (see [Limitations](#limitations)) | [auto_refusal.json](evaluation/results/auto_refusal.json) |
@@ -94,7 +94,7 @@ The full event contract is in [docs/production-layer-spec.md](docs/production-la
 ## Coverage
 
 - **Country-wide rules** (APS, uni-assist, national visa, blocked account, health insurance, residence permit, job-seeker permit), answered for any German university from DAAD, uni-assist, APS India, the Federal Foreign Office, BAMF and city service pages.
-- **Full eligibility reports** for 13 programmes at 8 universities: TUM (Informatics, Data Engineering and Analytics), RWTH Aachen (CS, Data Science), TU Berlin (CS), Saarland University (CS, Data Science and AI), TU Dresden (CS), KIT (CS, Computational and Data Science), TU Darmstadt (CS, AI and Machine Learning), University of Stuttgart (CS). 75 registry sources, 614 chunks.
+- **Full eligibility reports** for 13 programmes at 8 universities: TUM (Informatics, Data Engineering and Analytics), RWTH Aachen (CS, Data Science), TU Berlin (CS), Saarland University (CS, Data Science and AI), TU Dresden (CS), KIT (CS, Computational and Data Science), TU Darmstadt (CS, AI and Machine Learning), University of Stuttgart (CS). 76 registry sources, 627 chunks.
 - **An uncovered German university** gets "not covered yet", the DAAD international programmes database and the general rules; **another country** gets "Germany only". Requirements are never borrowed from a similar programme.
 
 ## Results
@@ -104,12 +104,12 @@ The full event contract is in [docs/production-layer-spec.md](docs/production-la
 <!-- BENCHMARK:START -->
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 108 | 0.748 [0.677, 0.818] | 0.860 [0.804, 0.912] | 0.648 [0.578, 0.722] | 0.392 | 0.376 | 22 | 40 |
-| bm25 | 108 | 0.693 [0.617, 0.772] | 0.819 [0.755, 0.880] | 0.626 [0.552, 0.699] | 0.364 | 0.344 | 3 | 5 |
-| hybrid | 108 | 0.748 [0.676, 0.819] | 0.853 [0.793, 0.906] | 0.704 [0.632, 0.779] | 0.429 | 0.390 | 25 | 44 |
-| hybrid_rerank | 108 | 0.801 [0.731, 0.861] | 0.853 [0.793, 0.906] | 0.748 [0.678, 0.813] | 0.462 | 0.404 | 2869 | 3439 |
+| vector | 108 | 0.744 [0.673, 0.815] | 0.855 [0.799, 0.907] | 0.644 [0.572, 0.715] | 0.391 | 0.375 | 15 | 19 |
+| bm25 | 108 | 0.679 [0.603, 0.758] | 0.815 [0.750, 0.875] | 0.626 [0.552, 0.702] | 0.362 | 0.344 | 2 | 3 |
+| hybrid | 108 | 0.744 [0.674, 0.815] | 0.849 [0.789, 0.901] | 0.703 [0.631, 0.776] | 0.428 | 0.392 | 18 | 24 |
+| hybrid_rerank | 108 | 0.785 [0.718, 0.847] | 0.872 [0.818, 0.921] | 0.744 [0.676, 0.808] | 0.465 | 0.423 | 3746 | 4066 |
 
-_108 answerable questions; 122 total items; 614 chunks. Generated 2026-11-12T23:23:52+00:00._
+_108 answerable questions; 122 total items; 627 chunks. Generated 2026-12-16T00:32:13+00:00._
 
 _Brackets: 95% percentile bootstrap interval over queries (2000 resamples, seed 0). Small kinds have wide intervals; read them before comparing configs._
 
@@ -117,42 +117,42 @@ _Brackets: 95% percentile bootstrap interval over queries (2000 resamples, seed 
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 11 | 0.727 [0.455, 1.000] | 0.909 [0.727, 1.000] | 0.577 [0.333, 0.803] | 0.302 | 0.334 | 18 | 23 |
-| bm25 | 11 | 0.727 [0.455, 1.000] | 0.909 [0.727, 1.000] | 0.632 [0.385, 0.861] | 0.364 | 0.372 | 2 | 4 |
-| hybrid | 11 | 0.818 [0.545, 1.000] | 1.000 [1.000, 1.000] | 0.659 [0.439, 0.864] | 0.380 | 0.380 | 26 | 33 |
-| hybrid_rerank | 11 | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.768 [0.577, 0.955] | 0.504 | 0.408 | 3047 | 3678 |
+| vector | 11 | 0.727 [0.455, 1.000] | 0.909 [0.727, 1.000] | 0.577 [0.333, 0.803] | 0.302 | 0.334 | 13 | 17 |
+| bm25 | 11 | 0.727 [0.455, 1.000] | 0.909 [0.727, 1.000] | 0.632 [0.385, 0.861] | 0.366 | 0.375 | 1 | 2 |
+| hybrid | 11 | 0.818 [0.545, 1.000] | 1.000 [1.000, 1.000] | 0.659 [0.439, 0.864] | 0.380 | 0.380 | 16 | 19 |
+| hybrid_rerank | 11 | 0.909 [0.727, 1.000] | 1.000 [1.000, 1.000] | 0.761 [0.564, 0.955] | 0.505 | 0.426 | 3773 | 4296 |
 
 **country_rules**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 24 | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.762 [0.633, 0.882] | 0.548 | 0.535 | 23 | 98 |
-| bm25 | 24 | 0.875 [0.708, 1.000] | 0.958 [0.875, 1.000] | 0.705 [0.556, 0.849] | 0.461 | 0.462 | 3 | 4 |
-| hybrid | 24 | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.845 [0.725, 0.946] | 0.580 | 0.543 | 20 | 27 |
-| hybrid_rerank | 24 | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.948 [0.865, 1.000] | 0.602 | 0.580 | 2825 | 2932 |
+| vector | 24 | 0.979 [0.938, 1.000] | 0.979 [0.938, 1.000] | 0.762 [0.633, 0.882] | 0.545 | 0.530 | 15 | 16 |
+| bm25 | 24 | 0.812 [0.646, 0.958] | 0.938 [0.833, 1.000] | 0.712 [0.556, 0.856] | 0.459 | 0.462 | 1 | 2 |
+| hybrid | 24 | 0.979 [0.938, 1.000] | 0.979 [0.938, 1.000] | 0.866 [0.749, 0.958] | 0.592 | 0.553 | 20 | 22 |
+| hybrid_rerank | 24 | 0.979 [0.938, 1.000] | 0.979 [0.938, 1.000] | 0.948 [0.865, 1.000] | 0.602 | 0.574 | 3742 | 3900 |
 
 **multi_hop**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 28 | 0.494 [0.375, 0.613] | 0.637 [0.530, 0.744] | 0.667 [0.517, 0.807] | 0.388 | 0.331 | 27 | 40 |
-| bm25 | 28 | 0.512 [0.393, 0.625] | 0.696 [0.589, 0.804] | 0.660 [0.513, 0.795] | 0.354 | 0.308 | 5 | 6 |
-| hybrid | 28 | 0.530 [0.411, 0.643] | 0.649 [0.542, 0.756] | 0.693 [0.541, 0.833] | 0.401 | 0.340 | 27 | 49 |
-| hybrid_rerank | 28 | 0.536 [0.429, 0.643] | 0.649 [0.542, 0.756] | 0.654 [0.517, 0.790] | 0.384 | 0.325 | 2841 | 3439 |
+| vector | 28 | 0.494 [0.375, 0.613] | 0.637 [0.530, 0.744] | 0.667 [0.517, 0.807] | 0.390 | 0.332 | 17 | 20 |
+| bm25 | 28 | 0.512 [0.393, 0.625] | 0.696 [0.589, 0.804] | 0.654 [0.505, 0.793] | 0.348 | 0.306 | 2 | 4 |
+| hybrid | 28 | 0.530 [0.411, 0.643] | 0.649 [0.542, 0.756] | 0.689 [0.536, 0.830] | 0.400 | 0.339 | 22 | 25 |
+| hybrid_rerank | 28 | 0.565 [0.464, 0.673] | 0.702 [0.595, 0.804] | 0.654 [0.527, 0.777] | 0.394 | 0.352 | 3744 | 4045 |
 
 **requirement**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 45 | 0.778 [0.644, 0.889] | 0.911 [0.822, 0.978] | 0.594 [0.481, 0.703] | 0.333 | 0.330 | 20 | 31 |
-| bm25 | 45 | 0.700 [0.556, 0.822] | 0.800 [0.667, 0.911] | 0.561 [0.437, 0.678] | 0.318 | 0.296 | 2 | 4 |
-| hybrid | 45 | 0.733 [0.600, 0.867] | 0.867 [0.756, 0.956] | 0.646 [0.517, 0.766] | 0.377 | 0.343 | 27 | 47 |
-| hybrid_rerank | 45 | 0.811 [0.689, 0.911] | 0.867 [0.756, 0.956] | 0.695 [0.579, 0.805] | 0.425 | 0.359 | 2917 | 3372 |
+| vector | 45 | 0.778 [0.644, 0.889] | 0.911 [0.822, 0.978] | 0.583 [0.473, 0.688] | 0.331 | 0.328 | 14 | 18 |
+| bm25 | 45 | 0.700 [0.556, 0.822] | 0.800 [0.667, 0.911] | 0.562 [0.438, 0.679] | 0.319 | 0.297 | 1 | 2 |
+| hybrid | 45 | 0.733 [0.600, 0.867] | 0.867 [0.756, 0.956] | 0.635 [0.507, 0.752] | 0.370 | 0.342 | 17 | 21 |
+| hybrid_rerank | 45 | 0.789 [0.667, 0.900] | 0.889 [0.800, 0.978] | 0.688 [0.571, 0.795] | 0.427 | 0.386 | 3758 | 4066 |
 
 | extraction records | programmes | fields | draft unchanged | checker precision | checker recall |
 |---|---|---|---|---|---|
 | human tier (headline) | 6 | 102 | 0.794 | 0.947 | 0.857 |
-| all (second_pass not independent) | 13 | 221 | 0.805 | 0.867 | 0.605 |
+| all (second_pass not independent) | 13 | 221 | 0.801 | 0.867 | 0.591 |
 
 _Historical audit: 29/35 strict passes; 32/35 snapshot passes from 69 stated fields (seed 4). These are pre-correction results._
 
@@ -163,7 +163,7 @@ _Refusal calibration: threshold 0.201490405; 5/14 probes refused; 4/108 answerab
 | refusal | 9 | 4 | 5 |
 | coverage | 5 | 1 | 4 |
 
-_Answer quality (hybrid+rerank, extractive): groundedness 1.000, unsupported-claim rate 0.000, refusal rate 0.074 — token-overlap heuristic (not an LLM judge)._
+_Answer quality (hybrid+rerank, extractive): groundedness 1.000, unsupported-claim rate 0.000, refusal rate 0.131 — token-overlap heuristic (not an LLM judge)._
 <!-- BENCHMARK:END -->
 
 `make eval` validates the gold set, benchmarks four retrieval modes on the extractive answer path (no API key involved), calibrates the refusal score gate (at most 5% false refusals) and rewrites the block above. Gold set: 122 items, model-drafted from the verified pages and accepted by the maintainer (assisted, not blinded): requirement 45, country rules 24, confusable programmes 11, multi-hop 28, refusal 9, coverage 5.
@@ -353,9 +353,9 @@ All retrieval, generation and evaluation settings live in [config/settings.yaml]
 
 ## Testing and the CI eval gate
 
-`make test` runs the full suite (913 tests) offline on a fixture corpus; tests never call the LLM. CI runs the pure-logic tests, the rule and inventory validators, and `scripts/check_gate.py`, which:
+`make test` runs the full suite (1320 tests) offline on a fixture corpus; tests never call the LLM. CI runs the pure-logic tests, the rule and inventory validators, and `scripts/check_gate.py`, which:
 
-- runs the 40 eligibility cases live (every verdict must agree, no false "meets");
+- runs the 43 eligibility cases live (every verdict must agree, no false "meets");
 - checks the committed results against [gate_floors.json](evaluation/gate_floors.json) (40 checks): retrieval recall and MRR, gate false refusals, the agent's gain over one-shot, one-shot and `auto` refusal rates, and the coverage probe;
 - requires the benchmark and calibration files to match the current gold set, registry, crawl manifest and settings.
 
