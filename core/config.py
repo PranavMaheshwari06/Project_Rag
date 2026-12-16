@@ -60,7 +60,8 @@ class RetrievalCfg(BaseModel):
     bm25_top_k: int = 20
     rrf_k: int = 60
     rerank_n: int = 10
-    final_top_k: int = 5
+    final_top_k: int = 6
+    max_chunks_per_doc: int = 2  # in the reranked result: neighbouring chunks of one page must not fill it
 
 
 class ModelsCfg(BaseModel):
@@ -85,7 +86,7 @@ class ExtractionCfg(BaseModel):
 
 class GenerationCfg(BaseModel):
     refusal_threshold: float = 0.3
-    max_evidence_chunks: int = 4
+    max_evidence_chunks: int = 6
     max_sentences_per_chunk: int = 3
     # pasted text per chat request; a code default, because settings.yaml is hash-locked
     user_source_max_chars: int = 8000

@@ -3,9 +3,11 @@ per chunk. Also owns index building so the script and the /ingest route share
 one implementation."""
 
 import logging
+from collections import Counter
 
 from core.config import Settings
 from core.metrics import StageTimer
+from ingestion.chunker import index_text
 from ingestion.pipeline import load_chunks
 from retrieval.bm25_index import BM25Index
 from retrieval.embeddings import Embedder
@@ -23,7 +25,7 @@ MODES = ("vector", "bm25", "hybrid", "hybrid_rerank")
 def build_indexes(settings: Settings) -> dict:
     chunks = load_chunks(settings)
     ids = [c.chunk_id for c in chunks]
-    texts = [c.text for c in chunks]
+    texts = [index_text(c) for c in chunks]  # header + text: see ingestion.chunker.chunk_header
 
     embedder = Embedder(settings.models.embed_model, settings.models.embed_batch_size)
     vectors = embedder.encode_passages(texts)
@@ -105,16 +107,26 @@ class RetrievalPipeline:
 
         pool = candidates[: cfg.rerank_n]
         with timer.track("rerank"):
-            scores = self.reranker.score(query, [rc.chunk.text for rc in pool])
+            scores = self.reranker.score(query, [index_text(rc.chunk) for rc in pool])
         for rc, score in zip(pool, scores):
             rc.rerank_score = score
         pool.sort(key=lambda rc: -(rc.rerank_score or 0.0))
-        return pool[:final_k]
+        return cap_per_doc(pool, final_k, cfg.max_chunks_per_doc)
 
     def _keep(self, hits: list[tuple[str, float]], filters: dict[str, list[str]] | None) -> list[tuple[str, float]]:
         if not filters:
             return hits
         return [h for h in hits if (c := self.chunks.get(h[0])) is not None and matches(c, filters)]
+
+
+def cap_per_doc(ranked: list[RetrievedChunk], k: int, per_doc: int) -> list[RetrievedChunk]:
+    """The best k in score order with at most per_doc chunks from one page; the skipped ones only fill what is left.
+    The top chunk never changes, so the refusal gate does not either."""
+    picked, spill, seen = [], [], Counter()
+    for rc in ranked:
+        (picked if seen[rc.chunk.doc_id] < per_doc else spill).append(rc)
+        seen[rc.chunk.doc_id] += 1
+    return (picked + spill)[:k]
 
 
 def build_pipeline(settings: Settings) -> RetrievalPipeline:

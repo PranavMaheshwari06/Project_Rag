@@ -379,3 +379,14 @@ I did not build per-programme subject-area boxes. The same area name is defined 
 ## 2026-12-05 — DRAFT: countries are picked from one list
 
 The engine compares a rule's country names literally, so a typed "Indian" matched no rule and said nothing. The five country boxes are dropdowns from `data/eligibility/countries.json` (ISO 3166-1 short names in the engine's spellings, plus Kosovo), and a test requires every country named in the groups, finance and rule files to be selectable. Fuzzy matching was the alternative; a wrong match would be just as silent. The API itself still accepts any string.
+
+## 2026-12-16 — DRAFT: retrieval is fixed in the index, measured by a funnel, at zero model calls
+
+Four evaluation rounds with the model kept landing on the same answer: the model writes what retrieval gives it. So `make funnel` names, for each reviewed question, the first stage that loses its facts (candidates, rerank pool, gate, evidence). Four changes were kept, each measured on it alone. Gold facts that reach the passages the answer is written from went from 67 to 91 of 108.
+
+- **Each chunk is indexed and reranked with a header** (university, programme, page title, section) in front of its text. 59% of university chunks never named their university, so a TUM fee and a Stuttgart fee looked the same to BM25, the embedder and the reranker. Only retrieval sees the header; the shown and quoted text is unchanged. The chunker counts header plus text against the model's 510-token limit, so nothing is truncated (627 -> 680 chunks). Gain: +7.
+- **BM25 tokenizes prose, not code.** It drops question and function words and folds plurals ("fees" matches "fee"). The stopword list is hand-picked because library lists drop words that carry meaning here ("part", "full", "first"). BM25 holds the facts for 99 gold items instead of 86. Gain: +2.
+- **At most two chunks from one page in the reranked result.** Neighbouring chunks of one page took slots a second page needed. Gain: +1, with fewer single-page answers.
+- **Six evidence passages instead of four.** 17 items had the fact in the reranker's top 15 but not in the top 4. Gain: +14, none lost, at no extra call (longer prompts only).
+
+Not done: query rewriting and per-part splitting (+1 when measured in PR C), a multilingual embedder for German-only pages (a deploy-size decision).

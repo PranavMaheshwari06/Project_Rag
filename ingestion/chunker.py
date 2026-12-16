@@ -16,6 +16,18 @@ FENCE_RE = re.compile(r"^\s*(```|~~~)")
 HEADING_RE = re.compile(r"^(#{1,4})\s+(.*)")
 
 
+def chunk_header(title: str, section_path: str, university: str | None = None, programme: str | None = None) -> str:
+    """Whose page a chunk comes from, put in front of its text in every index and in the reranker's input (not in
+    what is shown or quoted). 59% of university chunks never name their university, so without it a TUM fee and a
+    Stuttgart fee look the same to BM25, the embedder and the reranker."""
+    return " | ".join(x for x in (university, programme, title, section_path) if x)
+
+
+def index_text(chunk: Chunk) -> str:
+    """The text retrieval sees for a chunk: header, blank line, text."""
+    return f"{chunk_header(chunk.title, chunk.section_path, chunk.university, chunk.programme)}\n\n{chunk.text}"
+
+
 def count_tokens(text: str) -> int:
     # whitespace tokens are a fine budget proxy; we don't need exact BPE counts
     return len(text.split())
@@ -169,11 +181,13 @@ def chunk_document(
         has_new = True
     flush()
 
-    if tokens_of:
+    if tokens_of:  # the header is indexed with the text, so the two together must fit the model
+        meta = parsed.meta
         pieces = [
             (part, path)
             for text, path in pieces
-            for part in _fit_model_limit(text, tokens_of, cfg.model_token_limit)
+            for head in [chunk_header(parsed.title, path, meta.get("university"), meta.get("programme")) + "\n\n"]
+            for part in _fit_model_limit(text, lambda s, h=head: tokens_of(h + s), cfg.model_token_limit)
         ]
 
     return [
