@@ -3,6 +3,7 @@ per chunk. Also owns index building so the script and the /ingest route share
 one implementation."""
 
 import logging
+from collections import Counter
 
 from core.config import Settings
 from core.metrics import StageTimer
@@ -110,12 +111,22 @@ class RetrievalPipeline:
         for rc, score in zip(pool, scores):
             rc.rerank_score = score
         pool.sort(key=lambda rc: -(rc.rerank_score or 0.0))
-        return pool[:final_k]
+        return cap_per_doc(pool, final_k, cfg.max_chunks_per_doc)
 
     def _keep(self, hits: list[tuple[str, float]], filters: dict[str, list[str]] | None) -> list[tuple[str, float]]:
         if not filters:
             return hits
         return [h for h in hits if (c := self.chunks.get(h[0])) is not None and matches(c, filters)]
+
+
+def cap_per_doc(ranked: list[RetrievedChunk], k: int, per_doc: int) -> list[RetrievedChunk]:
+    """The best k in score order with at most per_doc chunks from one page; the skipped ones only fill what is left.
+    The top chunk never changes, so the refusal gate does not either."""
+    picked, spill, seen = [], [], Counter()
+    for rc in ranked:
+        (picked if seen[rc.chunk.doc_id] < per_doc else spill).append(rc)
+        seen[rc.chunk.doc_id] += 1
+    return (picked + spill)[:k]
 
 
 def build_pipeline(settings: Settings) -> RetrievalPipeline:

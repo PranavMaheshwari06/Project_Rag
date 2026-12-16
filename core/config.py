@@ -61,6 +61,7 @@ class RetrievalCfg(BaseModel):
     rrf_k: int = 60
     rerank_n: int = 10
     final_top_k: int = 5
+    max_chunks_per_doc: int = 2  # in the reranked result: neighbouring chunks of one page must not fill it
 
 
 class ModelsCfg(BaseModel):
