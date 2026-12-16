@@ -1,5 +1,5 @@
 from core.config import ChunkingCfg
-from ingestion.chunker import chunk_document, count_tokens
+from ingestion.chunker import chunk_document, count_tokens, index_text
 from ingestion.parser import ParsedDoc
 
 
@@ -85,4 +85,12 @@ def test_chunks_respect_real_model_limit():
     doc = make_doc("# Title\n\n" + " ".join(f"w{i}" for i in range(110)))
     chunks = chunk_document(doc, cfg, tokens_of)
     assert len(chunks) > 1
-    assert all(tokens_of(c.text) <= cfg.model_token_limit for c in chunks)
+    assert all(tokens_of(index_text(c)) <= cfg.model_token_limit for c in chunks)  # header included
+
+
+def test_index_text_names_university_and_programme_before_the_text():
+    doc = make_doc("# Fees\n\nThe semester fee is 97 euros.")
+    doc.meta = {"university": "TUM", "programme": "M.Sc. Informatics"}
+    chunk = chunk_document(doc, ChunkingCfg(min_section_tokens=1))[0]
+    assert index_text(chunk).startswith("TUM | M.Sc. Informatics | Test Doc | Fees\n\n")
+    assert "TUM" not in chunk.text  # shown and quoted text is unchanged
