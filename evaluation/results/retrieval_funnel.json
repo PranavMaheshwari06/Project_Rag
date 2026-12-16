@@ -1,0 +1,2021 @@
+{
+  "settings": {
+    "dense_top_k": 20,
+    "bm25_top_k": 20,
+    "rerank_n": 15,
+    "max_evidence_chunks": 4
+  },
+  "gold": {
+    "items": 108,
+    "facts_in_evidence": 67,
+    "rate": 0.62,
+    "interval": [
+      0.526,
+      0.706
+    ],
+    "lost_at": {
+      "candidates": 8,
+      "pool": 13,
+      "gate": 3,
+      "evidence": 17
+    },
+    "dense_has": 90,
+    "bm25_has": 85,
+    "evidence_pages": {
+      "0": 4,
+      "1": 7,
+      "2": 30,
+      "3": 46,
+      "4": 21
+    }
+  },
+  "walk": {
+    "items": 57,
+    "facts_in_evidence": 40,
+    "rate": 0.702,
+    "interval": [
+      0.573,
+      0.805
+    ],
+    "lost_at": {
+      "candidates": 5,
+      "pool": 1,
+      "gate": 7,
+      "evidence": 4
+    },
+    "dense_has": 49,
+    "bm25_has": 46,
+    "evidence_pages": {
+      "0": 8,
+      "1": 2,
+      "2": 13,
+      "3": 15,
+      "4": 19
+    }
+  },
+  "expected_refusals_kept": "5/14",
+  "rows": [
+    {
+      "set": "gold",
+      "qid": "a01",
+      "facts": [
+        "164",
+        "4",
+        "GATE"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "a02",
+      "facts": [
+        "31 March",
+        "31 May"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "a03",
+      "facts": [
+        "97"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "a04",
+      "facts": [
+        "90",
+        "20",
+        "30",
+        "theory"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "a05",
+      "facts": [
+        "Vietnam"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "a06",
+      "facts": [
+        "6000"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "a07",
+      "facts": [
+        "2 pages",
+        "1000"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "a08",
+      "facts": [
+        "75",
+        "15",
+        "3.5"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "a09",
+      "facts": [
+        "1 December",
+        "1 March",
+        "1 June",
+        "1 September"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "a10",
+      "facts": [
+        "algorithms",
+        "operating systems",
+        "automata",
+        "linear algebra"
+      ],
+      "lost_at": "pool",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "a11",
+      "facts": [
+        "MyBest",
+        "single"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "a12",
+      "facts": [
+        "8",
+        "Programming"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "a13",
+      "facts": [
+        "before May"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "a14",
+      "facts": [
+        "academic IELTS"
+      ],
+      "lost_at": null,
+      "dense_has": false,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "a15",
+      "facts": [
+        "6.5"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "a17",
+      "facts": [
+        "uni-assist",
+        "VPD"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "a18",
+      "facts": [
+        "Big Data",
+        "1000"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "a19",
+      "facts": [
+        "cloud",
+        "deep learning"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "a20",
+      "facts": [
+        "part-time",
+        "proportion"
+      ],
+      "lost_at": "pool",
+      "dense_has": false,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "a21",
+      "facts": [
+        "German"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "a22",
+      "facts": [
+        "not required"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "a23",
+      "facts": [
+        "thesis",
+        "typically"
+      ],
+      "lost_at": "pool",
+      "dense_has": false,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "b01",
+      "facts": [
+        "GATE",
+        "no minimum"
+      ],
+      "lost_at": "evidence",
+      "dense_has": false,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "b02",
+      "facts": [
+        "7"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "b04",
+      "facts": [
+        "review form"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "b05",
+      "facts": [
+        "APS",
+        "digitally signed"
+      ],
+      "lost_at": "candidates",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "b06",
+      "facts": [
+        "75",
+        "3"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "b07",
+      "facts": [
+        "home edition",
+        "expired"
+      ],
+      "lost_at": "gate",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 0
+    },
+    {
+      "set": "gold",
+      "qid": "b08",
+      "facts": [
+        "95"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "b09",
+      "facts": [
+        "uni-assist",
+        "1 April",
+        "31 May"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "b10",
+      "facts": [
+        "361"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "b11",
+      "facts": [
+        "CV",
+        "module descriptions",
+        "motivation"
+      ],
+      "lost_at": "pool",
+      "dense_has": false,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "b12",
+      "facts": [
+        "A2"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "b13",
+      "facts": [
+        "not necessary"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "b14",
+      "facts": [
+        "5 years"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "b15",
+      "facts": [
+        "15 June",
+        "15 January"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "b16",
+      "facts": [
+        "100",
+        "190"
+      ],
+      "lost_at": "candidates",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "b17",
+      "facts": [
+        "1500"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "b18",
+      "facts": [
+        "6.5",
+        "5.5"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 1
+    },
+    {
+      "set": "gold",
+      "qid": "b19",
+      "facts": [
+        "thesis",
+        "6"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 1
+    },
+    {
+      "set": "gold",
+      "qid": "b21",
+      "facts": [
+        "20",
+        "40",
+        "12"
+      ],
+      "lost_at": "candidates",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "b22",
+      "facts": [
+        "GATE"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "b23",
+      "facts": [
+        "12",
+        "conditions"
+      ],
+      "lost_at": "gate",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 0
+    },
+    {
+      "set": "gold",
+      "qid": "b24",
+      "facts": [
+        "mechanical"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 1
+    },
+    {
+      "set": "gold",
+      "qid": "c01",
+      "facts": [
+        "750",
+        "20 August",
+        "20 February"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "c02",
+      "facts": [
+        "not used"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "c03",
+      "facts": [
+        "post",
+        "15 July",
+        "15 January"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "c04",
+      "facts": [
+        "8 weeks"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "c05",
+      "facts": [
+        "95",
+        "5",
+        "7"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "c06",
+      "facts": [
+        "6",
+        "7",
+        "9"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "c07",
+      "facts": [
+        "184"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 1
+    },
+    {
+      "set": "gold",
+      "qid": "c08",
+      "facts": [
+        "upload"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "c09",
+      "facts": [
+        "Data Science",
+        "Visual Computing",
+        "Distributed"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "c10",
+      "facts": [
+        "research and development"
+      ],
+      "lost_at": "candidates",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 0
+    },
+    {
+      "set": "gold",
+      "qid": "c11",
+      "facts": [
+        "international career"
+      ],
+      "lost_at": "pool",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "c12",
+      "facts": [
+        "6000",
+        "11904"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "c13",
+      "facts": [
+        "1500",
+        "992"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "c14",
+      "facts": [
+        "APS",
+        "18000"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "c15",
+      "facts": [
+        "unchanged"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "c16",
+      "facts": [
+        "dMAT",
+        "2027"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "c17",
+      "facts": [
+        "151",
+        "164",
+        "4",
+        "75",
+        "15",
+        "3.5",
+        "5"
+      ],
+      "lost_at": "pool",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "c18",
+      "facts": [
+        "6.5",
+        "7"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "c19",
+      "facts": [
+        "31 May",
+        "8"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "c20",
+      "facts": [
+        "97",
+        "120",
+        "130"
+      ],
+      "lost_at": "pool",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "c21",
+      "facts": [
+        "992",
+        "6000"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "d01",
+      "facts": [
+        "18000",
+        "non-refundable"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "d02",
+      "facts": [
+        "not automatically"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "d03",
+      "facts": [
+        "missing",
+        "deadline"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 1
+    },
+    {
+      "set": "gold",
+      "qid": "d04",
+      "facts": [
+        "upload",
+        "Pay all fees"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "d05",
+      "facts": [
+        "not",
+        "IELTS"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "d06",
+      "facts": [
+        "rejection notice"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "d07",
+      "facts": [
+        "DAAD"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "d08",
+      "facts": [
+        "900",
+        "1200"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "d09",
+      "facts": [
+        "120",
+        "130"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "d10",
+      "facts": [
+        "passport",
+        "acceptance",
+        "health insurance"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "d11",
+      "facts": [
+        "exempt"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "d12",
+      "facts": [
+        "33",
+        "21"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 1
+    },
+    {
+      "set": "gold",
+      "qid": "d13",
+      "facts": [
+        "Chancenkarte"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "d14",
+      "facts": [
+        "cannot apply"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "d15",
+      "facts": [
+        "one year"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "d16",
+      "facts": [
+        "scholarships do not have to be"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "d17",
+      "facts": [
+        "300",
+        "nationality"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "d18",
+      "facts": [
+        "14"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "d19",
+      "facts": [
+        "not count"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "d20",
+      "facts": [
+        "14",
+        "free"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "d21",
+      "facts": [
+        "online",
+        "degree",
+        "health insurance"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "d22",
+      "facts": [
+        "6 months"
+      ],
+      "lost_at": "candidates",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 1
+    },
+    {
+      "set": "gold",
+      "qid": "d23",
+      "facts": [
+        "Fiktionsbescheinigung"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "d24",
+      "facts": [
+        "service point"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "d33",
+      "facts": [
+        "460"
+      ],
+      "lost_at": "gate",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 0
+    },
+    {
+      "set": "gold",
+      "qid": "mh02",
+      "facts": [
+        "home edition",
+        "not recognized"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "mh03",
+      "facts": [
+        "VPD",
+        "31 March",
+        "8"
+      ],
+      "lost_at": "pool",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "mh04",
+      "facts": [
+        "uni-assist",
+        "paid"
+      ],
+      "lost_at": "pool",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "mh05",
+      "facts": [
+        "tuition-free",
+        "1500"
+      ],
+      "lost_at": "candidates",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "mh06",
+      "facts": [
+        "1 March",
+        "before May",
+        "six weeks"
+      ],
+      "lost_at": "pool",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "mh07",
+      "facts": [
+        "Versicherungsbescheinigung",
+        "120",
+        "130"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "mh09",
+      "facts": [
+        "no minimum",
+        "155",
+        "165",
+        "3.5",
+        "ETS"
+      ],
+      "lost_at": null,
+      "dense_has": false,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "mh10",
+      "facts": [
+        "184",
+        "234.18"
+      ],
+      "lost_at": "pool",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 2
+    },
+    {
+      "set": "gold",
+      "qid": "mh11",
+      "facts": [
+        "50",
+        "sole",
+        "MOI"
+      ],
+      "lost_at": "candidates",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "mh13",
+      "facts": [
+        "before",
+        "Wohnungsgeber"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "gold",
+      "qid": "mh15",
+      "facts": [
+        "foreigners authority",
+        "two weeks"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "mh18",
+      "facts": [
+        "not applicable",
+        "992"
+      ],
+      "lost_at": "pool",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "mh19",
+      "facts": [
+        "12",
+        "6"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "mh20",
+      "facts": [
+        "part-time",
+        "8"
+      ],
+      "lost_at": "pool",
+      "dense_has": false,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "mh21",
+      "facts": [
+        "no validity",
+        "two years"
+      ],
+      "lost_at": "evidence",
+      "dense_has": false,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "mh22",
+      "facts": [
+        "English",
+        "B2"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "mh23",
+      "facts": [
+        "not awarded",
+        "German provider"
+      ],
+      "lost_at": "candidates",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 3
+    },
+    {
+      "set": "gold",
+      "qid": "mh24",
+      "facts": [
+        "7",
+        "standard period"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w01",
+      "facts": [
+        "China",
+        "India"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w03",
+      "facts": [
+        "China",
+        "Vietnam",
+        "India"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "walk",
+      "qid": "w09",
+      "facts": [
+        "11904"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w10",
+      "facts": [
+        "31",
+        "May"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w11",
+      "facts": [
+        "dMAT",
+        "2027"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "walk",
+      "qid": "w14",
+      "facts": [
+        "164",
+        "4"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "walk",
+      "qid": "w15",
+      "facts": [
+        "97"
+      ],
+      "lost_at": "candidates",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 2
+    },
+    {
+      "set": "walk",
+      "qid": "w16",
+      "facts": [
+        "1500"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w17",
+      "facts": [
+        "7"
+      ],
+      "lost_at": "gate",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 0
+    },
+    {
+      "set": "walk",
+      "qid": "w18",
+      "facts": [
+        "75"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w19",
+      "facts": [
+        "6.5"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w20",
+      "facts": [
+        "900",
+        "1200"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w21",
+      "facts": [
+        "120",
+        "130"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w22",
+      "facts": [
+        "14"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "walk",
+      "qid": "w23",
+      "facts": [
+        "18000"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w24",
+      "facts": [
+        "6",
+        "7"
+      ],
+      "lost_at": "gate",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 0
+    },
+    {
+      "set": "walk",
+      "qid": "w25",
+      "facts": [
+        "750"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w26",
+      "facts": [
+        "992"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w27",
+      "facts": [
+        "300"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w28",
+      "facts": [
+        "33",
+        "21"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 2
+    },
+    {
+      "set": "walk",
+      "qid": "w29",
+      "facts": [
+        "6000",
+        "1000"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w30",
+      "facts": [
+        "15",
+        "5"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w31",
+      "facts": [
+        "two years"
+      ],
+      "lost_at": "gate",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 0
+    },
+    {
+      "set": "walk",
+      "qid": "w34",
+      "facts": [
+        "TestDaF"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "walk",
+      "qid": "w36",
+      "facts": [
+        "China",
+        "Vietnam",
+        "India"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w37",
+      "facts": [
+        "six months"
+      ],
+      "lost_at": "gate",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 0
+    },
+    {
+      "set": "walk",
+      "qid": "w38",
+      "facts": [
+        "China",
+        "Vietnam",
+        "India"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w113",
+      "facts": [
+        "164",
+        "4",
+        "GATE"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "walk",
+      "qid": "w114",
+      "facts": [
+        "90",
+        "20",
+        "30",
+        "theory"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "walk",
+      "qid": "w115",
+      "facts": [
+        "2 pages",
+        "1000"
+      ],
+      "lost_at": null,
+      "dense_has": false,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "walk",
+      "qid": "w116",
+      "facts": [
+        "algorithms",
+        "operating systems",
+        "automata",
+        "linear algebra"
+      ],
+      "lost_at": "candidates",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w117",
+      "facts": [
+        "before May"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w118",
+      "facts": [
+        "uni-assist",
+        "VPD"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "walk",
+      "qid": "w119",
+      "facts": [
+        "part-time",
+        "proportion"
+      ],
+      "lost_at": "candidates",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 0
+    },
+    {
+      "set": "walk",
+      "qid": "w120",
+      "facts": [
+        "thesis",
+        "typically"
+      ],
+      "lost_at": "candidates",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w121",
+      "facts": [
+        "review form"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w122",
+      "facts": [
+        "home edition",
+        "expired"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w123",
+      "facts": [
+        "361"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w124",
+      "facts": [
+        "not necessary"
+      ],
+      "lost_at": "gate",
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 0
+    },
+    {
+      "set": "walk",
+      "qid": "w125",
+      "facts": [
+        "100",
+        "190"
+      ],
+      "lost_at": "candidates",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w126",
+      "facts": [
+        "thesis",
+        "6"
+      ],
+      "lost_at": "evidence",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 1
+    },
+    {
+      "set": "walk",
+      "qid": "w127",
+      "facts": [
+        "12",
+        "conditions"
+      ],
+      "lost_at": "gate",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 0
+    },
+    {
+      "set": "walk",
+      "qid": "w128",
+      "facts": [
+        "not used"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w129",
+      "facts": [
+        "95",
+        "5",
+        "7"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w130",
+      "facts": [
+        "upload"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w131",
+      "facts": [
+        "international career"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w132",
+      "facts": [
+        "APS",
+        "18000"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w133",
+      "facts": [
+        "151",
+        "164",
+        "4",
+        "75",
+        "15",
+        "3.5",
+        "5"
+      ],
+      "lost_at": null,
+      "dense_has": false,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w134",
+      "facts": [
+        "97",
+        "120",
+        "130"
+      ],
+      "lost_at": "pool",
+      "dense_has": false,
+      "bm25_has": false,
+      "pages": 2
+    },
+    {
+      "set": "walk",
+      "qid": "w135",
+      "facts": [
+        "not automatically"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 3
+    },
+    {
+      "set": "walk",
+      "qid": "w136",
+      "facts": [
+        "not",
+        "IELTS"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w137",
+      "facts": [
+        "900",
+        "1200"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": false,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w138",
+      "facts": [
+        "exempt"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w139",
+      "facts": [
+        "cannot apply"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 2
+    },
+    {
+      "set": "walk",
+      "qid": "w140",
+      "facts": [
+        "300",
+        "nationality"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 4
+    },
+    {
+      "set": "walk",
+      "qid": "w141",
+      "facts": [
+        "14",
+        "free"
+      ],
+      "lost_at": "gate",
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 0
+    },
+    {
+      "set": "walk",
+      "qid": "w142",
+      "facts": [
+        "Fiktionsbescheinigung"
+      ],
+      "lost_at": null,
+      "dense_has": true,
+      "bm25_has": true,
+      "pages": 1
+    }
+  ]
+}
