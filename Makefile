@@ -59,6 +59,9 @@ ablation:
 funnel:  # where retrieval loses the reviewed facts; local, no key
 	$(PY) scripts/retrieval_funnel.py $(ARGS)
 
+check:  # what CI runs for the backend: ruff, tests, rule inventory, eligibility validate, gate
+	PY=$(PY) bash scripts/check.sh
+
 eval-eligibility:
 	$(PY) scripts/eval_eligibility.py $(ARGS)
 
@@ -106,4 +109,4 @@ fmt:
 up:
 	docker compose up --build
 
-.PHONY: venv install crawl ingest index extract review eval ablation funnel compare-agent eval-llm-refusal eval-parse eval-eligibility eligibility parse-profile validate-rule-inventory openapi transcripts ui-contract gate test run fmt up
+.PHONY: venv install crawl ingest index extract review eval ablation funnel compare-agent eval-llm-refusal eval-parse eval-eligibility eligibility parse-profile validate-rule-inventory openapi transcripts ui-contract gate check test run fmt up

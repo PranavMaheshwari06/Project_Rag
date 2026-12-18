@@ -37,19 +37,8 @@ jobs:
         with: { version: "0.9.21", enable-cache: true, cache-dependency-glob: requirements.lock }
       - run: uv pip install --system --torch-backend cpu -r requirements.lock
       - run: uv pip install --system --no-deps -e .
-      - run: ruff check .
-      # pure-logic tests only; model-backed tests download ~1.2GB
-      - run: >-
-          pytest -q tests/test_rrf.py tests/test_chunker.py tests/test_citation_mapper.py
-          tests/test_parser.py tests/test_extraction.py tests/test_extraction_schemas.py
-          tests/test_extraction_eval.py tests/test_review.py tests/test_validate_gold.py
-          tests/test_refusal_eval.py tests/test_eval_runner.py tests/test_llm_client.py
-          tests/test_rule_inventory.py tests/test_retrieval_filters.py tests/test_ablation.py tests/test_eligibility_*.py
-          tests/test_agent.py tests/test_agent_eval.py tests/test_answer_usefulness.py tests/test_retrieval_funnel.py tests/test_bm25_tokenize.py tests/test_cap_per_doc.py tests/test_llm_refusal_eval.py tests/test_publish_rule.py tests/test_prod_*.py tests/test_coverage.py tests/test_conversation.py tests/test_model_load.py tests/test_parse_eval.py tests/test_api_programmes.py tests/test_api_next_steps.py tests/test_openapi.py tests/test_api_contract.py tests/test_chat_transcripts.py tests/test_ui_results.py tests/test_ui_demo.py tests/test_ui_hosts.py tests/test_ui_sources.py tests/test_ui_countries.py tests/test_ui_privacy.py
-      - run: python scripts/validate_rule_inventory.py
-      - run: python scripts/check_eligibility.py --validate
-      # eligibility cases run live; the committed eval numbers must stay inside evaluation/gate_floors.json
-      - run: python scripts/check_gate.py
+      # ruff, the pure-logic pytest list, rule inventory, eligibility validate and the eval gate (scripts/check.sh)
+      - run: bash scripts/check.sh
   frontend:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: frontend } }
