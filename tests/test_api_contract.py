@@ -103,7 +103,8 @@ def test_a_validation_error_has_one_shape_everywhere(make, method, path, _, __, 
 
 
 @pytest.mark.parametrize("method,path,body,_,__", ROUTES, ids=[r[1] for r in ROUTES])
-def test_over_the_limit_is_429_with_retry_after(make, method, path, body, _, __):
+def test_over_the_limit_is_429_with_retry_after(make, monkeypatch, method, path, body, _, __):
+    monkeypatch.setattr("api.limits._now", lambda: 1_000_000.0)  # fixed windows: a minute boundary between the calls flaked
     client = make(rate_per_minute=1, llm_per_minute=1)
     call(client, method, path, body)
     r = call(client, method, path, body)
