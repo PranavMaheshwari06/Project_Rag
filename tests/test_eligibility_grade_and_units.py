@@ -59,7 +59,7 @@ def test_check_with_an_off_scale_grade_is_a_422_not_a_verdict(monkeypatch):
     r = tc.post("/eligibility/check", json=body)
     assert r.status_code == 422
     assert r.json()["detail"][0]["loc"] == ["body", "profile", "grade"]  # the form puts it beside the grade box
-    assert GRADE_MSG in r.text and "120" not in r.text
+    assert GRADE_MSG in r.text and "120" not in str(r.json()["detail"])  # not r.text: the random request id can hold "120"
 
 
 # --- the converter --------------------------------------------------------------------
