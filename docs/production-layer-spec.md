@@ -22,7 +22,7 @@ chat UI calls. `POST /answer` stays as the plain JSON version of one-shot.
 |---|---|
 | `query` | 1-1000 characters. |
 | `mode` | `oneshot`: retrieve, then one LLM call (at most one repair call). `agent`: the tool loop, up to 6 LLM calls. `auto`: one-shot first, then the agent if one-shot refused (rule below), so at most 8 calls. Default `auto`. |
-| `filters` | Optional metadata filters for one-shot retrieval (`university`, `programme`, `stage`, `layer`; values are "any of"). The agent chooses its own lookups and ignores them. |
+| `filters` | Optional metadata filters for one-shot retrieval (`university`, `programme`, `stage`, `layer`; values are "any of"). Omitted: the university and programme named in the question (`retrieval/filters.py`), none if it names none. `{}`: no filter. The agent chooses its own lookups and ignores them. |
 | `profile` | Optional student profile (the `/eligibility/check` schema). Used only by the agent's `check_eligibility` tool, whose verdict the model reads. The profile itself never goes to the model and is never logged or cached. |
 | `profile_confirmed` | Must be `true` when a profile is sent: a parsed draft is used only after the student confirms it. |
 | `intake`, `starting_year` | Optional, for deadline checks in `check_eligibility`. |
@@ -78,7 +78,7 @@ is about the student's own case, since it costs the agent's calls. Otherwise:
 | one-shot outcome | escalates | why |
 |---|---|---|
 | answered (a partial answer included) | no | the cheap path worked |
-| any refusal of a request with `filters` | no | the agent ignores filters, so it could answer from outside them |
+| any refusal of a request with non-empty `filters` | no | the agent ignores filters, so it could answer from outside them |
 | any refusal of a request with `user_source` | no | the agent does not see pasted text |
 | a refusal with a `coverage` pointer that the strict rule agrees with (`clear_scope`, below) | no | plainly out of scope; the pointer is the answer |
 | `model` or `uncited` refusal | yes | mostly retrieval misses, which the agent's own lookups can recover |
