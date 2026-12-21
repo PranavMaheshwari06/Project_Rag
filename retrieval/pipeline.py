@@ -11,7 +11,7 @@ from ingestion.chunker import index_text
 from ingestion.pipeline import load_chunks
 from retrieval.bm25_index import BM25Index
 from retrieval.embeddings import Embedder
-from retrieval.filters import detect_filters, matches
+from retrieval.filters import matches
 from retrieval.hybrid import rrf_fuse
 from retrieval.reranker import Reranker
 from retrieval.vector_store import get_vector_store
@@ -62,8 +62,6 @@ class RetrievalPipeline:
         cfg = self.settings.retrieval
         final_k = top_k or cfg.final_top_k
 
-        if filters is None:  # scope to what the question names; a caller passes {} for no filter
-            filters = detect_filters(query)
         # Limit: a filtered search ranks the whole corpus, then keeps the allowed
         # chunks; fine at ~600 chunks, move to store-native filters past ~10k
         scan_k = len(self.chunks) if filters else None

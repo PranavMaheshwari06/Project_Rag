@@ -142,6 +142,5 @@ def test_the_key_ignores_case_and_spacing_but_not_wording_or_filters():
     assert answer_key("What  is X?", None) == answer_key(" what is x? ", None)
     assert answer_key("what is x?", None) != answer_key("what is y?", None)
     assert answer_key("q", None) != answer_key("q", {"university": ["KIT"]})
-    assert answer_key("q", None) != answer_key("q", {})  # None reads the question's scope, {} searches unfiltered
     # value order in a filter list does not change what is retrieved
     assert answer_key("q", {"layer": ["rules", "university"]}) == answer_key("q", {"layer": ["university", "rules"]})

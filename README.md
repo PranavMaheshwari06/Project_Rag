@@ -11,7 +11,7 @@ A cited eligibility and gap report for international students applying to Englis
 | What is measured | Result | Source |
 |---|---|---|
 | Eligibility engine vs 43 frozen cases | 43/43 headlines, 234/234 criteria, 0 false "meets" | [eligibility_baseline.json](evaluation/results/eligibility_baseline.json) |
-| Retrieval, hybrid + rerank, 108 answerable questions | Recall@5 0.914 [0.866, 0.955], MRR 0.899 [0.852, 0.941] | [benchmark.json](frontend/public/benchmark.json) |
+| Retrieval, hybrid + rerank, 108 answerable questions | Recall@5 0.904 [0.853, 0.946], MRR 0.875 [0.824, 0.922] | [benchmark.json](frontend/public/benchmark.json) |
 | Extraction, hand-verified tier (102 fields) | 79.4% of LLM-drafted fields unchanged after review | [benchmark.json](frontend/public/benchmark.json) |
 | Agent vs one-shot RAG, 28 multi-hop questions | cited-page recall 0.786 vs 0.125, +0.661 [+0.482, +0.821] | [agent_comparison.json](evaluation/results/agent_comparison.json) |
 | `auto` mode (one-shot, then the agent), 80 answerable questions | 0 refused as the script counts, from 14 for one-shot (see [Limitations](#limitations)) | [auto_refusal.json](evaluation/results/auto_refusal.json) |
@@ -105,12 +105,12 @@ The full event contract is in [docs/production-layer-spec.md](docs/production-la
 <!-- BENCHMARK:START -->
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 108 | 0.807 [0.738, 0.866] | 0.898 [0.843, 0.944] | 0.766 [0.695, 0.832] | 0.573 | 0.577 | 17 | 21 |
-| bm25 | 108 | 0.856 [0.796, 0.907] | 0.912 [0.866, 0.954] | 0.842 [0.783, 0.897] | 0.598 | 0.580 | 2 | 4 |
-| hybrid | 108 | 0.852 [0.792, 0.907] | 0.940 [0.898, 0.977] | 0.820 [0.758, 0.879] | 0.622 | 0.603 | 20 | 28 |
-| hybrid_rerank | 108 | 0.914 [0.866, 0.955] | 0.968 [0.940, 0.991] | 0.899 [0.852, 0.941] | 0.569 | 0.563 | 4114 | 4268 |
+| vector | 108 | 0.793 [0.724, 0.856] | 0.889 [0.833, 0.935] | 0.755 [0.684, 0.822] | 0.541 | 0.539 | 22 | 29 |
+| bm25 | 108 | 0.824 [0.764, 0.880] | 0.894 [0.843, 0.940] | 0.780 [0.716, 0.840] | 0.531 | 0.505 | 2 | 3 |
+| hybrid | 108 | 0.824 [0.759, 0.884] | 0.917 [0.870, 0.958] | 0.811 [0.747, 0.871] | 0.586 | 0.555 | 24 | 34 |
+| hybrid_rerank | 108 | 0.904 [0.853, 0.946] | 0.963 [0.931, 0.986] | 0.875 [0.824, 0.922] | 0.527 | 0.499 | 4574 | 5624 |
 
-_108 answerable questions; 122 total items; 680 chunks. Generated 2026-12-21T12:30:50+00:00._
+_108 answerable questions; 122 total items; 680 chunks. Generated 2026-12-21T14:06:49+00:00._
 
 _Brackets: 95% percentile bootstrap interval over queries (2000 resamples, seed 0). Small kinds have wide intervals; read them before comparing configs._
 
@@ -118,37 +118,37 @@ _Brackets: 95% percentile bootstrap interval over queries (2000 resamples, seed 
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 11 | 0.818 [0.545, 1.000] | 0.909 [0.727, 1.000] | 0.771 [0.524, 1.000] | 0.664 | 0.624 | 15 | 19 |
-| bm25 | 11 | 0.818 [0.545, 1.000] | 0.909 [0.727, 1.000] | 0.742 [0.515, 0.955] | 0.651 | 0.642 | 2 | 2 |
-| hybrid | 11 | 0.909 [0.727, 1.000] | 0.909 [0.727, 1.000] | 0.750 [0.523, 0.955] | 0.669 | 0.668 | 19 | 23 |
-| hybrid_rerank | 11 | 0.909 [0.727, 1.000] | 0.909 [0.727, 1.000] | 0.909 [0.727, 1.000] | 0.701 | 0.690 | 4023 | 4183 |
+| vector | 11 | 0.818 [0.545, 1.000] | 0.909 [0.727, 1.000] | 0.771 [0.524, 1.000] | 0.613 | 0.577 | 20 | 24 |
+| bm25 | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.727 [0.500, 0.955] | 0.638 | 0.577 | 1 | 2 |
+| hybrid | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.682 [0.455, 0.909] | 0.565 | 0.583 | 23 | 63 |
+| hybrid_rerank | 11 | 0.909 [0.727, 1.000] | 0.909 [0.727, 1.000] | 0.864 [0.636, 1.000] | 0.609 | 0.612 | 4324 | 5824 |
 
 **country_rules**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.807 [0.679, 0.918] | 0.652 | 0.666 | 16 | 18 |
-| bm25 | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.917 [0.792, 1.000] | 0.661 | 0.670 | 2 | 3 |
-| hybrid | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.906 [0.781, 1.000] | 0.716 | 0.705 | 20 | 21 |
-| hybrid_rerank | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.965 [0.896, 1.000] | 0.599 | 0.607 | 4172 | 4367 |
+| vector | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.807 [0.679, 0.918] | 0.636 | 0.656 | 20 | 33 |
+| bm25 | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.889 [0.764, 0.979] | 0.621 | 0.637 | 2 | 2 |
+| hybrid | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.906 [0.781, 1.000] | 0.702 | 0.690 | 25 | 28 |
+| hybrid_rerank | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.965 [0.896, 1.000] | 0.582 | 0.602 | 4741 | 5910 |
 
 **multi_hop**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 28 | 0.560 [0.440, 0.685] | 0.768 [0.643, 0.893] | 0.709 [0.564, 0.845] | 0.507 | 0.494 | 20 | 23 |
-| bm25 | 28 | 0.714 [0.607, 0.821] | 0.821 [0.732, 0.911] | 0.824 [0.716, 0.925] | 0.560 | 0.525 | 3 | 5 |
-| hybrid | 28 | 0.696 [0.554, 0.821] | 0.893 [0.821, 0.964] | 0.775 [0.645, 0.890] | 0.559 | 0.518 | 24 | 31 |
-| hybrid_rerank | 28 | 0.827 [0.720, 0.917] | 0.929 [0.857, 0.982] | 0.783 [0.667, 0.893] | 0.541 | 0.497 | 4100 | 4261 |
+| vector | 28 | 0.542 [0.429, 0.661] | 0.732 [0.607, 0.857] | 0.683 [0.532, 0.825] | 0.488 | 0.463 | 25 | 29 |
+| bm25 | 28 | 0.661 [0.571, 0.768] | 0.786 [0.679, 0.893] | 0.774 [0.652, 0.884] | 0.497 | 0.458 | 2 | 4 |
+| hybrid | 28 | 0.696 [0.571, 0.821] | 0.875 [0.804, 0.946] | 0.780 [0.655, 0.893] | 0.549 | 0.491 | 28 | 34 |
+| hybrid_rerank | 28 | 0.792 [0.690, 0.893] | 0.911 [0.839, 0.982] | 0.774 [0.667, 0.881] | 0.509 | 0.433 | 4488 | 4766 |
 
 **requirement**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 45 | 0.889 [0.800, 0.978] | 0.933 [0.844, 1.000] | 0.778 [0.672, 0.869] | 0.550 | 0.570 | 16 | 19 |
-| bm25 | 45 | 0.911 [0.822, 0.978] | 0.956 [0.889, 1.000] | 0.838 [0.741, 0.926] | 0.575 | 0.551 | 1 | 2 |
-| hybrid | 45 | 0.889 [0.800, 0.978] | 0.978 [0.933, 1.000] | 0.818 [0.718, 0.907] | 0.600 | 0.585 | 20 | 23 |
-| hybrid_rerank | 45 | 0.956 [0.889, 1.000] | 1.000 [1.000, 1.000] | 0.933 [0.863, 0.985] | 0.539 | 0.550 | 4118 | 4243 |
+| vector | 45 | 0.867 [0.756, 0.956] | 0.933 [0.844, 1.000] | 0.768 [0.659, 0.863] | 0.506 | 0.514 | 22 | 29 |
+| bm25 | 45 | 0.867 [0.756, 0.956] | 0.956 [0.889, 1.000] | 0.738 [0.626, 0.840] | 0.479 | 0.447 | 2 | 2 |
+| hybrid | 45 | 0.844 [0.733, 0.933] | 0.956 [0.889, 1.000] | 0.810 [0.704, 0.902] | 0.552 | 0.516 | 23 | 30 |
+| hybrid_rerank | 45 | 0.956 [0.889, 1.000] | 1.000 [1.000, 1.000] | 0.892 [0.813, 0.963] | 0.489 | 0.459 | 4597 | 5552 |
 
 | extraction records | programmes | fields | draft unchanged | checker precision | checker recall |
 |---|---|---|---|---|---|
@@ -157,44 +157,44 @@ _Brackets: 95% percentile bootstrap interval over queries (2000 resamples, seed 
 
 _Historical audit: 29/35 strict passes; 32/35 snapshot passes from 69 stated fields (seed 4). These are pre-correction results._
 
-_Refusal calibration: threshold 0.294853735; 7/14 probes refused; 2/108 answerable questions falsely refused. Status: calibrated. Calibration-set results, not held-out evaluation._
+_Refusal calibration: threshold 0.294853735; 7/14 probes refused; 3/108 answerable questions falsely refused. Status: calibrated. Calibration-set results, not held-out evaluation._
 
 | probe kind | probes | refused | missed |
 |---|---|---|---|
 | refusal | 9 | 5 | 4 |
 | coverage | 5 | 2 | 3 |
 
-_Answer quality (hybrid+rerank, extractive): groundedness 1.000, unsupported-claim rate 0.000, refusal rate 0.115 — token-overlap heuristic (not an LLM judge)._
+_Answer quality (hybrid+rerank, extractive): groundedness 1.000, unsupported-claim rate 0.000, refusal rate 0.123 — token-overlap heuristic (not an LLM judge)._
 <!-- BENCHMARK:END -->
 
 `make eval` validates the gold set, benchmarks four retrieval modes on the extractive answer path (no API key involved), calibrates the refusal score gate (at most 5% false refusals) and rewrites the block above. Gold set: 122 items, model-drafted from the verified pages and accepted by the maintainer (assisted, not blinded): requirement 45, country rules 24, confusable programmes 11, multi-hop 28, refusal 9, coverage 5.
 
 <details>
-<summary>Retrieval ablation: metadata filters are on</summary>
+<summary>Retrieval ablation: metadata filters stay off</summary>
 
 `make ablation` runs hybrid + rerank three ways: no filter, filters from each question's gold metadata (an upper bound) and the rule-based detector in `retrieval/filters.py`. A filter counts only if the 95% paired interval of its MRR gain lies above zero and it does not change refusal behaviour.
 
 <!-- ABLATION:START -->
 | questions | arm | n | MRR [95% CI] | MRR gain vs baseline [95% CI] | Recall@5 | p50 ms |
 |---|---|---|---|---|---|---|
-| all | baseline | 108 | 0.875 [0.824, 0.922] | — | 0.904 | 4132 |
-| all | oracle_filter | 108 | 0.900 [0.853, 0.943] | +0.026 [+0.004, +0.051] **win** | 0.909 | 4102 |
-| all | detected_filter | 108 | 0.899 [0.852, 0.941] | +0.024 [+0.002, +0.050] **win** | 0.914 | 4123 |
-| human_reviewed | baseline | 108 | 0.875 [0.824, 0.922] | — | 0.904 | 4132 |
-| human_reviewed | oracle_filter | 108 | 0.900 [0.853, 0.943] | +0.026 [+0.004, +0.051] **win** | 0.909 | 4102 |
-| human_reviewed | detected_filter | 108 | 0.899 [0.852, 0.941] | +0.024 [+0.002, +0.050] **win** | 0.914 | 4123 |
-| confusable | baseline | 11 | 0.864 [0.636, 1.000] | — | 0.909 | 3985 |
-| confusable | oracle_filter | 11 | 0.909 [0.727, 1.000] | +0.045 [+0.000, +0.136] | 0.909 | 4025 |
-| confusable | detected_filter | 11 | 0.909 [0.727, 1.000] | +0.045 [+0.000, +0.136] | 0.909 | 3973 |
-| country_rules | baseline | 24 | 0.965 [0.896, 1.000] | — | 0.938 | 4193 |
-| country_rules | oracle_filter | 24 | 0.965 [0.896, 1.000] | +0.000 [+0.000, +0.000] | 0.938 | 4179 |
-| country_rules | detected_filter | 24 | 0.965 [0.896, 1.000] | +0.000 [+0.000, +0.000] | 0.938 | 4204 |
-| multi_hop | baseline | 28 | 0.774 [0.667, 0.881] | — | 0.792 | 4166 |
-| multi_hop | oracle_filter | 28 | 0.789 [0.679, 0.893] | +0.015 [-0.018, +0.060] | 0.810 | 4179 |
-| multi_hop | detected_filter | 28 | 0.783 [0.667, 0.893] | +0.009 [-0.030, +0.057] | 0.827 | 4180 |
-| requirement | baseline | 45 | 0.892 [0.813, 0.963] | — | 0.956 | 4060 |
-| requirement | oracle_filter | 45 | 0.933 [0.863, 0.985] | +0.041 [+0.001, +0.091] **win** | 0.956 | 4065 |
-| requirement | detected_filter | 45 | 0.933 [0.863, 0.985] | +0.041 [+0.001, +0.091] **win** | 0.956 | 4065 |
+| all | baseline | 108 | 0.875 [0.824, 0.922] | — | 0.904 | 3860 |
+| all | oracle_filter | 108 | 0.900 [0.853, 0.943] | +0.026 [+0.004, +0.051] **win** | 0.909 | 3872 |
+| all | detected_filter | 108 | 0.899 [0.852, 0.941] | +0.024 [+0.002, +0.050] **win** | 0.914 | 3860 |
+| human_reviewed | baseline | 108 | 0.875 [0.824, 0.922] | — | 0.904 | 3860 |
+| human_reviewed | oracle_filter | 108 | 0.900 [0.853, 0.943] | +0.026 [+0.004, +0.051] **win** | 0.909 | 3872 |
+| human_reviewed | detected_filter | 108 | 0.899 [0.852, 0.941] | +0.024 [+0.002, +0.050] **win** | 0.914 | 3860 |
+| confusable | baseline | 11 | 0.864 [0.636, 1.000] | — | 0.909 | 3839 |
+| confusable | oracle_filter | 11 | 0.909 [0.727, 1.000] | +0.045 [+0.000, +0.136] | 0.909 | 3895 |
+| confusable | detected_filter | 11 | 0.909 [0.727, 1.000] | +0.045 [+0.000, +0.136] | 0.909 | 3933 |
+| country_rules | baseline | 24 | 0.965 [0.896, 1.000] | — | 0.938 | 3779 |
+| country_rules | oracle_filter | 24 | 0.965 [0.896, 1.000] | +0.000 [+0.000, +0.000] | 0.938 | 3788 |
+| country_rules | detected_filter | 24 | 0.965 [0.896, 1.000] | +0.000 [+0.000, +0.000] | 0.938 | 3756 |
+| multi_hop | baseline | 28 | 0.774 [0.667, 0.881] | — | 0.792 | 3888 |
+| multi_hop | oracle_filter | 28 | 0.789 [0.679, 0.893] | +0.015 [-0.018, +0.060] | 0.810 | 3901 |
+| multi_hop | detected_filter | 28 | 0.783 [0.667, 0.893] | +0.009 [-0.030, +0.057] | 0.827 | 3881 |
+| requirement | baseline | 45 | 0.892 [0.813, 0.963] | — | 0.956 | 3884 |
+| requirement | oracle_filter | 45 | 0.933 [0.863, 0.985] | +0.041 [+0.001, +0.091] **win** | 0.956 | 3896 |
+| requirement | detected_filter | 45 | 0.933 [0.863, 0.985] | +0.041 [+0.001, +0.091] **win** | 0.956 | 3890 |
 
 | arm | refusal probes refused | answerable questions refused |
 |---|---|---|
@@ -203,7 +203,7 @@ _Answer quality (hybrid+rerank, extractive): groundedness 1.000, unsupported-cla
 | detected_filter | 7/14 | 2/108 |
 <!-- ABLATION:END -->
 
-The detector lifts MRR by +0.024 [+0.002, +0.050] and falsely refuses 2 of 108 answerable questions against 3 without it, so filters are on: `pipeline.search` reads the university and programme from the question, and `filters={}` searches unfiltered. The `baseline` arm is that unfiltered search; the retrieval benchmark above runs with filters. They were off until the threshold was calibrated on filtered scores. The cost shows without a model: the quoted answer contains the reviewed fact in 60 of 108 gold questions instead of 62, and in 29 of 57 reviewed walk questions instead of 32 (one of them, an RWTH GRE question, now falls just under the threshold).
+The detector lifts MRR by +0.024 [+0.002, +0.050], and with the threshold recalibrated on filtered scores it falsely refuses 2 of 108 answerable questions against 3 without it. Filters still stay off. Measured with them on (2026-12-21), the ranking gain put no more gold facts in front of the model (91 of 108 questions either way), and without a model the quoted answer held the reviewed fact less often: 60 of 108 gold questions instead of 62, and 29 of 57 reviewed walk questions instead of 32.
 
 </details>
 
@@ -222,7 +222,7 @@ A field counts as unchanged only if its status, value and citations are identica
 
 ### LLM refusal and `auto` mode
 
-`make eval-llm-refusal` runs the real one-shot path (gate, then `gemini-3.8-flash`) on the 94 non-multi-hop gold items; `--mode auto` measures `auto` on top of the same one-shot replies. The keyed runs here and in the agent comparison were recorded in November 2026, before the current retrieval settings and filters, and have not been re-run.
+`make eval-llm-refusal` runs the real one-shot path (gate, then `gemini-3.8-flash`) on the 94 non-multi-hop gold items; `--mode auto` measures `auto` on top of the same one-shot replies. The keyed runs here and in the agent comparison were recorded in November 2026, before the current retrieval settings, and have not been re-run.
 
 | | one-shot | `auto` |
 |---|---|---|
@@ -354,7 +354,7 @@ All retrieval, generation and evaluation settings live in [config/settings.yaml]
 
 ## Testing and the CI eval gate
 
-`make test` runs the full suite (1330 tests) offline on a fixture corpus; tests never call the LLM. CI runs the pure-logic tests, the rule and inventory validators, and `scripts/check_gate.py`, which:
+`make test` runs the full suite (1329 tests) offline on a fixture corpus; tests never call the LLM. CI runs the pure-logic tests, the rule and inventory validators, and `scripts/check_gate.py`, which:
 
 - runs the 43 eligibility cases live (every verdict must agree, no false "meets");
 - checks the committed results against [gate_floors.json](evaluation/gate_floors.json) (60 checks): retrieval recall and MRR, gate false refusals, the agent's gain over one-shot, one-shot and `auto` refusal rates, and the coverage probe;

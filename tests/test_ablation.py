@@ -28,10 +28,10 @@ class Pipeline:
 
 def test_arm_filters():
     item = GoldItem(qid="q", question="TUM informatics?", relevant_doc_ids=["tum"], university="TUM")
-    assert ablation.arm_filters("baseline", item) == {}  # {} and not None: None would detect
+    assert ablation.arm_filters("baseline", item) is None
     assert ablation.arm_filters("oracle_filter", item) == {"university": ["TUM"]}
     assert ablation.arm_filters("detected_filter", item) == {"university": ["TUM"], "programme": ["M.Sc. Informatics"]}
-    assert ablation.arm_filters("oracle_filter", GoldItem(qid="r", question="x", relevant_doc_ids=[])) == {}
+    assert ablation.arm_filters("oracle_filter", GoldItem(qid="r", question="x", relevant_doc_ids=[])) is None
 
 
 def test_run_ablation_gains_and_refusals(tmp_path, monkeypatch):

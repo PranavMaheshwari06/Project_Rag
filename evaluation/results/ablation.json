@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T12:55:46+00:00",
+  "generated_at": "2026-12-16T13:35:07+00:00",
   "mode": "hybrid_rerank",
   "refusal_threshold": 0.2948537347325117,
   "bootstrap_resamples": 2000,
@@ -23,8 +23,8 @@
           "@5": 0.527,
           "@10": 0.499
         },
-        "latency_p50_ms": 4132.1,
-        "latency_p95_ms": 4437.4,
+        "latency_p50_ms": 3859.9,
+        "latency_p95_ms": 4327.4,
         "query_count": 108,
         "recall_ci": {
           "@5": [
@@ -52,8 +52,8 @@
           "@5": 0.569,
           "@10": 0.56
         },
-        "latency_p50_ms": 4102.5,
-        "latency_p95_ms": 4351.2,
+        "latency_p50_ms": 3872.5,
+        "latency_p95_ms": 4316.2,
         "query_count": 108,
         "recall_ci": {
           "@5": [
@@ -96,8 +96,8 @@
           "@5": 0.569,
           "@10": 0.563
         },
-        "latency_p50_ms": 4123.2,
-        "latency_p95_ms": 4359.5,
+        "latency_p50_ms": 3859.8,
+        "latency_p95_ms": 4316.7,
         "query_count": 108,
         "recall_ci": {
           "@5": [
@@ -142,8 +142,8 @@
           "@5": 0.527,
           "@10": 0.499
         },
-        "latency_p50_ms": 4132.1,
-        "latency_p95_ms": 4437.4,
+        "latency_p50_ms": 3859.9,
+        "latency_p95_ms": 4327.4,
         "query_count": 108,
         "recall_ci": {
           "@5": [
@@ -171,8 +171,8 @@
           "@5": 0.569,
           "@10": 0.56
         },
-        "latency_p50_ms": 4102.5,
-        "latency_p95_ms": 4351.2,
+        "latency_p50_ms": 3872.5,
+        "latency_p95_ms": 4316.2,
         "query_count": 108,
         "recall_ci": {
           "@5": [
@@ -215,8 +215,8 @@
           "@5": 0.569,
           "@10": 0.563
         },
-        "latency_p50_ms": 4123.2,
-        "latency_p95_ms": 4359.5,
+        "latency_p50_ms": 3859.8,
+        "latency_p95_ms": 4316.7,
         "query_count": 108,
         "recall_ci": {
           "@5": [
@@ -261,8 +261,8 @@
           "@5": 0.609,
           "@10": 0.612
         },
-        "latency_p50_ms": 3985.2,
-        "latency_p95_ms": 4488.0,
+        "latency_p50_ms": 3839.3,
+        "latency_p95_ms": 4227.9,
         "query_count": 11,
         "recall_ci": {
           "@5": [
@@ -290,8 +290,8 @@
           "@5": 0.701,
           "@10": 0.69
         },
-        "latency_p50_ms": 4024.6,
-        "latency_p95_ms": 4281.8,
+        "latency_p50_ms": 3894.6,
+        "latency_p95_ms": 4192.4,
         "query_count": 11,
         "recall_ci": {
           "@5": [
@@ -334,8 +334,8 @@
           "@5": 0.701,
           "@10": 0.69
         },
-        "latency_p50_ms": 3973.1,
-        "latency_p95_ms": 4442.5,
+        "latency_p50_ms": 3933.1,
+        "latency_p95_ms": 4567.9,
         "query_count": 11,
         "recall_ci": {
           "@5": [
@@ -380,8 +380,8 @@
           "@5": 0.582,
           "@10": 0.602
         },
-        "latency_p50_ms": 4192.6,
-        "latency_p95_ms": 4437.4,
+        "latency_p50_ms": 3779.2,
+        "latency_p95_ms": 4127.1,
         "query_count": 24,
         "recall_ci": {
           "@5": [
@@ -409,8 +409,8 @@
           "@5": 0.599,
           "@10": 0.607
         },
-        "latency_p50_ms": 4179.4,
-        "latency_p95_ms": 4690.5,
+        "latency_p50_ms": 3788.4,
+        "latency_p95_ms": 3885.1,
         "query_count": 24,
         "recall_ci": {
           "@5": [
@@ -453,8 +453,8 @@
           "@5": 0.599,
           "@10": 0.607
         },
-        "latency_p50_ms": 4204.5,
-        "latency_p95_ms": 4332.6,
+        "latency_p50_ms": 3755.7,
+        "latency_p95_ms": 3908.7,
         "query_count": 24,
         "recall_ci": {
           "@5": [
@@ -499,8 +499,8 @@
           "@5": 0.509,
           "@10": 0.433
         },
-        "latency_p50_ms": 4165.5,
-        "latency_p95_ms": 4521.6,
+        "latency_p50_ms": 3888.3,
+        "latency_p95_ms": 4556.7,
         "query_count": 28,
         "recall_ci": {
           "@5": [
@@ -528,8 +528,8 @@
           "@5": 0.542,
           "@10": 0.483
         },
-        "latency_p50_ms": 4179.3,
-        "latency_p95_ms": 4351.2,
+        "latency_p50_ms": 3901.2,
+        "latency_p95_ms": 4571.6,
         "query_count": 28,
         "recall_ci": {
           "@5": [
@@ -572,8 +572,8 @@
           "@5": 0.541,
           "@10": 0.497
         },
-        "latency_p50_ms": 4179.5,
-        "latency_p95_ms": 4405.0,
+        "latency_p50_ms": 3880.8,
+        "latency_p95_ms": 4479.8,
         "query_count": 28,
         "recall_ci": {
           "@5": [
@@ -618,8 +618,8 @@
           "@5": 0.489,
           "@10": 0.459
         },
-        "latency_p50_ms": 4060.5,
-        "latency_p95_ms": 4264.7,
+        "latency_p50_ms": 3884.2,
+        "latency_p95_ms": 4327.4,
         "query_count": 45,
         "recall_ci": {
           "@5": [
@@ -647,8 +647,8 @@
           "@5": 0.539,
           "@10": 0.55
         },
-        "latency_p50_ms": 4065.3,
-        "latency_p95_ms": 4221.7,
+        "latency_p50_ms": 3895.9,
+        "latency_p95_ms": 4316.2,
         "query_count": 45,
         "recall_ci": {
           "@5": [
@@ -691,8 +691,8 @@
           "@5": 0.539,
           "@10": 0.55
         },
-        "latency_p50_ms": 4064.6,
-        "latency_p95_ms": 4228.3,
+        "latency_p50_ms": 3890.2,
+        "latency_p95_ms": 4284.9,
         "query_count": 45,
         "recall_ci": {
           "@5": [
@@ -752,8 +752,8 @@
         "qid": "a01",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4039.36178100048,
+        "filters": null,
+        "latency_ms": 3956.465830007801,
         "refused": false,
         "metrics": {
           "recall": {
@@ -771,8 +771,8 @@
         "qid": "a02",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3909.1042049985845,
+        "filters": null,
+        "latency_ms": 3926.380977994995,
         "refused": false,
         "metrics": {
           "recall": {
@@ -790,8 +790,8 @@
         "qid": "a03",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3719.341837000684,
+        "filters": null,
+        "latency_ms": 3412.76471799938,
         "refused": false,
         "metrics": {
           "recall": {
@@ -809,8 +809,8 @@
         "qid": "a04",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3985.9776939993026,
+        "filters": null,
+        "latency_ms": 3894.306525005959,
         "refused": false,
         "metrics": {
           "recall": {
@@ -828,8 +828,8 @@
         "qid": "a05",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4093.7815890010825,
+        "filters": null,
+        "latency_ms": 3878.254998999182,
         "refused": false,
         "metrics": {
           "recall": {
@@ -847,8 +847,8 @@
         "qid": "a06",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4014.9715669995203,
+        "filters": null,
+        "latency_ms": 3828.9840850047767,
         "refused": false,
         "metrics": {
           "recall": {
@@ -866,8 +866,8 @@
         "qid": "a07",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4123.5921009993035,
+        "filters": null,
+        "latency_ms": 3886.6854579973733,
         "refused": false,
         "metrics": {
           "recall": {
@@ -885,8 +885,8 @@
         "qid": "a08",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4097.629327001414,
+        "filters": null,
+        "latency_ms": 3929.829860004247,
         "refused": false,
         "metrics": {
           "recall": {
@@ -904,8 +904,8 @@
         "qid": "a09",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3961.511506999159,
+        "filters": null,
+        "latency_ms": 3829.9435720109614,
         "refused": false,
         "metrics": {
           "recall": {
@@ -923,8 +923,8 @@
         "qid": "a10",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4128.1961999993655,
+        "filters": null,
+        "latency_ms": 3810.905979000381,
         "refused": false,
         "metrics": {
           "recall": {
@@ -942,8 +942,8 @@
         "qid": "a11",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4010.061200999189,
+        "filters": null,
+        "latency_ms": 3837.0146340021165,
         "refused": false,
         "metrics": {
           "recall": {
@@ -961,8 +961,8 @@
         "qid": "a12",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4116.565866999736,
+        "filters": null,
+        "latency_ms": 3793.91179101367,
         "refused": false,
         "metrics": {
           "recall": {
@@ -980,8 +980,8 @@
         "qid": "a13",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4264.694502000566,
+        "filters": null,
+        "latency_ms": 3990.527656991617,
         "refused": false,
         "metrics": {
           "recall": {
@@ -999,8 +999,8 @@
         "qid": "a14",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4087.281488998997,
+        "filters": null,
+        "latency_ms": 3842.115332998219,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1018,8 +1018,8 @@
         "qid": "a15",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4369.419844000731,
+        "filters": null,
+        "latency_ms": 3884.1799030051334,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1037,8 +1037,8 @@
         "qid": "a17",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4000.9617310006433,
+        "filters": null,
+        "latency_ms": 3835.249081996153,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1056,8 +1056,8 @@
         "qid": "a18",
         "kind": "confusable",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3419.6471930008556,
+        "filters": null,
+        "latency_ms": 3321.6710560081992,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1075,8 +1075,8 @@
         "qid": "a19",
         "kind": "confusable",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4141.484150999531,
+        "filters": null,
+        "latency_ms": 4096.256255012122,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1094,8 +1094,8 @@
         "qid": "a20",
         "kind": "confusable",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3991.4707110001473,
+        "filters": null,
+        "latency_ms": 4216.070535010658,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1113,8 +1113,8 @@
         "qid": "a21",
         "kind": "confusable",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4106.479195999782,
+        "filters": null,
+        "latency_ms": 4172.0531019964255,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1132,8 +1132,8 @@
         "qid": "a22",
         "kind": "confusable",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3985.1537869999447,
+        "filters": null,
+        "latency_ms": 4227.871387003688,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1151,8 +1151,8 @@
         "qid": "a23",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4008.0345179994765,
+        "filters": null,
+        "latency_ms": 4150.064770001336,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1170,8 +1170,8 @@
         "qid": "b01",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4260.890394998569,
+        "filters": null,
+        "latency_ms": 3736.031571010244,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1189,8 +1189,8 @@
         "qid": "b02",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4015.1966430003085,
+        "filters": null,
+        "latency_ms": 3921.555665001506,
         "refused": true,
         "metrics": {
           "recall": {
@@ -1208,8 +1208,8 @@
         "qid": "b04",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3979.827965000368,
+        "filters": null,
+        "latency_ms": 3872.452137991786,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1227,8 +1227,8 @@
         "qid": "b05",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3981.9097719991987,
+        "filters": null,
+        "latency_ms": 3804.333054999006,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1246,8 +1246,8 @@
         "qid": "b06",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4071.2996080001176,
+        "filters": null,
+        "latency_ms": 3885.6595600082073,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1265,8 +1265,8 @@
         "qid": "b07",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4060.471659999166,
+        "filters": null,
+        "latency_ms": 3847.973575000651,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1284,8 +1284,8 @@
         "qid": "b08",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4130.062707999969,
+        "filters": null,
+        "latency_ms": 3937.0534069894347,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1303,8 +1303,8 @@
         "qid": "b09",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4138.336885000172,
+        "filters": null,
+        "latency_ms": 3859.8782929911977,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1322,8 +1322,8 @@
         "qid": "b10",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3892.540558001201,
+        "filters": null,
+        "latency_ms": 3379.1619099938544,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1341,8 +1341,8 @@
         "qid": "b11",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4050.0009570005204,
+        "filters": null,
+        "latency_ms": 3976.2036159954732,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1360,8 +1360,8 @@
         "qid": "b12",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4204.550491000191,
+        "filters": null,
+        "latency_ms": 4004.0922479965957,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1379,8 +1379,8 @@
         "qid": "b13",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4047.7090849999513,
+        "filters": null,
+        "latency_ms": 4234.784996006056,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1398,8 +1398,8 @@
         "qid": "b14",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4243.659399000535,
+        "filters": null,
+        "latency_ms": 4010.9643929899903,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1417,8 +1417,8 @@
         "qid": "b15",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3973.840126000141,
+        "filters": null,
+        "latency_ms": 3862.3111519991653,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1436,8 +1436,8 @@
         "qid": "b16",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3722.4420540005667,
+        "filters": null,
+        "latency_ms": 3569.8214760050178,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1455,8 +1455,8 @@
         "qid": "b17",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4112.180277999869,
+        "filters": null,
+        "latency_ms": 3889.9693040002603,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1474,8 +1474,8 @@
         "qid": "b18",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3654.6136390006723,
+        "filters": null,
+        "latency_ms": 3495.394571000361,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1493,8 +1493,8 @@
         "qid": "b19",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3824.2715559990756,
+        "filters": null,
+        "latency_ms": 3633.71704799647,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1512,8 +1512,8 @@
         "qid": "b21",
         "kind": "confusable",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3631.7667220009753,
+        "filters": null,
+        "latency_ms": 3461.1987480020616,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1531,8 +1531,8 @@
         "qid": "b22",
         "kind": "confusable",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3653.4887660000095,
+        "filters": null,
+        "latency_ms": 3427.031004001037,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1550,8 +1550,8 @@
         "qid": "b23",
         "kind": "confusable",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3538.3574919997045,
+        "filters": null,
+        "latency_ms": 3517.3297039873432,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1569,8 +1569,8 @@
         "qid": "b24",
         "kind": "confusable",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3714.7760019997804,
+        "filters": null,
+        "latency_ms": 3622.681583990925,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1588,8 +1588,8 @@
         "qid": "c01",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4061.535446999187,
+        "filters": null,
+        "latency_ms": 4489.970119000645,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1607,8 +1607,8 @@
         "qid": "c02",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4139.734901000338,
+        "filters": null,
+        "latency_ms": 4247.244394005975,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1626,8 +1626,8 @@
         "qid": "c03",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4059.091877001265,
+        "filters": null,
+        "latency_ms": 4346.3654999941355,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1645,8 +1645,8 @@
         "qid": "c04",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4110.723423000309,
+        "filters": null,
+        "latency_ms": 4313.4608209948055,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1664,8 +1664,8 @@
         "qid": "c05",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4016.7741009991005,
+        "filters": null,
+        "latency_ms": 4327.420361005352,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1683,8 +1683,8 @@
         "qid": "c06",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3493.7284999996336,
+        "filters": null,
+        "latency_ms": 3699.577656996553,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1702,8 +1702,8 @@
         "qid": "c07",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4115.23464200036,
+        "filters": null,
+        "latency_ms": 3940.684178000083,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1721,8 +1721,8 @@
         "qid": "c08",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4910.264324000309,
+        "filters": null,
+        "latency_ms": 3988.298748008674,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1740,8 +1740,8 @@
         "qid": "c09",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4213.322958001299,
+        "filters": null,
+        "latency_ms": 3883.3538360049715,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1759,8 +1759,8 @@
         "qid": "c10",
         "kind": "confusable",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3995.32684299993,
+        "filters": null,
+        "latency_ms": 3839.269524993142,
         "refused": true,
         "metrics": {
           "recall": {
@@ -1778,8 +1778,8 @@
         "qid": "c11",
         "kind": "confusable",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4488.0265169995255,
+        "filters": null,
+        "latency_ms": 4013.6022930091713,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1797,8 +1797,8 @@
         "qid": "c12",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4521.5769480000745,
+        "filters": null,
+        "latency_ms": 3893.4054549899884,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1816,8 +1816,8 @@
         "qid": "c13",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 5115.264173999094,
+        "filters": null,
+        "latency_ms": 3891.190590002225,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1835,8 +1835,8 @@
         "qid": "c14",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4134.062454999366,
+        "filters": null,
+        "latency_ms": 3888.280676008435,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1854,8 +1854,8 @@
         "qid": "c15",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4074.2612549984187,
+        "filters": null,
+        "latency_ms": 4047.8412230004324,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1873,8 +1873,8 @@
         "qid": "c16",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4141.022797000915,
+        "filters": null,
+        "latency_ms": 3849.2372010077816,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1892,8 +1892,8 @@
         "qid": "c17",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4084.431595998467,
+        "filters": null,
+        "latency_ms": 4018.5139139939565,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1911,8 +1911,8 @@
         "qid": "c18",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4152.718498000468,
+        "filters": null,
+        "latency_ms": 3813.6383189994376,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1930,8 +1930,8 @@
         "qid": "c19",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4141.431201998785,
+        "filters": null,
+        "latency_ms": 3821.5163050044794,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1949,8 +1949,8 @@
         "qid": "c20",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4142.457820000345,
+        "filters": null,
+        "latency_ms": 3929.1468459996395,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1968,8 +1968,8 @@
         "qid": "c21",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4180.89301100008,
+        "filters": null,
+        "latency_ms": 3845.3170110005885,
         "refused": false,
         "metrics": {
           "recall": {
@@ -1987,8 +1987,8 @@
         "qid": "d01",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4183.812856999793,
+        "filters": null,
+        "latency_ms": 4127.0837469928665,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2006,8 +2006,8 @@
         "qid": "d02",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4192.647301000761,
+        "filters": null,
+        "latency_ms": 3787.91969800659,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2025,8 +2025,8 @@
         "qid": "d03",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3663.794488000349,
+        "filters": null,
+        "latency_ms": 3440.0959560007323,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2044,8 +2044,8 @@
         "qid": "d04",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4216.737281998576,
+        "filters": null,
+        "latency_ms": 3807.206148005207,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2063,8 +2063,8 @@
         "qid": "d05",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4202.534341999126,
+        "filters": null,
+        "latency_ms": 3892.8158580092713,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2082,8 +2082,8 @@
         "qid": "d06",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4186.965098999281,
+        "filters": null,
+        "latency_ms": 3929.7462540125707,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2101,8 +2101,8 @@
         "qid": "d07",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4228.774781999164,
+        "filters": null,
+        "latency_ms": 3760.41875500232,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2120,8 +2120,8 @@
         "qid": "d08",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4001.957765000043,
+        "filters": null,
+        "latency_ms": 3788.12396300782,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2139,8 +2139,8 @@
         "qid": "d09",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4117.679719998705,
+        "filters": null,
+        "latency_ms": 3779.235780995805,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2158,8 +2158,8 @@
         "qid": "d10",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4069.9119029995927,
+        "filters": null,
+        "latency_ms": 3676.0047989955638,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2177,8 +2177,8 @@
         "qid": "d11",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4133.973484998933,
+        "filters": null,
+        "latency_ms": 3886.4713270013453,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2196,8 +2196,8 @@
         "qid": "d12",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4132.149225999456,
+        "filters": null,
+        "latency_ms": 3675.212840011227,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2215,8 +2215,8 @@
         "qid": "d13",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4411.024448001626,
+        "filters": null,
+        "latency_ms": 3699.9573099892586,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2234,8 +2234,8 @@
         "qid": "d14",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4437.412215000222,
+        "filters": null,
+        "latency_ms": 3987.55904599966,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2253,8 +2253,8 @@
         "qid": "d15",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4573.775556998953,
+        "filters": null,
+        "latency_ms": 3898.3315439982107,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2272,8 +2272,8 @@
         "qid": "d16",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4282.528874000491,
+        "filters": null,
+        "latency_ms": 3781.2028029875364,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2291,8 +2291,8 @@
         "qid": "d17",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4215.796890001002,
+        "filters": null,
+        "latency_ms": 3682.1116819919553,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2310,8 +2310,8 @@
         "qid": "d18",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4369.365155998821,
+        "filters": null,
+        "latency_ms": 4410.378299988224,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2329,8 +2329,8 @@
         "qid": "d19",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4250.14955000006,
+        "filters": null,
+        "latency_ms": 3753.2066170097096,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2348,8 +2348,8 @@
         "qid": "d20",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 2747.837102999256,
+        "filters": null,
+        "latency_ms": 2550.364280992653,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2367,8 +2367,8 @@
         "qid": "d21",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4177.124056001048,
+        "filters": null,
+        "latency_ms": 3568.069450004259,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2386,8 +2386,8 @@
         "qid": "d22",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4111.898735000068,
+        "filters": null,
+        "latency_ms": 3745.824903002358,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2405,8 +2405,8 @@
         "qid": "d23",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4122.586616000262,
+        "filters": null,
+        "latency_ms": 3687.7177709975513,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2424,8 +2424,8 @@
         "qid": "d24",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4194.158566000624,
+        "filters": null,
+        "latency_ms": 3672.204030008288,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2443,72 +2443,72 @@
         "qid": "d25",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4185.29190299887,
+        "filters": null,
+        "latency_ms": 3727.6902200101176,
         "refused": false
       },
       {
         "qid": "d26",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4105.079867998938,
+        "filters": null,
+        "latency_ms": 3652.8238949977094,
         "refused": false
       },
       {
         "qid": "d27",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4149.438809999992,
+        "filters": null,
+        "latency_ms": 3738.590239008772,
         "refused": false
       },
       {
         "qid": "d28",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4207.106220999776,
+        "filters": null,
+        "latency_ms": 3741.3898579980014,
         "refused": true
       },
       {
         "qid": "d29",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4141.0789319998,
+        "filters": null,
+        "latency_ms": 3610.8350599970436,
         "refused": false
       },
       {
         "qid": "d30",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4322.921645998576,
+        "filters": null,
+        "latency_ms": 3764.1513839917025,
         "refused": true
       },
       {
         "qid": "d31",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4117.206193999664,
+        "filters": null,
+        "latency_ms": 3690.770133995102,
         "refused": true
       },
       {
         "qid": "d32",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4036.144063999018,
+        "filters": null,
+        "latency_ms": 3281.501561010373,
         "refused": true
       },
       {
         "qid": "d33",
         "kind": "requirement",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4154.0788219990645,
+        "filters": null,
+        "latency_ms": 3754.0212029998656,
         "refused": true,
         "metrics": {
           "recall": {
@@ -2526,56 +2526,56 @@
         "qid": "d34",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4165.6177309996565,
+        "filters": null,
+        "latency_ms": 3831.6551040043123,
         "refused": true
       },
       {
         "qid": "d35",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4128.489053999147,
+        "filters": null,
+        "latency_ms": 3965.665009993245,
         "refused": true
       },
       {
         "qid": "d36",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4120.9882170005585,
+        "filters": null,
+        "latency_ms": 3727.231878991006,
         "refused": false
       },
       {
         "qid": "d37",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4547.310433999883,
+        "filters": null,
+        "latency_ms": 3578.1395910016727,
         "refused": true
       },
       {
         "qid": "d38",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4141.441776000647,
+        "filters": null,
+        "latency_ms": 3695.552974997554,
         "refused": false
       },
       {
         "qid": "d39",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4121.637833999557,
+        "filters": null,
+        "latency_ms": 3767.527678006445,
         "refused": false
       },
       {
         "qid": "mh02",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4165.527708999434,
+        "filters": null,
+        "latency_ms": 3752.770004008198,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2593,8 +2593,8 @@
         "qid": "mh03",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4274.366310000914,
+        "filters": null,
+        "latency_ms": 3692.1056040009717,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2612,8 +2612,8 @@
         "qid": "mh04",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4134.51900399923,
+        "filters": null,
+        "latency_ms": 3768.260814002133,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2631,8 +2631,8 @@
         "qid": "mh05",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4405.542948001312,
+        "filters": null,
+        "latency_ms": 3733.722058008425,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2650,8 +2650,8 @@
         "qid": "mh06",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4177.207451999493,
+        "filters": null,
+        "latency_ms": 3734.3967990018427,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2669,8 +2669,8 @@
         "qid": "mh07",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4162.26104999987,
+        "filters": null,
+        "latency_ms": 3656.694568999228,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2688,8 +2688,8 @@
         "qid": "mh09",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4327.333143999567,
+        "filters": null,
+        "latency_ms": 3773.732852001558,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2707,8 +2707,8 @@
         "qid": "mh10",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4141.841368000314,
+        "filters": null,
+        "latency_ms": 3830.2865979931084,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2726,8 +2726,8 @@
         "qid": "mh11",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4152.6765460002935,
+        "filters": null,
+        "latency_ms": 3644.101509999018,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2745,8 +2745,8 @@
         "qid": "mh13",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3617.6416220005194,
+        "filters": null,
+        "latency_ms": 3226.132279000012,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2764,8 +2764,8 @@
         "qid": "mh15",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4162.523245999182,
+        "filters": null,
+        "latency_ms": 4556.662798990146,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2783,8 +2783,8 @@
         "qid": "mh18",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4214.318206999451,
+        "filters": null,
+        "latency_ms": 4109.870821004733,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2802,8 +2802,8 @@
         "qid": "mh19",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4318.810105000011,
+        "filters": null,
+        "latency_ms": 3958.4605650015874,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2821,8 +2821,8 @@
         "qid": "mh20",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4169.579059000171,
+        "filters": null,
+        "latency_ms": 4022.6220979966456,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2840,8 +2840,8 @@
         "qid": "mh21",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4238.242768000418,
+        "filters": null,
+        "latency_ms": 3950.670619000448,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2859,8 +2859,8 @@
         "qid": "mh22",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4257.578131000628,
+        "filters": null,
+        "latency_ms": 4570.377459996962,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2878,8 +2878,8 @@
         "qid": "mh23",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4241.926136999609,
+        "filters": null,
+        "latency_ms": 4066.195716994116,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2897,8 +2897,8 @@
         "qid": "mh24",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4162.838467000256,
+        "filters": null,
+        "latency_ms": 4018.0768230056856,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2926,7 +2926,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 3989.248788000623,
+        "latency_ms": 3926.532405996113,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2952,7 +2952,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4065.3465279992815,
+        "latency_ms": 4310.391517996322,
         "refused": false,
         "metrics": {
           "recall": {
@@ -2978,7 +2978,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4134.295765001298,
+        "latency_ms": 3948.372617989662,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3004,7 +3004,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4018.827546000466,
+        "latency_ms": 3880.819578000228,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3030,7 +3030,7 @@
             "M.Sc. Data Engineering and Analytics"
           ]
         },
-        "latency_ms": 4063.580242998796,
+        "latency_ms": 3919.0112159994897,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3056,7 +3056,7 @@
             "M.Sc. Data Engineering and Analytics"
           ]
         },
-        "latency_ms": 4006.99712200003,
+        "latency_ms": 3897.8284199984046,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3082,7 +3082,7 @@
             "M.Sc. Data Engineering and Analytics"
           ]
         },
-        "latency_ms": 4090.7627699998557,
+        "latency_ms": 3885.5691570061026,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3108,7 +3108,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4154.905912999311,
+        "latency_ms": 3919.865308998851,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3134,7 +3134,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3991.3127410000016,
+        "latency_ms": 3854.955520000658,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3160,7 +3160,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4133.569391999117,
+        "latency_ms": 3895.856756003923,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3186,7 +3186,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4086.9646840001224,
+        "latency_ms": 3909.2789519927464,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3212,7 +3212,7 @@
             "M.Sc. Data Science"
           ]
         },
-        "latency_ms": 4044.040592001693,
+        "latency_ms": 3896.5464270004304,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3238,7 +3238,7 @@
             "M.Sc. Data Science"
           ]
         },
-        "latency_ms": 4155.469474999336,
+        "latency_ms": 3876.3557369966293,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3264,7 +3264,7 @@
             "M.Sc. Data Science"
           ]
         },
-        "latency_ms": 4102.995926001313,
+        "latency_ms": 3849.9997579929186,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3290,7 +3290,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4221.697037999547,
+        "latency_ms": 3872.4882420065114,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3316,7 +3316,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4088.695704998827,
+        "latency_ms": 3873.0437939957483,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3342,7 +3342,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 3375.307639998937,
+        "latency_ms": 3356.1164459970314,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3368,7 +3368,7 @@
             "M.Sc. Data Engineering and Analytics"
           ]
         },
-        "latency_ms": 4075.813561999894,
+        "latency_ms": 4152.068297000369,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3394,7 +3394,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4043.827629000589,
+        "latency_ms": 4167.687239998486,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3420,7 +3420,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4095.14310799932,
+        "latency_ms": 4192.430765993777,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3446,7 +3446,7 @@
             "M.Sc. Data Science"
           ]
         },
-        "latency_ms": 4024.5782639995014,
+        "latency_ms": 4185.206898997421,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3472,7 +3472,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4080.1836640002875,
+        "latency_ms": 4018.4859319997486,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3498,7 +3498,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4137.3070899990125,
+        "latency_ms": 3919.013189995894,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3524,7 +3524,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4019.9709099997563,
+        "latency_ms": 3781.257830996765,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3550,7 +3550,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4039.730480999424,
+        "latency_ms": 3903.6669280030765,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3576,7 +3576,7 @@
             "M.Sc. Data Science and Artificial Intelligence"
           ]
         },
-        "latency_ms": 4075.7915119993413,
+        "latency_ms": 3887.311694008531,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3602,7 +3602,7 @@
             "M.Sc. Data Science and Artificial Intelligence"
           ]
         },
-        "latency_ms": 4106.063447001361,
+        "latency_ms": 3853.091844008304,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3628,7 +3628,7 @@
             "M.Sc. Data Science and Artificial Intelligence"
           ]
         },
-        "latency_ms": 4058.6812129986356,
+        "latency_ms": 3777.360153995687,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3654,7 +3654,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3542.798769998626,
+        "latency_ms": 3429.3757179984823,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3680,7 +3680,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4121.693844001129,
+        "latency_ms": 3760.595977990306,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3703,7 +3703,7 @@
             "TU Dresden"
           ]
         },
-        "latency_ms": 4335.916707999786,
+        "latency_ms": 4005.2046589989914,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3729,7 +3729,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4119.859743999768,
+        "latency_ms": 4004.671688991948,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3755,7 +3755,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4019.339693000802,
+        "latency_ms": 3861.4651179959765,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3781,7 +3781,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4088.549486001284,
+        "latency_ms": 4054.0122149977833,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3807,7 +3807,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3897.6326100000733,
+        "latency_ms": 3680.721659999108,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3833,7 +3833,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3791.2037640016933,
+        "latency_ms": 3647.4025859934045,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3859,7 +3859,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3875.362826000128,
+        "latency_ms": 3560.736920000636,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3882,7 +3882,7 @@
             "KIT"
           ]
         },
-        "latency_ms": 3733.759144999567,
+        "latency_ms": 3569.4372550060507,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3908,7 +3908,7 @@
             "M.Sc. Computational and Data Science"
           ]
         },
-        "latency_ms": 3621.1241310011246,
+        "latency_ms": 3643.369472003542,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3934,7 +3934,7 @@
             "M.Sc. Computational and Data Science"
           ]
         },
-        "latency_ms": 3854.8254470006214,
+        "latency_ms": 3574.013218996697,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3960,7 +3960,7 @@
             "M.Sc. Computational and Data Science"
           ]
         },
-        "latency_ms": 3692.570627999885,
+        "latency_ms": 3597.5905369996326,
         "refused": false,
         "metrics": {
           "recall": {
@@ -3986,7 +3986,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3709.8163999999088,
+        "latency_ms": 3561.188456005766,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4012,7 +4012,7 @@
             "M.Sc. Computational and Data Science"
           ]
         },
-        "latency_ms": 3610.825329000363,
+        "latency_ms": 3623.7453409994487,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4038,7 +4038,7 @@
             "M.Sc. Computational and Data Science"
           ]
         },
-        "latency_ms": 3793.1594780002342,
+        "latency_ms": 3840.8281290030573,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4064,7 +4064,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4064.2668140008027,
+        "latency_ms": 4436.479540003347,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4090,7 +4090,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4047.113595001065,
+        "latency_ms": 4326.018289008061,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4116,7 +4116,7 @@
             "M.Sc. Artificial Intelligence and Machine Learning"
           ]
         },
-        "latency_ms": 4063.792900999033,
+        "latency_ms": 4247.533973000827,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4142,7 +4142,7 @@
             "M.Sc. Artificial Intelligence and Machine Learning"
           ]
         },
-        "latency_ms": 4096.735967001223,
+        "latency_ms": 4271.878229992581,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4168,7 +4168,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4048.6284409998916,
+        "latency_ms": 4316.207088995725,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4194,7 +4194,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4192.524842999774,
+        "latency_ms": 4240.954890992725,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4217,7 +4217,7 @@
             "University of Stuttgart"
           ]
         },
-        "latency_ms": 4008.7527249997947,
+        "latency_ms": 3907.026724991738,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4243,7 +4243,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4100.198430000091,
+        "latency_ms": 3923.783196005388,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4269,7 +4269,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4252.418920001219,
+        "latency_ms": 3873.273403994972,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4295,7 +4295,7 @@
             "M.Sc. Artificial Intelligence and Machine Learning"
           ]
         },
-        "latency_ms": 4122.316660999786,
+        "latency_ms": 3894.6265690028667,
         "refused": true,
         "metrics": {
           "recall": {
@@ -4321,7 +4321,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4281.798605001313,
+        "latency_ms": 3900.5871940025827,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4347,7 +4347,7 @@
             "M.Sc. Data Engineering and Analytics"
           ]
         },
-        "latency_ms": 4031.3750889999937,
+        "latency_ms": 3792.2057660034625,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4373,7 +4373,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4556.42497900044,
+        "latency_ms": 4337.279269006103,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4399,7 +4399,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4142.736474999765,
+        "latency_ms": 4038.5244250064716,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4425,7 +4425,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3940.8738679994713,
+        "latency_ms": 4015.6552669941448,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4451,7 +4451,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4112.759694999113,
+        "latency_ms": 4184.479728995939,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4469,8 +4469,8 @@
         "qid": "c17",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4062.3110289998294,
+        "filters": null,
+        "latency_ms": 3911.0731440014206,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4488,8 +4488,8 @@
         "qid": "c18",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4141.538903000765,
+        "filters": null,
+        "latency_ms": 3901.2343190115644,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4515,7 +4515,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4045.9181950009224,
+        "latency_ms": 3812.8608879924286,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4541,7 +4541,7 @@
             "M.Sc. Data Engineering and Analytics"
           ]
         },
-        "latency_ms": 4073.5062309995556,
+        "latency_ms": 3854.4255289889406,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4567,7 +4567,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4076.8166670004575,
+        "latency_ms": 3970.0626120029483,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4585,8 +4585,8 @@
         "qid": "d01",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4074.3239959992934,
+        "filters": null,
+        "latency_ms": 3960.87336599885,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4604,8 +4604,8 @@
         "qid": "d02",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4179.447116999654,
+        "filters": null,
+        "latency_ms": 3788.4012829890708,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4623,8 +4623,8 @@
         "qid": "d03",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3783.086796000134,
+        "filters": null,
+        "latency_ms": 3440.9304750006413,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4642,8 +4642,8 @@
         "qid": "d04",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4488.269102001141,
+        "filters": null,
+        "latency_ms": 3885.081730011734,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4661,8 +4661,8 @@
         "qid": "d05",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4095.7469810000475,
+        "filters": null,
+        "latency_ms": 3786.527378993924,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4680,8 +4680,8 @@
         "qid": "d06",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4109.352269000738,
+        "filters": null,
+        "latency_ms": 3884.061732009286,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4699,8 +4699,8 @@
         "qid": "d07",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4154.465478999555,
+        "filters": null,
+        "latency_ms": 3571.4805769966915,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4718,8 +4718,8 @@
         "qid": "d08",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4078.8914910008316,
+        "filters": null,
+        "latency_ms": 3821.8302019959083,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4737,8 +4737,8 @@
         "qid": "d09",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4242.838562000543,
+        "filters": null,
+        "latency_ms": 3796.7541219986742,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4756,8 +4756,8 @@
         "qid": "d10",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4118.845435999901,
+        "filters": null,
+        "latency_ms": 3738.282263002475,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4775,8 +4775,8 @@
         "qid": "d11",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4251.2893229995825,
+        "filters": null,
+        "latency_ms": 3815.7725439959904,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4794,8 +4794,8 @@
         "qid": "d12",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4163.1676019987935,
+        "filters": null,
+        "latency_ms": 3607.165699999314,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4813,8 +4813,8 @@
         "qid": "d13",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4916.380964999917,
+        "filters": null,
+        "latency_ms": 3844.1505399969174,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4832,8 +4832,8 @@
         "qid": "d14",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4439.4947350010625,
+        "filters": null,
+        "latency_ms": 3842.6181510003516,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4851,8 +4851,8 @@
         "qid": "d15",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4690.496698000061,
+        "filters": null,
+        "latency_ms": 3729.0396580065135,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4870,8 +4870,8 @@
         "qid": "d16",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4309.250877000522,
+        "filters": null,
+        "latency_ms": 3782.328323999536,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4889,8 +4889,8 @@
         "qid": "d17",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4319.59159500002,
+        "filters": null,
+        "latency_ms": 3818.5105089942226,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4913,7 +4913,7 @@
             "TUM"
           ]
         },
-        "latency_ms": 4200.112267000804,
+        "latency_ms": 3641.2267060077284,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4936,7 +4936,7 @@
             "RWTH Aachen"
           ]
         },
-        "latency_ms": 4229.929688000993,
+        "latency_ms": 3775.502308999421,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4959,7 +4959,7 @@
             "TU Berlin"
           ]
         },
-        "latency_ms": 2716.5019340009167,
+        "latency_ms": 2607.614880995243,
         "refused": false,
         "metrics": {
           "recall": {
@@ -4982,7 +4982,7 @@
             "TU Berlin"
           ]
         },
-        "latency_ms": 4139.773330000025,
+        "latency_ms": 3813.776854003663,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5005,7 +5005,7 @@
             "KIT"
           ]
         },
-        "latency_ms": 4102.454217998456,
+        "latency_ms": 3815.024594994611,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5028,7 +5028,7 @@
             "University of Stuttgart"
           ]
         },
-        "latency_ms": 4196.618636999119,
+        "latency_ms": 3732.12504600815,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5051,7 +5051,7 @@
             "Saarland University"
           ]
         },
-        "latency_ms": 4145.034859999214,
+        "latency_ms": 3670.824664994143,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5069,64 +5069,64 @@
         "qid": "d25",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4113.109434001672,
+        "filters": null,
+        "latency_ms": 3708.9634259900777,
         "refused": false
       },
       {
         "qid": "d26",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4138.305851000041,
+        "filters": null,
+        "latency_ms": 3670.5589670018526,
         "refused": false
       },
       {
         "qid": "d27",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4148.083474001396,
+        "filters": null,
+        "latency_ms": 3751.716465005302,
         "refused": false
       },
       {
         "qid": "d28",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4150.311956000223,
+        "filters": null,
+        "latency_ms": 3768.5295039991615,
         "refused": true
       },
       {
         "qid": "d29",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4129.403908000313,
+        "filters": null,
+        "latency_ms": 3801.2328959885053,
         "refused": false
       },
       {
         "qid": "d30",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4230.885457000113,
+        "filters": null,
+        "latency_ms": 3801.385278988164,
         "refused": true
       },
       {
         "qid": "d31",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4146.812400000272,
+        "filters": null,
+        "latency_ms": 3746.141476003686,
         "refused": true
       },
       {
         "qid": "d32",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3858.653309998772,
+        "filters": null,
+        "latency_ms": 3309.786254001665,
         "refused": true
       },
       {
@@ -5138,7 +5138,7 @@
             "TU Darmstadt"
           ]
         },
-        "latency_ms": 4101.1151269995025,
+        "latency_ms": 3716.5478469978552,
         "refused": true,
         "metrics": {
           "recall": {
@@ -5156,48 +5156,48 @@
         "qid": "d34",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4127.97425700046,
+        "filters": null,
+        "latency_ms": 3868.051038007252,
         "refused": true
       },
       {
         "qid": "d35",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4218.478509999841,
+        "filters": null,
+        "latency_ms": 3790.7521659944905,
         "refused": true
       },
       {
         "qid": "d36",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4180.367316999764,
+        "filters": null,
+        "latency_ms": 3856.9660909997765,
         "refused": false
       },
       {
         "qid": "d37",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4199.543349999658,
+        "filters": null,
+        "latency_ms": 3854.535950013087,
         "refused": true
       },
       {
         "qid": "d38",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4150.211170001057,
+        "filters": null,
+        "latency_ms": 3641.6452990088146,
         "refused": false
       },
       {
         "qid": "d39",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4129.215525999825,
+        "filters": null,
+        "latency_ms": 3699.1252830048325,
         "refused": false
       },
       {
@@ -5212,7 +5212,7 @@
             "M.Sc. Data Science and Artificial Intelligence"
           ]
         },
-        "latency_ms": 4174.039757999708,
+        "latency_ms": 3537.2947639989434,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5238,7 +5238,7 @@
             "M.Sc. Data Engineering and Analytics"
           ]
         },
-        "latency_ms": 4295.260504999533,
+        "latency_ms": 3641.2067280034535,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5264,7 +5264,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4140.993079001419,
+        "latency_ms": 3622.6291219936684,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5290,7 +5290,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4167.996720001611,
+        "latency_ms": 3744.8855960101355,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5316,7 +5316,7 @@
             "M.Sc. Data Science"
           ]
         },
-        "latency_ms": 4351.199537000866,
+        "latency_ms": 3877.971330002765,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5342,7 +5342,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4296.213621000788,
+        "latency_ms": 3684.5816589921014,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5360,8 +5360,8 @@
         "qid": "mh09",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4260.644175999914,
+        "filters": null,
+        "latency_ms": 3739.273860992398,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5379,8 +5379,8 @@
         "qid": "mh10",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4231.847782999466,
+        "filters": null,
+        "latency_ms": 3870.361141001922,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5398,8 +5398,8 @@
         "qid": "mh11",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4181.621242998517,
+        "filters": null,
+        "latency_ms": 3856.2117660039803,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5422,7 +5422,7 @@
             "TU Berlin"
           ]
         },
-        "latency_ms": 3588.843044999521,
+        "latency_ms": 3448.5666520049563,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5445,7 +5445,7 @@
             "TU Darmstadt"
           ]
         },
-        "latency_ms": 4100.601199999801,
+        "latency_ms": 4691.189678007504,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5471,7 +5471,7 @@
             "M.Sc. Data Science and Artificial Intelligence"
           ]
         },
-        "latency_ms": 4179.320449999068,
+        "latency_ms": 4005.92124099785,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5489,8 +5489,8 @@
         "qid": "mh19",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4203.544369000156,
+        "filters": null,
+        "latency_ms": 3947.198569003376,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5508,8 +5508,8 @@
         "qid": "mh20",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4271.641479999744,
+        "filters": null,
+        "latency_ms": 4114.524108998012,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5527,8 +5527,8 @@
         "qid": "mh21",
         "kind": "multi_hop",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4211.239136999211,
+        "filters": null,
+        "latency_ms": 4571.60119699256,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5554,7 +5554,7 @@
             "M.Sc. Data Science"
           ]
         },
-        "latency_ms": 4189.166486999966,
+        "latency_ms": 4077.323368997895,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5580,7 +5580,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4200.944337999317,
+        "latency_ms": 3947.4070769938407,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5606,7 +5606,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4254.554624998491,
+        "latency_ms": 3836.321559996577,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5634,7 +5634,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4067.868329000703,
+        "latency_ms": 4141.373898994061,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5660,7 +5660,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4187.338052000996,
+        "latency_ms": 4023.8590450026095,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5686,7 +5686,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4018.3133199989243,
+        "latency_ms": 3936.6780760028632,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5712,7 +5712,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4061.6560360012954,
+        "latency_ms": 3883.0638810031815,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5738,7 +5738,7 @@
             "M.Sc. Data Engineering and Analytics"
           ]
         },
-        "latency_ms": 4142.853393999758,
+        "latency_ms": 3924.13309100084,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5764,7 +5764,7 @@
             "M.Sc. Data Engineering and Analytics"
           ]
         },
-        "latency_ms": 4056.424558000799,
+        "latency_ms": 3922.6791499968385,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5790,7 +5790,7 @@
             "M.Sc. Data Engineering and Analytics"
           ]
         },
-        "latency_ms": 4123.184531999868,
+        "latency_ms": 3799.548020004295,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5816,7 +5816,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3943.4796139994432,
+        "latency_ms": 3875.359647005098,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5842,7 +5842,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4081.352862998756,
+        "latency_ms": 3895.444509005756,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5868,7 +5868,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4031.742849998409,
+        "latency_ms": 4000.036661993363,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5894,7 +5894,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4011.3547290002316,
+        "latency_ms": 3848.191786004463,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5920,7 +5920,7 @@
             "M.Sc. Data Science"
           ]
         },
-        "latency_ms": 4192.649098999027,
+        "latency_ms": 3892.636878998019,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5946,7 +5946,7 @@
             "M.Sc. Data Science"
           ]
         },
-        "latency_ms": 4022.615133000727,
+        "latency_ms": 3908.8503929961007,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5972,7 +5972,7 @@
             "M.Sc. Data Science"
           ]
         },
-        "latency_ms": 4138.418375001493,
+        "latency_ms": 3842.6960929937195,
         "refused": false,
         "metrics": {
           "recall": {
@@ -5998,7 +5998,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4131.883384001412,
+        "latency_ms": 3895.295508002164,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6024,7 +6024,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4078.6973880003643,
+        "latency_ms": 3828.2140259980224,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6050,7 +6050,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 3350.8572640002967,
+        "latency_ms": 3407.1064929885324,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6076,7 +6076,7 @@
             "M.Sc. Data Engineering and Analytics"
           ]
         },
-        "latency_ms": 3973.067816001276,
+        "latency_ms": 3933.0510269937804,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6102,7 +6102,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4049.3801680004253,
+        "latency_ms": 4184.554637991823,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6128,7 +6128,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4124.847660001251,
+        "latency_ms": 4240.933902998222,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6154,7 +6154,7 @@
             "M.Sc. Data Science"
           ]
         },
-        "latency_ms": 4031.1221100000694,
+        "latency_ms": 4018.3695599989733,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6180,7 +6180,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4064.6359759994084,
+        "latency_ms": 3890.2337629988324,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6206,7 +6206,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3957.803397999669,
+        "latency_ms": 3873.006131994771,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6232,7 +6232,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4025.8237840007496,
+        "latency_ms": 3872.8246749960817,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6258,7 +6258,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4108.0616420003935,
+        "latency_ms": 3801.4590960083297,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6284,7 +6284,7 @@
             "M.Sc. Data Science and Artificial Intelligence"
           ]
         },
-        "latency_ms": 4020.5458290001843,
+        "latency_ms": 3827.6299110002583,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6310,7 +6310,7 @@
             "M.Sc. Data Science and Artificial Intelligence"
           ]
         },
-        "latency_ms": 4106.898359999832,
+        "latency_ms": 3907.4014599900693,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6336,7 +6336,7 @@
             "M.Sc. Data Science and Artificial Intelligence"
           ]
         },
-        "latency_ms": 3989.2128510000475,
+        "latency_ms": 3873.9334029960446,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6362,7 +6362,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3600.128527999914,
+        "latency_ms": 3416.875049006194,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6388,7 +6388,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4241.1979860007705,
+        "latency_ms": 3734.2901910014916,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6411,7 +6411,7 @@
             "TU Dresden"
           ]
         },
-        "latency_ms": 4228.3337190001475,
+        "latency_ms": 3917.658272999688,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6437,7 +6437,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4134.782037999685,
+        "latency_ms": 3961.029103011242,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6463,7 +6463,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4010.9284640002443,
+        "latency_ms": 3836.6502879944164,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6489,7 +6489,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4092.7063309991354,
+        "latency_ms": 4064.784141999553,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6515,7 +6515,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3935.0249849994725,
+        "latency_ms": 3774.5119180035545,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6541,7 +6541,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3827.8664499994193,
+        "latency_ms": 3683.2505270140246,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6567,7 +6567,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3794.062296999982,
+        "latency_ms": 3551.564587993198,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6590,7 +6590,7 @@
             "KIT"
           ]
         },
-        "latency_ms": 3735.56231800103,
+        "latency_ms": 3613.105483003892,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6616,7 +6616,7 @@
             "M.Sc. Computational and Data Science"
           ]
         },
-        "latency_ms": 3634.944388999429,
+        "latency_ms": 3677.593471991713,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6642,7 +6642,7 @@
             "M.Sc. Computational and Data Science"
           ]
         },
-        "latency_ms": 3849.573760000567,
+        "latency_ms": 3545.13819499698,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6668,7 +6668,7 @@
             "M.Sc. Computational and Data Science"
           ]
         },
-        "latency_ms": 3726.8283199991856,
+        "latency_ms": 3565.9920340112876,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6694,7 +6694,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3719.960706001075,
+        "latency_ms": 3562.166732008336,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6720,7 +6720,7 @@
             "M.Sc. Computational and Data Science"
           ]
         },
-        "latency_ms": 3581.771760000265,
+        "latency_ms": 3343.9826809917577,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6746,7 +6746,7 @@
             "M.Sc. Computational and Data Science"
           ]
         },
-        "latency_ms": 3787.732065000455,
+        "latency_ms": 4567.879552996601,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6772,7 +6772,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4137.911219999296,
+        "latency_ms": 4239.712517010048,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6798,7 +6798,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3987.8032310007256,
+        "latency_ms": 4316.74708299397,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6824,7 +6824,7 @@
             "M.Sc. Artificial Intelligence and Machine Learning"
           ]
         },
-        "latency_ms": 4080.653203000111,
+        "latency_ms": 4256.453677997342,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6850,7 +6850,7 @@
             "M.Sc. Artificial Intelligence and Machine Learning"
           ]
         },
-        "latency_ms": 4074.7384389997023,
+        "latency_ms": 4284.944642990013,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6876,7 +6876,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4055.095491001339,
+        "latency_ms": 4288.93108900229,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6902,7 +6902,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4084.3132629997854,
+        "latency_ms": 4133.169243999873,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6925,7 +6925,7 @@
             "University of Stuttgart"
           ]
         },
-        "latency_ms": 4137.088674999177,
+        "latency_ms": 4149.852371992893,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6951,7 +6951,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4383.766093000304,
+        "latency_ms": 3969.845105006243,
         "refused": false,
         "metrics": {
           "recall": {
@@ -6977,7 +6977,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3981.522658999893,
+        "latency_ms": 3881.4982940093614,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7003,7 +7003,7 @@
             "M.Sc. Artificial Intelligence and Machine Learning"
           ]
         },
-        "latency_ms": 4442.501990999517,
+        "latency_ms": 3954.660204006359,
         "refused": true,
         "metrics": {
           "recall": {
@@ -7029,7 +7029,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4281.191207999655,
+        "latency_ms": 3847.4361390108243,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7055,7 +7055,7 @@
             "M.Sc. Data Engineering and Analytics"
           ]
         },
-        "latency_ms": 4865.336277000097,
+        "latency_ms": 3880.7963129947893,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7081,7 +7081,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4404.9975400012045,
+        "latency_ms": 4479.837713995948,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7107,7 +7107,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4120.311523000055,
+        "latency_ms": 3982.348470002762,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7133,7 +7133,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 3929.989848000332,
+        "latency_ms": 3926.3464660034515,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7159,7 +7159,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4081.576982000115,
+        "latency_ms": 4167.239394999342,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7186,7 +7186,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4131.320640999547,
+        "latency_ms": 3750.6064509943826,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7213,7 +7213,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4204.523574999257,
+        "latency_ms": 3877.5141579972114,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7239,7 +7239,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4111.7646239999885,
+        "latency_ms": 3847.7381819975562,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7265,7 +7265,7 @@
             "M.Sc. Data Engineering and Analytics"
           ]
         },
-        "latency_ms": 4183.090808999623,
+        "latency_ms": 3803.009324998129,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7291,7 +7291,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4159.435977999237,
+        "latency_ms": 3885.2288059861166,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7309,8 +7309,8 @@
         "qid": "d01",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4149.596183999165,
+        "filters": null,
+        "latency_ms": 3900.667362002423,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7328,8 +7328,8 @@
         "qid": "d02",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4276.795402000062,
+        "filters": null,
+        "latency_ms": 3859.8234219971346,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7347,8 +7347,8 @@
         "qid": "d03",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 3768.8869670000713,
+        "filters": null,
+        "latency_ms": 3483.8059280009475,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7366,8 +7366,8 @@
         "qid": "d04",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4204.483788000289,
+        "filters": null,
+        "latency_ms": 3653.212225995958,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7385,8 +7385,8 @@
         "qid": "d05",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4235.664687999815,
+        "filters": null,
+        "latency_ms": 3908.653257996775,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7404,8 +7404,8 @@
         "qid": "d06",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4233.677082998838,
+        "filters": null,
+        "latency_ms": 3799.827170005301,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7423,8 +7423,8 @@
         "qid": "d07",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4147.243401999731,
+        "filters": null,
+        "latency_ms": 3427.864081997541,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7442,8 +7442,8 @@
         "qid": "d08",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4071.288134999122,
+        "filters": null,
+        "latency_ms": 3835.8930139947915,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7461,8 +7461,8 @@
         "qid": "d09",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4297.070127000552,
+        "filters": null,
+        "latency_ms": 3754.5995239925105,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7480,8 +7480,8 @@
         "qid": "d10",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4055.965677000131,
+        "filters": null,
+        "latency_ms": 3769.9602140055504,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7499,8 +7499,8 @@
         "qid": "d11",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4332.598466000491,
+        "filters": null,
+        "latency_ms": 3745.6105180026498,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7518,8 +7518,8 @@
         "qid": "d12",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4207.450641999458,
+        "filters": null,
+        "latency_ms": 3458.58359101112,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7537,8 +7537,8 @@
         "qid": "d13",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4348.829753000246,
+        "filters": null,
+        "latency_ms": 4327.137920001405,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7556,8 +7556,8 @@
         "qid": "d14",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4228.37032499956,
+        "filters": null,
+        "latency_ms": 3755.654467997374,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7575,8 +7575,8 @@
         "qid": "d15",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4287.250527000651,
+        "filters": null,
+        "latency_ms": 3769.438733012066,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7594,8 +7594,8 @@
         "qid": "d16",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4189.890032001131,
+        "filters": null,
+        "latency_ms": 3802.023067008122,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7613,8 +7613,8 @@
         "qid": "d17",
         "kind": "country_rules",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4215.295781999885,
+        "filters": null,
+        "latency_ms": 3672.9166919976706,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7637,7 +7637,7 @@
             "TUM"
           ]
         },
-        "latency_ms": 4020.1084689997515,
+        "latency_ms": 3634.053703994141,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7660,7 +7660,7 @@
             "RWTH Aachen"
           ]
         },
-        "latency_ms": 4172.476294999797,
+        "latency_ms": 3656.844514000113,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7683,7 +7683,7 @@
             "TU Berlin"
           ]
         },
-        "latency_ms": 2752.398364000328,
+        "latency_ms": 2428.0585429951316,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7706,7 +7706,7 @@
             "TU Berlin"
           ]
         },
-        "latency_ms": 4114.767225999458,
+        "latency_ms": 3739.8662049963605,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7729,7 +7729,7 @@
             "KIT"
           ]
         },
-        "latency_ms": 4180.79684300028,
+        "latency_ms": 3814.019201992778,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7752,7 +7752,7 @@
             "University of Stuttgart"
           ]
         },
-        "latency_ms": 4230.77620299955,
+        "latency_ms": 3632.012579997536,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7775,7 +7775,7 @@
             "Saarland University"
           ]
         },
-        "latency_ms": 4183.961982998881,
+        "latency_ms": 3808.3529700088548,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7801,7 +7801,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4137.701153998933,
+        "latency_ms": 3714.1756749915658,
         "refused": false
       },
       {
@@ -7817,7 +7817,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4168.488045001141,
+        "latency_ms": 3689.767281000968,
         "refused": false
       },
       {
@@ -7832,39 +7832,39 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4159.84234500138,
+        "latency_ms": 3729.6460359939374,
         "refused": false
       },
       {
         "qid": "d28",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4125.78380999912,
+        "filters": null,
+        "latency_ms": 3575.4914340068353,
         "refused": true
       },
       {
         "qid": "d29",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4137.515115000497,
+        "filters": null,
+        "latency_ms": 3726.723685002071,
         "refused": false
       },
       {
         "qid": "d30",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4185.6869219991495,
+        "filters": null,
+        "latency_ms": 3767.4287550034933,
         "refused": true
       },
       {
         "qid": "d31",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4134.9221439995745,
+        "filters": null,
+        "latency_ms": 3710.1602850016207,
         "refused": true
       },
       {
@@ -7876,7 +7876,7 @@
             "TUM"
           ]
         },
-        "latency_ms": 4152.562676999878,
+        "latency_ms": 3666.121471003862,
         "refused": true
       },
       {
@@ -7888,7 +7888,7 @@
             "TU Darmstadt"
           ]
         },
-        "latency_ms": 4120.901158999914,
+        "latency_ms": 3808.604274992831,
         "refused": true,
         "metrics": {
           "recall": {
@@ -7906,48 +7906,48 @@
         "qid": "d34",
         "kind": "refusal",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4176.415719999568,
+        "filters": null,
+        "latency_ms": 4104.55012699822,
         "refused": true
       },
       {
         "qid": "d35",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4162.0570909999515,
+        "filters": null,
+        "latency_ms": 3706.59261799301,
         "refused": true
       },
       {
         "qid": "d36",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 5014.6033269993495,
+        "filters": null,
+        "latency_ms": 3648.096118995454,
         "refused": false
       },
       {
         "qid": "d37",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4198.317540998687,
+        "filters": null,
+        "latency_ms": 3715.6778069911525,
         "refused": true
       },
       {
         "qid": "d38",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4103.662862000419,
+        "filters": null,
+        "latency_ms": 3779.5003870123765,
         "refused": false
       },
       {
         "qid": "d39",
         "kind": "coverage",
         "reviewed_by": "human",
-        "filters": {},
-        "latency_ms": 4240.045174001352,
+        "filters": null,
+        "latency_ms": 3650.041193992365,
         "refused": false
       },
       {
@@ -7962,7 +7962,7 @@
             "M.Sc. Data Science and Artificial Intelligence"
           ]
         },
-        "latency_ms": 4324.3761400008225,
+        "latency_ms": 3622.7393279987155,
         "refused": false,
         "metrics": {
           "recall": {
@@ -7988,7 +7988,7 @@
             "M.Sc. Data Engineering and Analytics"
           ]
         },
-        "latency_ms": 4074.7014919998037,
+        "latency_ms": 3880.7630140072433,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8014,7 +8014,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4269.234759000028,
+        "latency_ms": 3673.307780001778,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8040,7 +8040,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4145.044372999109,
+        "latency_ms": 3804.910455000936,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8066,7 +8066,7 @@
             "M.Sc. Data Science"
           ]
         },
-        "latency_ms": 4363.235936998535,
+        "latency_ms": 3769.117796997307,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8092,7 +8092,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4359.479640001155,
+        "latency_ms": 3714.4806619908195,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8116,7 +8116,7 @@
             "TU Darmstadt"
           ]
         },
-        "latency_ms": 4151.348646999395,
+        "latency_ms": 3741.315189996385,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8140,7 +8140,7 @@
             "University of Stuttgart"
           ]
         },
-        "latency_ms": 4139.812588000495,
+        "latency_ms": 3691.6376010049134,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8169,7 +8169,7 @@
             "M.Sc. Informatics"
           ]
         },
-        "latency_ms": 4125.231617999816,
+        "latency_ms": 3962.6785830041626,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8192,7 +8192,7 @@
             "TU Berlin"
           ]
         },
-        "latency_ms": 3649.589595001089,
+        "latency_ms": 3506.6017560020555,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8215,7 +8215,7 @@
             "TU Darmstadt"
           ]
         },
-        "latency_ms": 4028.3713649987476,
+        "latency_ms": 4250.020933002816,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8241,7 +8241,7 @@
             "M.Sc. Data Science and Artificial Intelligence"
           ]
         },
-        "latency_ms": 4267.535592000058,
+        "latency_ms": 3924.4619569944916,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8269,7 +8269,7 @@
             "M.Sc. Data Science and Artificial Intelligence"
           ]
         },
-        "latency_ms": 4187.188701000196,
+        "latency_ms": 4213.107104005758,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8296,7 +8296,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4137.561747000291,
+        "latency_ms": 4249.904473996139,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8323,7 +8323,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4235.593089999384,
+        "latency_ms": 4819.141273997957,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8349,7 +8349,7 @@
             "M.Sc. Data Science"
           ]
         },
-        "latency_ms": 4184.018666001066,
+        "latency_ms": 4318.590316004702,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8375,7 +8375,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4179.474051999932,
+        "latency_ms": 3859.2778430029284,
         "refused": false,
         "metrics": {
           "recall": {
@@ -8401,7 +8401,7 @@
             "M.Sc. Computer Science"
           ]
         },
-        "latency_ms": 4241.714187999605,
+        "latency_ms": 3743.671723001171,
         "refused": false,
         "metrics": {
           "recall": {

@@ -19,8 +19,7 @@ _now = time.time  # module-level so tests can drive the clock
 
 def answer_key(query: str, filters: dict[str, list[str]] | None, mode: str = "oneshot") -> str:
     # filter values are "any of", so their order does not change retrieval
-    # None (scope read from the question) and {} (unfiltered) retrieve differently, so they are different keys
-    norm_filters = None if filters is None else {k: sorted(v) for k, v in filters.items()}
+    norm_filters = {k: sorted(v) for k, v in (filters or {}).items()}
     raw = json.dumps([mode, " ".join(query.casefold().split()), norm_filters], sort_keys=True)
     return hashlib.sha256(raw.encode()).hexdigest()
 

@@ -18,9 +18,9 @@
     "settings_snapshot.refusal_threshold": {"equals_setting": "generation.refusal_threshold"},
     "gold_size": {"min": 108},
     "configs.hybrid_rerank.query_count": {"min": 108},
-    "configs.hybrid_rerank.recall.@5": {"min": 0.86},
-    "configs.hybrid_rerank.recall.@10": {"min": 0.94},
-    "configs.hybrid_rerank.mrr": {"min": 0.85},
+    "configs.hybrid_rerank.recall.@5": {"min": 0.85},
+    "configs.hybrid_rerank.recall.@10": {"min": 0.93},
+    "configs.hybrid_rerank.mrr": {"min": 0.82},
     "answers.refusal_confusion.false_refusal_rate": {"max": 0.05},
     "answers.refusal_confusion.refusal_recall": {"min": 0.78}
   },

@@ -20,13 +20,13 @@ ARMS = ("baseline", "oracle_filter", "detected_filter")
 MODE = "hybrid_rerank"
 
 
-def arm_filters(arm: str, item: GoldItem) -> dict[str, list[str]]:
+def arm_filters(arm: str, item: GoldItem) -> dict[str, list[str]] | None:
     if arm == "oracle_filter":
         scope = {"university": item.university, "programme": item.programme}
-        return {k: [v] for k, v in scope.items() if v}
+        return {k: [v] for k, v in scope.items() if v} or None
     if arm == "detected_filter":
-        return detect_filters(item.question)
-    return {}  # not None: the pipeline detects filters itself when given None
+        return detect_filters(item.question) or None
+    return None
 
 
 def _gain(rows: list[dict], base: list[dict], metric, boot: tuple[int, int]) -> dict:

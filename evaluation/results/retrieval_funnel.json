@@ -15,47 +15,46 @@
       0.899
     ],
     "lost_at": {
-      "candidates": 6,
-      "pool": 6,
-      "gate": 1,
-      "evidence": 4
+      "candidates": 3,
+      "pool": 9,
+      "gate": 2,
+      "evidence": 3
     },
     "dense_has": 98,
-    "bm25_has": 96,
+    "bm25_has": 99,
     "evidence_pages": {
-      "0": 2,
-      "1": 5,
-      "2": 8,
-      "3": 37,
-      "4": 37,
-      "5": 17,
-      "6": 2
+      "0": 3,
+      "1": 4,
+      "2": 2,
+      "3": 32,
+      "4": 31,
+      "5": 33,
+      "6": 3
     }
   },
   "walk": {
     "items": 57,
-    "facts_in_evidence": 45,
-    "rate": 0.789,
+    "facts_in_evidence": 44,
+    "rate": 0.772,
     "interval": [
-      0.667,
-      0.875
+      0.648,
+      0.862
     ],
     "lost_at": {
-      "candidates": 1,
-      "pool": 4,
-      "gate": 5,
-      "evidence": 2
+      "pool": 6,
+      "gate": 4,
+      "evidence": 3
     },
-    "dense_has": 55,
+    "dense_has": 54,
     "bm25_has": 51,
     "evidence_pages": {
-      "0": 6,
+      "0": 5,
       "1": 2,
-      "2": 2,
-      "3": 15,
-      "4": 23,
-      "5": 4,
-      "6": 5
+      "2": 1,
+      "3": 10,
+      "4": 22,
+      "5": 11,
+      "6": 6
     }
   },
   "expected_refusals_kept": "7/14",
@@ -71,7 +70,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 4
     },
     {
       "set": "gold",
@@ -83,7 +82,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 2
+      "pages": 3
     },
     {
       "set": "gold",
@@ -94,7 +93,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 2
+      "pages": 3
     },
     {
       "set": "gold",
@@ -142,7 +141,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 2
+      "pages": 3
     },
     {
       "set": "gold",
@@ -155,7 +154,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "gold",
@@ -168,8 +167,8 @@
       ],
       "lost_at": null,
       "dense_has": true,
-      "bm25_has": false,
-      "pages": 5
+      "bm25_has": true,
+      "pages": 6
     },
     {
       "set": "gold",
@@ -195,7 +194,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "gold",
@@ -207,7 +206,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 4
     },
     {
       "set": "gold",
@@ -240,7 +239,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "gold",
@@ -264,7 +263,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 2
+      "pages": 3
     },
     {
       "set": "gold",
@@ -276,7 +275,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 2
+      "pages": 3
     },
     {
       "set": "gold",
@@ -322,7 +321,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "gold",
@@ -342,10 +341,10 @@
       "facts": [
         "7"
       ],
-      "lost_at": null,
+      "lost_at": "gate",
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 0
     },
     {
       "set": "gold",
@@ -416,7 +415,7 @@
       "lost_at": null,
       "dense_has": false,
       "bm25_has": true,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "gold",
@@ -427,7 +426,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "gold",
@@ -440,7 +439,7 @@
       "lost_at": "candidates",
       "dense_has": false,
       "bm25_has": false,
-      "pages": 3
+      "pages": 5
     },
     {
       "set": "gold",
@@ -473,7 +472,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 5
     },
     {
       "set": "gold",
@@ -483,9 +482,9 @@
         "15 January"
       ],
       "lost_at": null,
-      "dense_has": true,
+      "dense_has": false,
       "bm25_has": true,
-      "pages": 4
+      "pages": 6
     },
     {
       "set": "gold",
@@ -529,9 +528,9 @@
         "thesis",
         "6"
       ],
-      "lost_at": "candidates",
-      "dense_has": false,
-      "bm25_has": false,
+      "lost_at": "pool",
+      "dense_has": true,
+      "bm25_has": true,
       "pages": 1
     },
     {
@@ -556,7 +555,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 4
     },
     {
       "set": "gold",
@@ -565,10 +564,10 @@
         "12",
         "conditions"
       ],
-      "lost_at": "candidates",
-      "dense_has": false,
+      "lost_at": "pool",
+      "dense_has": true,
       "bm25_has": false,
-      "pages": 1
+      "pages": 2
     },
     {
       "set": "gold",
@@ -627,7 +626,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 2
+      "pages": 3
     },
     {
       "set": "gold",
@@ -707,10 +706,10 @@
       "facts": [
         "international career"
       ],
-      "lost_at": null,
+      "lost_at": "pool",
       "dense_has": true,
-      "bm25_has": true,
-      "pages": 3
+      "bm25_has": false,
+      "pages": 5
     },
     {
       "set": "gold",
@@ -719,9 +718,9 @@
         "6000",
         "11904"
       ],
-      "lost_at": "pool",
+      "lost_at": "evidence",
       "dense_has": true,
-      "bm25_has": false,
+      "bm25_has": true,
       "pages": 3
     },
     {
@@ -769,7 +768,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "gold",
@@ -798,7 +797,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "gold",
@@ -810,7 +809,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 5
     },
     {
       "set": "gold",
@@ -1043,7 +1042,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "gold",
@@ -1054,7 +1053,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 5
+      "pages": 4
     },
     {
       "set": "gold",
@@ -1090,7 +1089,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 4
     },
     {
       "set": "gold",
@@ -1101,7 +1100,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 4
     },
     {
       "set": "gold",
@@ -1112,7 +1111,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 3
     },
     {
       "set": "gold",
@@ -1132,10 +1131,10 @@
         "home edition",
         "not recognized"
       ],
-      "lost_at": "candidates",
+      "lost_at": null,
       "dense_has": false,
-      "bm25_has": false,
-      "pages": 4
+      "bm25_has": true,
+      "pages": 5
     },
     {
       "set": "gold",
@@ -1146,9 +1145,9 @@
         "8"
       ],
       "lost_at": "pool",
-      "dense_has": true,
+      "dense_has": false,
       "bm25_has": true,
-      "pages": 2
+      "pages": 3
     },
     {
       "set": "gold",
@@ -1195,10 +1194,10 @@
         "120",
         "130"
       ],
-      "lost_at": "evidence",
+      "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 6
+      "pages": 5
     },
     {
       "set": "gold",
@@ -1213,7 +1212,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "gold",
@@ -1250,7 +1249,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 5
     },
     {
       "set": "gold",
@@ -1262,7 +1261,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 4
     },
     {
       "set": "gold",
@@ -1298,7 +1297,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 4
     },
     {
       "set": "gold",
@@ -1334,7 +1333,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "gold",
@@ -1343,7 +1342,7 @@
         "7",
         "standard period"
       ],
-      "lost_at": "evidence",
+      "lost_at": "pool",
       "dense_has": true,
       "bm25_has": false,
       "pages": 4
@@ -1394,7 +1393,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 2
+      "pages": 3
     },
     {
       "set": "walk",
@@ -1426,8 +1425,8 @@
       "facts": [
         "97"
       ],
-      "lost_at": null,
-      "dense_has": true,
+      "lost_at": "pool",
+      "dense_has": false,
       "bm25_has": true,
       "pages": 4
     },
@@ -1459,10 +1458,10 @@
       "facts": [
         "75"
       ],
-      "lost_at": "gate",
+      "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 0
+      "pages": 4
     },
     {
       "set": "walk",
@@ -1585,7 +1584,7 @@
         "6000",
         "1000"
       ],
-      "lost_at": null,
+      "lost_at": "evidence",
       "dense_has": true,
       "bm25_has": true,
       "pages": 3
@@ -1600,7 +1599,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 6
     },
     {
       "set": "walk",
@@ -1711,7 +1710,7 @@
       ],
       "lost_at": null,
       "dense_has": true,
-      "bm25_has": true,
+      "bm25_has": false,
       "pages": 5
     },
     {
@@ -1723,7 +1722,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 5
     },
     {
       "set": "walk",
@@ -1759,7 +1758,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "walk",
@@ -1770,7 +1769,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "walk",
@@ -1816,7 +1815,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 4
     },
     {
       "set": "walk",
@@ -1825,9 +1824,9 @@
         "thesis",
         "6"
       ],
-      "lost_at": "candidates",
-      "dense_has": false,
-      "bm25_has": false,
+      "lost_at": "pool",
+      "dense_has": true,
+      "bm25_has": true,
       "pages": 1
     },
     {
@@ -1840,7 +1839,7 @@
       "lost_at": "evidence",
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 5
     },
     {
       "set": "walk",
@@ -1851,7 +1850,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 5
     },
     {
       "set": "walk",
@@ -1875,7 +1874,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "walk",
@@ -1886,7 +1885,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 4
     },
     {
       "set": "walk",
@@ -1926,9 +1925,9 @@
         "130"
       ],
       "lost_at": "pool",
-      "dense_has": true,
+      "dense_has": false,
       "bm25_has": false,
-      "pages": 4
+      "pages": 5
     },
     {
       "set": "walk",
@@ -2020,7 +2019,7 @@
       "lost_at": null,
       "dense_has": true,
       "bm25_has": true,
-      "pages": 3
+      "pages": 4
     }
   ]
 }

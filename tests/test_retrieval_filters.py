@@ -67,12 +67,6 @@ def test_no_filter_is_the_unfiltered_search():
     assert set(p.dense.asked) == {2} and set(p.bm25.asked) == {2}  # usual top-k, no corpus scan
 
 
-def test_a_scope_named_in_the_question_filters_unless_the_caller_passes_empty_filters():
-    assert set(ids(pipeline(5).search("TUM deadline?"))) == {"t1", "t2", "t3", "c1"}  # None: read the question
-    assert set(ids(pipeline(5).search("TUM deadline?", filters={}))) == set(CHUNKS)  # {}: no filter
-    assert set(ids(pipeline(5).search("TUM deadline?", filters={"university": ["RWTH Aachen"]}))) == {"r1", "c1"}
-
-
 def test_university_filter_keeps_country_rules_and_drops_other_universities():
     assert set(ids(pipeline(5).search("q", filters={"university": ["TUM"]}))) == {"t1", "t2", "t3", "c1"}
 
