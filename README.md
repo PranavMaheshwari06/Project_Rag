@@ -391,3 +391,7 @@ CI has neither the crawled corpus nor a key, so it re-runs no retrieval or LLM c
 ## Privacy
 
 The server keeps no accounts and stores no profile, question or pasted text; logs hold lengths, counts and labels only, never the text or the client address. The one thing a user can make it write down is a feedback note (with consent, kept 90 days). Questions, pasted texts and `/profile/parse` input go to the configured LLM provider; a profile used in the chat does not, only the rules engine's verdicts. The Gemini free tier may use prompts to improve its products, so use synthetic text there. Details: [privacy notice](docs/privacy-notice.md).
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). Text quoted from official university and government pages belongs to its owners.
