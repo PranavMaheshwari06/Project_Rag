@@ -20,6 +20,7 @@ jobs:
         with: { version: "0.9.21" }
       # Ignored: each needs an attacker-controlled model repo, config or checkpoint; the app loads two fixed models
       # by name, baked into the image. Upgrading the retrieval core to transformers 5 is its own PR after launch.
+      # The last two need code this app never runs: Pillow's ImageMath (no fixed release yet) and `transformers serve`.
       # Review these ignores by 2027-03-01.
       - name: pip-audit on the lock
         run: >-
@@ -27,6 +28,7 @@ jobs:
           --ignore-vuln PYSEC-2026-4164
           --ignore-vuln PYSEC-2025-217 --ignore-vuln PYSEC-2026-2288 --ignore-vuln PYSEC-2026-2289
           --ignore-vuln PYSEC-2026-2290 --ignore-vuln PYSEC-2026-3929 --ignore-vuln PYSEC-2026-4174
+          --ignore-vuln CVE-2026-137940 --ignore-vuln CVE-2026-145808
   backend:
     runs-on: ubuntu-latest
     steps:
