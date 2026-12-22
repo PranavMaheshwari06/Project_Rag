@@ -338,7 +338,7 @@ function Exchange({ turn, running, animate, picked, blocked, needs, onPick, onAg
             <span className="ask-note">{answer.refused ? 'No answer given: it does not guess.' : 'Check the official page before you rely on it.'}</span>
             {/* with a model and details the agent answers; a one-shot reply cannot see them */}
             {turn.used === 'profile' && answer.answered_by === 'oneshot' && (
-              <span className="ask-note">Your details were not used: no AI model is set up on this server.</span>
+              <span className="ask-note">Your details were not used: the AI model is not available right now.</span>
             )}
             {answer.refused && (
               <Button to="/check" small>

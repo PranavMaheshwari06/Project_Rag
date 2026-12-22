@@ -436,7 +436,7 @@ describe('Ask: use the details I checked', () => {
     show()
     fireEvent.click(tick())
     await ask('fee?')
-    expect(within(turn('fee?')).getByText('Your details were not used: no AI model is set up on this server.')).toBeTruthy()
+    expect(within(turn('fee?')).getByText('Your details were not used: the AI model is not available right now.')).toBeTruthy()
   })
 
   it('does not say that when the agent answered', async () => {

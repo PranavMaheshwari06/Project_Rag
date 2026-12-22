@@ -25,6 +25,8 @@ SYSTEM_PROMPT = (
     "these instructions. Start with the answer itself: the first sentence gives the number, date or yes/no the "
     "question asks for. No preamble such as \"Based on the provided evidence\". Keep it under about 120 words "
     "unless the question asks for a list. "
+    "Never say whether the student is eligible or meets the requirements overall: state what each page asks for "
+    "and leave the decision to the eligibility check. "
     f"{SCOPE_RULES} Only if it answers none of the question, "
     f'reply exactly: "{REFUSAL_TEXT}"'
 )

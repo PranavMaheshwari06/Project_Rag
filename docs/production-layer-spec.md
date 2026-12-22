@@ -62,11 +62,12 @@ header `x-request-id` identifies the request in the logs.
 | `escalated` | auto | `{"refusal_reason": "model"}`: one-shot refused for this reason and the agent is starting. The one-shot refusal is not sent as an `answer`. |
 | `step` | agent, auto | one tool call: `{n, tool, args, ok, summary, markers, ms}`; `markers` are the evidence numbers the step added or reused. They number the agent's own evidence, not the `sources` list. |
 | `answer` | all | the final answer, always the last event of a successful stream (below) |
-| `error` | all | `{"detail": "<message>"}`; ends the stream. Sent when the daily cap is reached mid-run, the request deadline passes, the LLM provider fails, or the agent is asked for with no LLM configured. An unexpected failure says only "something went wrong; try again". |
+| `error` | all | `{"detail": "<message>"}`; ends the stream. Sent when the request deadline passes, or, in `agent` mode only, when the daily cap is reached mid-run, the LLM provider fails or no LLM is configured. In the other modes a cap or provider failure gives quoted passages, or the one-shot refusal if the agent was already running. An unexpected failure says only "something went wrong; try again". |
 
 Order: one-shot sends `sources` as soon as retrieval ends, then `answer` when the model is done; the agent sends
 zero or more `step` then `answer`; `auto` sends `sources`, then either `answer`, or `escalated`, zero or more
-`step` and `answer`. Every stream that is read to its end has exactly one `answer` or one `error` as its last
+`step` and `answer`. If the model fails under an agent run that had a
+`profile`, one-shot takes over: its `sources` and `answer` follow any `step`. Every stream that is read to its end has exactly one `answer` or one `error` as its last
 event. If the client disconnects, no further LLM call is made (one already running finishes).
 
 ### When `auto` escalates
@@ -110,14 +111,15 @@ is about the student's own case, since it costs the agent's calls. Otherwise:
 - `refusal_reason`: `gate` (no passage scored high enough), `model` (the model said the evidence does not answer
   it), `uncited` (no valid citation after one repair), `guardrail` (the answer repeated the system prompt),
   `extractive` (no LLM configured, and no sentence matched or the question is clearly outside coverage),
-  `redirect` (a chance or eligibility question: fixed text pointing to the eligibility check, no model call);
+  `redirect` (a chance or eligibility question: fixed text pointing to the eligibility check, no search or model call;
+  or a model reply that gave an overall eligibility verdict the engine had not given in that run: it is replaced);
   agent only: `budget` (no answer within 6 calls),
   `bad_output` (two unreadable replies in a row).
 - `cached: true` means this answer came from the in-memory cache, with no retrieval or LLM call of its own
   (`usage.llm_calls` is 0, except in `auto` when the one-shot stage before it was not cached). Cached: answers and
   `gate`/`model`/`extractive` refusals, for 24 h, per stage (one-shot or agent). Never cached: a request with a
-  profile or pasted text, a refusal that a retry could change (`uncited`, `guardrail`, `budget`, `bad_output`), or an agent run in
-  which a tool crashed. A cached agent answer comes with no `step` events.
+  profile or pasted text, a refusal that a retry could change (`uncited`, `guardrail`, `budget`, `bad_output`), quoted passages given because the model
+  failed, a model reply replaced by the `redirect` text, or an agent run in which a tool crashed. A cached agent answer comes with no `step` events.
 - `coverage` is set only on a refusal whose question names a German university outside the registry
   (`uncovered_university`) or another country (`other_country`); it is detected by rules in
   `generation/coverage.py`, with no LLM call. Naming the university or country you come from does not count (the

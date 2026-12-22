@@ -192,7 +192,7 @@ def test_sources_are_sent_before_the_model_is_asked(make):
         raise UpstreamError("the language model is unavailable right now, try again later")
 
     llm.complete = down
-    assert [name for name, _ in events(client.post("/chat/stream", json=ASK))] == ["sources", "error"]
+    assert [name for name, _ in events(client.post("/chat/stream", json=ASK))] == ["sources", "answer"]  # quoted
 
 
 def hang_up_after_the_first_event(app, payload) -> None:
@@ -394,7 +394,7 @@ def test_auto_sends_sources_before_the_model_is_asked(make):
         raise UpstreamError("the language model is unavailable right now, try again later")
 
     llm.complete = down
-    assert names(client.post("/chat/stream", json=AUTO)) == ["sources", "error"]
+    assert names(client.post("/chat/stream", json=AUTO)) == ["sources", "answer"]  # quoted
 
 
 def test_auto_does_not_hand_a_guardrail_refusal_to_the_agent(make):
@@ -410,9 +410,9 @@ def test_auto_without_a_key_stays_one_shot(make):
     assert [name for name, _ in out] == ["sources", "answer"] and out[-1][1]["answered_by"] == "oneshot"
 
 
-def test_auto_ends_with_an_error_if_the_cap_stops_the_agent(make):
+def test_auto_gives_the_one_shot_refusal_if_the_cap_stops_the_agent(make):
     _, client, _, _ = make(REFUSAL_TEXT, SEARCH, daily_llm_calls=2)
-    assert names(client.post("/chat/stream", json=AUTO)) == ["sources", "escalated", "step", "error"]
+    assert names(client.post("/chat/stream", json=AUTO)) == ["sources", "escalated", "step", "answer"]
 
 
 def test_auto_repeats_are_served_from_the_cache(make):

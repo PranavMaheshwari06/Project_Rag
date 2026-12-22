@@ -92,7 +92,7 @@ test('journey 2: an answer with its source, a refusal, the pointers, a pasted pa
   await expect(page.getByLabel('Pasted page')).toHaveCount(0)
   const aps = await ask(page, 'Do I need APS for TUM?')
   expect(aps.sent).toMatchObject({ profile: { degree_country: 'India' }, profile_confirmed: true })
-  await expect(aps.turn).toContainText('Your details were not used: no AI model is set up on this server.')
+  await expect(aps.turn).toContainText('Your details were not used: the AI model is not available right now.')
   await accessible(page)
 
   // a reload keeps the conversation without asking again; the tick starts off
