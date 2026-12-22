@@ -70,7 +70,8 @@ def events(response) -> list[tuple[str, dict]]:
 def make(monkeypatch):
     def build(*replies, **serve):
         s = load_settings()
-        for key, value in serve.items():
+        # the count of written answers has its own tests (test_prod_quota.py)
+        for key, value in {"written_per_minute": 100, "written_per_day": 100, **serve}.items():
             setattr(s.serve, key, value)
         monkeypatch.setattr("api.main.get_settings", lambda: s)
         pipeline, llm = Pipeline(), LLM(*replies)

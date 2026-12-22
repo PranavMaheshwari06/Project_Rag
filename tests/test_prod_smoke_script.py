@@ -10,7 +10,7 @@ from api.main import create_app
 from core.config import load_settings
 from generation.prompt_builder import SYSTEM_PROMPT
 from scripts import smoke_http
-from tests.test_prod_chat_stream import Pipeline
+from tests.test_prod_chat_stream import LLM, Pipeline
 
 
 @pytest.fixture
@@ -40,7 +40,7 @@ def test_a_healthy_server_passes_every_check(server, capsys):
     s, _ = server
     assert smoke_http.main(["http://test", "--feedback"]) == 0
     out = capsys.readouterr().out
-    assert "FAIL" not in out and "7 of 7 checks run, 0 failed" in out
+    assert "FAIL" not in out and "8 of 8 checks run, 0 failed" in out
     with open(f"{s.paths.feedback_dir}/feedback.jsonl", encoding="utf-8") as fh:
         assert "smoke test" in fh.read()
 
@@ -164,16 +164,27 @@ def test_llm_flag_fails_a_server_that_answers_without_its_model(server, monkeypa
     assert "FAIL answer:" in capsys.readouterr().out
 
 
+def with_model(monkeypatch):
+    """The server gets a fake model, and a wait of the script moves the server's clock."""
+    now = [1_700_000_000.0]
+    monkeypatch.setattr("api.limits._now", lambda: now[0])
+    monkeypatch.setattr(smoke_http.time, "sleep", lambda s: now.__setitem__(0, now[0] + s))
+    llm = LLM(*["The fee is 85 EUR [1]."] * 3)
+    for module in ("answer", "chat", "quota"):
+        monkeypatch.setattr(f"api.routes.{module}.get_llm_client", lambda: llm)
+
+
 def test_llm_flag_passes_a_model_answer(server, monkeypatch, capsys):
-    _, call = server
-    as_model = edit(lambda d: d.update(mode="llm"))
-
-    def with_model(base, p, body=None):
-        reply = call(base, p, body)
-        return as_model(*reply) if p == "/answer" and body["query"].startswith(QUESTION) else reply
-
-    monkeypatch.setattr(smoke_http, "call", with_model)
+    with_model(monkeypatch)
     assert smoke_http.main(["http://test", "--llm"]) == 0
+    assert "0 of 3 written answers left" in capsys.readouterr().out  # it waited, so the model answered all three
+
+
+def test_llm_flag_fails_when_the_written_answers_are_not_counted(server, monkeypatch, capsys):
+    with_model(monkeypatch)
+    monkeypatch.setattr("api.limits.Window.count", lambda self, key: None)
+    assert smoke_http.main(["http://test", "--llm"]) == 1
+    assert "FAIL quota:" in capsys.readouterr().out
 
 
 def test_a_server_with_no_limit_fails_the_limit_check(server, monkeypatch, capsys):
@@ -225,4 +236,4 @@ def test_it_gives_up_on_a_server_that_never_becomes_ready(monkeypatch, capsys):
     monkeypatch.setattr(smoke_http.time, "monotonic", lambda: next(ticks))
     assert smoke_http.main(["http://test", "--wait", "30"]) == 1
     out = capsys.readouterr().out
-    assert "FAIL ready:" in out and "1 of 6 checks run" in out  # nothing else is tried
+    assert "FAIL ready:" in out and "1 of 7 checks run" in out  # nothing else is tried

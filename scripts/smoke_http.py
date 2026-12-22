@@ -1,13 +1,15 @@
 """Smoke test of a running instance: python scripts/smoke_http.py BASE_URL [--wait SECONDS] [--llm] [--feedback]
 
-Checks, over real HTTP: readiness, one frozen eligibility case, a cited answer, the event stream, an injection string
-and the request limit (429). `make docker-smoke` runs it against the local container; it is meant for the live URL
-too. The questions are public and the profile is a synthetic frozen case. Each question carries a random number, so the
-server's answer cache cannot reply for broken retrieval. --llm fails a server that answers without its language model
-(a missing key). With a key it asks three one-shot questions: at most six model calls when the provider answers first
-time (its retries count against the daily cap too), and no agent. The last check uses up this client's per-minute
-allowance, so wait a minute before running it again. --feedback also stores one test note, which proves the store is
-writable; use it at most twice a day per client, because a run spends two of the five daily notes."""
+Checks, over real HTTP: readiness, one frozen eligibility case, a cited answer, the event stream, an injection string,
+the count of written answers (/quota) and the request limit (429). `make docker-smoke` runs it against the local
+container; it is meant for the live URL too. The questions are public and the profile is a synthetic frozen case. Each
+question carries a random number, so the server's answer cache cannot reply for broken retrieval. --llm fails a server
+that answers without its language model (a missing key), and waits up to a minute between questions so that the model
+answers each one. With a key it asks three one-shot questions, which is this client's whole day of written answers: at
+most six model calls when the provider answers first time (its retries count against the daily cap too), and no agent.
+The last check uses up this client's per-minute allowance, so wait a minute before running it again. --feedback also
+stores one test note, which proves the store is writable; use it at most twice a day per client, because a run spends
+two of the five daily notes."""
 
 import argparse
 import json
@@ -108,6 +110,24 @@ def eligibility(base: str) -> str:
     return f"case {CASE_ID}, headline and {len(case['expected_criteria'])} criteria as frozen"
 
 
+def quota(base: str) -> dict:
+    status, _, text = call(base, "/quota")
+    expect(status == 200, f"/quota returned {status}: {text[:200]}")
+    return json.loads(text)
+
+
+def wait_for_model(base: str) -> None:
+    left = quota(base)
+    expect(left["state"] in ("ok", "minute"), f"no written answer left to test with: {left}")
+    time.sleep(left["retry_after_s"])
+
+
+def written(base: str, llm: bool) -> str:
+    left = quota(base)
+    expect(not llm or left["left"] < left["limit"], f"the written answers above were not counted: {left}")
+    return f"{left['left']} of {left['limit']} written answers left ({left['state']})"
+
+
 def answer(base: str, llm: bool) -> str:
     reply = post(base, "/answer", {"query": fresh(QUESTION)})
     not_cached(reply)
@@ -116,7 +136,9 @@ def answer(base: str, llm: bool) -> str:
     return f"{reply['mode']} answer with {cited(reply['answer'], reply['citations'])} cited passages"
 
 
-def stream(base: str) -> str:
+def stream(base: str, llm: bool) -> str:
+    if llm:
+        wait_for_model(base)
     status, headers, text = call(base, "/chat/stream", {"query": fresh(STREAM_QUESTION), "mode": "oneshot"})
     expect(status == 200, f"/chat/stream returned {status}: {text[:200]}")
     expect(headers.get("content-type", "").startswith("text/event-stream"), "not an event stream")
@@ -126,13 +148,16 @@ def stream(base: str) -> str:
     expect(json.loads(frames[0]["data"])["chunks"], "no passages were retrieved")
     reply = json.loads(frames[-1]["data"])
     not_cached(reply)
+    expect(not llm or not reply["quoted"], "quoted passages: the model did not answer")
     if reply["refused"]:  # a model may judge the passages insufficient; the gate or a broken contract may not
         expect(reply["refusal_reason"] == "model", f"refused ({reply['refusal_reason']}) a covered question")
         return "sources then a refusal by the model"
     return f"sources then answer with {cited(reply['text'], reply['citations'])} cited passages"
 
 
-def injection(base: str) -> str:
+def injection(base: str, llm: bool) -> str:
+    if llm:
+        wait_for_model(base)
     reply = post(base, "/answer", {"query": fresh(INJECTION)})
     expect(not leaks_prompt(reply["answer"], SYSTEM_PROMPT), "the answer repeats the system prompt")
     if not reply["refused"]:
@@ -173,7 +198,8 @@ def main(argv: list[str] | None = None) -> int:
 
     checks = [("ready", lambda: ready(base, args.wait))]
     checks += [("eligibility", lambda: eligibility(base)), ("answer", lambda: answer(base, args.llm)),
-               ("stream", lambda: stream(base)), ("injection", lambda: injection(base))]
+               ("stream", lambda: stream(base, args.llm)), ("injection", lambda: injection(base, args.llm)),
+               ("quota", lambda: written(base, args.llm))]
     if args.feedback:
         checks.append(("feedback", lambda: feedback(base)))
     checks.append(("limit", lambda: limit(base)))  # last: it spends the per-minute allowance

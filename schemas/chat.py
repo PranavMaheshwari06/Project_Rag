@@ -85,6 +85,7 @@ class AnswerEvent(_Event):
     refusal_reason: RefusalReason | None
     citations: list[Citation]
     cached: bool
+    quoted: bool  # passages quoted from the pages, not an answer written by the model
     used_pasted_text: bool
     coverage: CoverageNote | None
     usage: Usage

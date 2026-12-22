@@ -187,7 +187,8 @@ def run_keyed(settings, max_calls: int, limit: int | None) -> dict:
         raise SystemExit("run the keyless grade first: the keyed grade reuses its rows")
     serve = get_settings().serve  # the route's own settings object (cached), before the app reads it
     serve.daily_llm_calls = max_calls
-    for field in ("rate_per_minute", "rate_per_day", "llm_per_minute", "llm_per_day", "llm_calls_per_client"):
+    for field in ("rate_per_minute", "rate_per_day", "llm_per_minute", "llm_per_day", "llm_calls_per_client",
+                  "written_per_minute", "written_per_day"):
         setattr(serve, field, 10**6)  # one client asks everything; the daily cap above still bounds the cost
     if not get_settings().llm_api_key:
         raise SystemExit("GEMINI_API_KEY is not set in .env")

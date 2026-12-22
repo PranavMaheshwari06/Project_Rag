@@ -18,7 +18,7 @@ from pathlib import Path
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
-from api.limits import client_key
+from api.limits import QUESTION_PATHS, client_key
 from core.logging import log_event
 from core.metrics import request_deadline, track_usage
 
@@ -44,7 +44,9 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         request.state.trace = {}
         status = 500  # what an unhandled error in the route becomes
         key = client_key(request)
-        with track_usage(on_call=lambda: limits.take_call(key)) as usage, request_deadline(time.monotonic() + limits.deadline_s):
+        question = request.url.path in QUESTION_PATHS
+        with (track_usage(on_call=lambda: limits.take_call(key, question and usage.calls == 0)) as usage,
+              request_deadline(time.monotonic() + limits.deadline_s)):
             try:
                 response = await call_next(request)
                 status = response.status_code

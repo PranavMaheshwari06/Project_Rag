@@ -22,6 +22,7 @@ from fastapi import Request
 from fastapi.responses import StreamingResponse
 from starlette.background import BackgroundTask
 
+from api.limits import count_written
 from core.exceptions import AppError
 from core.logging import log_event
 from core.metrics import current_usage
@@ -52,6 +53,8 @@ def sse(request: Request, events: Callable[[], Iterator[Event]]) -> StreamingRes
                 if name == "answer":
                     data["usage"] = {"llm_calls": usage.calls, "prompt_tokens": usage.prompt_tokens,
                                      "completion_tokens": usage.completion_tokens, "model": usage.model}
+                    # before the frame is sent, so a page that asks /quota next sees it counted
+                    count_written(request, **{k: data[k] for k in ("refused", "quoted", "cached")})
                     end = {k: data.get(k) for k in ("answered_by", "refused", "refusal_reason", "cached")}
                 yield _frame(name, data)
         except GeneratorExit:  # closed before its end: the client hung up

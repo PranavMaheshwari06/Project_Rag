@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Request
 
 from api.cache import TTLCache, answer_key
 from api.dependencies import get_llm_client, get_retrieval_pipeline
-from api.limits import limit_llm
+from api.limits import count_written, limit_llm
 from api.middleware.logging_mw import trace
 from core.config import get_settings
 from core.metrics import StageTimer
@@ -72,6 +72,7 @@ def answer_steps(query: str, filters: dict | None, request_id: str, cache: TTLCa
 @router.post("/answer", response_model=AnswerResponse)
 def answer(body: AnswerRequest, request: Request) -> AnswerResponse:
     *_, response = answer_steps(body.query, body.filters, request.state.request_id, request.app.state.answer_cache)
+    count_written(request, refused=response.refused, quoted=response.mode == "extractive", cached=response.cached)
     trace(request, cached=response.cached, mode=response.mode, refused=response.refused,
           refusal_reason=response.refusal_reason, stages=response.latency_ms, query_len=len(body.query))
     return response

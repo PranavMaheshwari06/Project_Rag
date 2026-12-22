@@ -37,6 +37,7 @@ def oneshot_events(body: ChatRequest, request: Request, cache: TTLCache | None) 
             yield "answer", {"answered_by": "oneshot", "text": item.answer, "refused": item.refused,
                              "refusal_reason": item.refusal_reason,
                              "citations": [c.model_dump() for c in item.citations], "cached": item.cached,
+                             "quoted": item.mode == "extractive",
                              "used_pasted_text": body.user_source is not None,
                              "coverage": item.coverage.model_dump() if item.coverage else None}
         else:
@@ -50,7 +51,7 @@ def agent_answer(out: AgentAnswer, query: str) -> dict:
     note = coverage_note(query, get_settings()) if out.refused else None
     return {"answered_by": "agent", "text": note.message if note else out.text, "refused": out.refused,
             "refusal_reason": reason, "citations": [c.model_dump() for c in out.citations], "cached": False,
-            "used_pasted_text": False, "coverage": note.model_dump() if note else None}
+            "quoted": False, "used_pasted_text": False, "coverage": note.model_dump() if note else None}
 
 
 def agent_stream(body: ChatRequest, cache: TTLCache | None) -> Iterator[Event]:
@@ -111,7 +112,7 @@ SSE_EVENTS = """Server-sent events: each is `event: <name>` plus one `data:` lin
 - `escalated` (`auto` only, before the agent runs): `{refusal_reason}`
 - `step` (agent only, one per tool call): the tool call and its result summary
 - `answer` (always last on success): `{answered_by, text, refused, refusal_reason, citations, cached,
-  used_pasted_text, coverage, usage}`
+  quoted, used_pasted_text, coverage, usage}`
 - `error` (ends the stream instead of `answer`): `{detail}`, a fixed message that never echoes the question
 Full contract: docs/production-layer-spec.md."""
 

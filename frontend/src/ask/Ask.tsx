@@ -10,6 +10,7 @@ import { useCountdown } from '../api/useCountdown'
 import { Button, Card, Eyebrow, Pill } from '../ui/primitives'
 import Extras from './Extras'
 import Feedback from './Feedback'
+import Quota from './Quota'
 import { apply, loadTurns, newTurn, progress, saveTurns, type Turn, type Used } from './turns'
 import './ask.css'
 
@@ -185,7 +186,7 @@ export default function Ask() {
             }}>
               <label htmlFor="ask-q">Your question</label>
               <textarea id="ask-q" ref={input} className="input" rows={2} maxLength={MAX_QUERY} value={draft}
-                aria-describedby="ask-note" placeholder="For example: Do I need APS for TUM?"
+                aria-describedby="ask-note ask-quota" placeholder="For example: Do I need APS for TUM?"
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
@@ -210,6 +211,7 @@ export default function Ask() {
                   {wait > 0 ? `Ask again in ${wait} s` : busy ? 'Answering…' : 'Ask'}
                 </Button>
               </div>
+              <Quota busy={busy} />
             </form>
             <div className="ask-suggestions">
               {SUGGESTIONS.map((q) => (
@@ -335,10 +337,12 @@ function Exchange({ turn, running, animate, picked, blocked, needs, onPick, onAg
             </ul>
           )}
           <div className="ask-foot">
-            <span className="ask-note">{answer.refused ? 'No answer given: it does not guess.' : 'Check the official page before you rely on it.'}</span>
+            <span className="ask-note">
+              {answer.refused ? 'No answer given: it does not guess.' : `${answer.quoted ? 'These are quoted passages, not a written answer. ' : ''}Check the official page before you rely on it.`}
+            </span>
             {/* with a model and details the agent answers; a one-shot reply cannot see them */}
             {turn.used === 'profile' && answer.answered_by === 'oneshot' && (
-              <span className="ask-note">Your details were not used: the AI model is not available right now.</span>
+              <span className="ask-note">Your details were not used: only a written answer can use them, and none is available right now.</span>
             )}
             {answer.refused && (
               <Button to="/check" small>

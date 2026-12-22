@@ -64,6 +64,7 @@ export const answerEvent = z.object({
     section_path: z.string(),
   })),
   cached: z.boolean(),
+  quoted: z.boolean(),
   used_pasted_text: z.boolean(),
   coverage: z.nullable(z.object({
     scope: z.enum(['uncovered_university', 'other_country']),
@@ -76,6 +77,13 @@ export const answerEvent = z.object({
     completion_tokens: z.number(),
     model: z.nullable(z.string()),
   }),
+})
+
+export const quota = z.object({
+  state: z.enum(['ok', 'minute', 'used_up', 'everyone', 'off']),
+  left: z.number(),
+  limit: z.number(),
+  retry_after_s: z.number(),
 })
 
 export const errorEvent = z.object({ detail: z.string() })
@@ -158,5 +166,6 @@ const contract: [
   Same<z.infer<typeof errorEvent>, S['ErrorEvent']>,
   Same<z.infer<typeof checkResponse>, S['CheckResponse']>,
   Same<z.infer<typeof feedbackStored>, S['FeedbackStored']>,
-] = [true, true, true, true, true, true, true, true, true]
+  Same<z.infer<typeof quota>, S['Quota']>,
+] = [true, true, true, true, true, true, true, true, true, true]
 void contract

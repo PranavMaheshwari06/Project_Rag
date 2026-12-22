@@ -143,6 +143,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/quota": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quota */
+        get: operations["quota_quota_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ready": {
         parameters: {
             query?: never;
@@ -209,6 +226,8 @@ export interface components {
             /** Citations */
             citations: components["schemas"]["Citation"][];
             coverage: components["schemas"]["CoverageNote"] | null;
+            /** Quoted */
+            quoted: boolean;
             /** Refusal Reason */
             refusal_reason: ("gate" | "model" | "uncited" | "extractive" | "guardrail" | "redirect" | "budget" | "bad_output") | null;
             /** Refused */
@@ -830,6 +849,23 @@ export interface components {
             /** Programmes */
             programmes: components["schemas"]["Programme"][];
         };
+        /**
+         * Quota
+         * @description What is left of this client's written answers today, for the Ask screen.
+         */
+        Quota: {
+            /** Left */
+            left: number;
+            /** Limit */
+            limit: number;
+            /** Retry After S */
+            retry_after_s: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ok" | "minute" | "used_up" | "everyone" | "off";
+        };
         /** Readiness */
         Readiness: {
             /** Ready */
@@ -1145,7 +1181,7 @@ export interface operations {
              *     - `escalated` (`auto` only, before the agent runs): `{refusal_reason}`
              *     - `step` (agent only, one per tool call): the tool call and its result summary
              *     - `answer` (always last on success): `{answered_by, text, refused, refusal_reason, citations, cached,
-             *       used_pasted_text, coverage, usage}`
+             *       quoted, used_pasted_text, coverage, usage}`
              *     - `error` (ends the stream instead of `answer`): `{detail}`, a fixed message that never echoes the question
              *     Full contract: docs/production-layer-spec.md.
              */
@@ -1337,6 +1373,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgrammesResponse"];
+                };
+            };
+        };
+    };
+    quota_quota_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Quota"];
                 };
             };
         };

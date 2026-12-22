@@ -3,7 +3,7 @@
 import * as z from 'zod/mini'
 import { DEFAULT_API_BASE } from '../../csp'
 import type { components } from './schema'
-import { answerEvent, checkResponse, errorBody, errorEvent, escalatedEvent, feedbackStored, programmes, readiness, sourcesEvent, stepEvent } from './schemas'
+import { answerEvent, checkResponse, errorBody, errorEvent, escalatedEvent, feedbackStored, programmes, quota, readiness, sourcesEvent, stepEvent } from './schemas'
 import { readSse, SseError } from './sse'
 
 // a production build refuses to run without VITE_API_BASE (vite.config.ts); the default is for the dev server
@@ -142,6 +142,9 @@ export async function getJson<T>(path: string, schema: z.ZodMiniType<T>, opts?: 
 }
 
 export const getProgrammes = (opts?: RequestOptions) => getJson('/programmes', programmes, opts)
+
+/** What is left of this visitor's written answers today. */
+export const getQuota = (opts?: RequestOptions) => getJson('/quota', quota, opts)
 
 /** The engine's verdicts for a confirmed profile; no LLM, so it answers in milliseconds once the server is awake. */
 export const postCheck = (body: components['schemas']['CheckRequest'], opts?: Omit<RequestOptions, 'body' | 'method'>) =>

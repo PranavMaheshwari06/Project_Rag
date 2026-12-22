@@ -287,3 +287,26 @@ def test_the_request_deadline_caps_the_call_budget(world):
     with request_deadline(until=clock[0] + 5), pytest.raises(UpstreamError):
         make("a", "b").complete(HI)
     assert Scripted.seen == ["a"]  # the request ran out of time long before the 90 s call budget
+
+
+def test_an_empty_prepaid_balance_is_an_upstream_error_after_one_request(monkeypatch):
+    """HTTP 402: trying again or another model cannot help. The answer generator then quotes the passages."""
+    class Unpaid(openai.APIStatusError):
+        status_code = 402
+
+        def __init__(self):
+            pass
+
+    sent = []
+
+    class NoBalance(FakeOpenAI):
+        def create(self, **kwargs):
+            sent.append(kwargs["model"])
+            raise Unpaid()
+
+    monkeypatch.setattr(openai, "OpenAI", NoBalance)
+    settings = Settings(llm_api_key="k")
+    settings.models.llm_fallback_models = ["other"]
+    with pytest.raises(UpstreamError, match="rejected"):
+        LLMClient(settings).complete([{"role": "user", "content": "hi"}])
+    assert len(sent) == 1
