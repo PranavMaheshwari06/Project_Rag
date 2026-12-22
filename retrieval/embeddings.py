@@ -6,6 +6,8 @@ import threading
 
 import numpy as np
 
+from core.model_revisions import MODEL_REVISIONS
+
 # bge models want this prefix on queries but not on passages
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 # One lock for every model load and every model call in the process (load test, 2026-11-30):
@@ -29,7 +31,8 @@ class Embedder:
                 if self._model is None:
                     from sentence_transformers import SentenceTransformer
 
-                    self._model = SentenceTransformer(self.model_name, device="cpu")
+                    self._model = SentenceTransformer(
+                        self.model_name, revision=MODEL_REVISIONS.get(self.model_name), device="cpu")
         return self._model
 
     def encode_passages(self, texts: list[str]) -> np.ndarray:

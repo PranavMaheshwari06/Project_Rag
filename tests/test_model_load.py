@@ -66,3 +66,18 @@ def test_model_calls_never_run_two_at_a_time():
     for t in threads:
         t.join()
     assert peak[0] == 1
+
+
+def test_the_configured_models_load_at_a_pinned_commit(monkeypatch):
+    """The image is built and loaded by these commits: a changed model repo must not reach a visitor unmeasured."""
+    from core.config import load_settings
+    from core.model_revisions import MODEL_REVISIONS
+
+    m = load_settings().models
+    asked = {}
+    for name in ("SentenceTransformer", "CrossEncoder"):
+        monkeypatch.setattr(sentence_transformers, name, lambda model, revision, **_: asked.update({model: revision}))
+    Embedder(m.embed_model)._load()
+    Reranker(m.rerank_model)._load()
+    assert asked == {name: MODEL_REVISIONS[name] for name in (m.embed_model, m.rerank_model)}
+    assert all(len(sha) == 40 for sha in asked.values())

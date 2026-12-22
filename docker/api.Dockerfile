@@ -21,11 +21,14 @@ RUN useradd --create-home --uid 10001 app \
  && mkdir -p /opt/models data/feedback && chown app /opt/models data/feedback
 USER app
 
-# the two models named in settings.yaml, downloaded at build time so that a start needs no network
+# the two models named in settings.yaml, at their pinned commits, downloaded at build time so that a start needs no
+# network; a model without a pin fails the build here
 COPY config/settings.yaml ./config/settings.yaml
+COPY core/model_revisions.py ./core/model_revisions.py
 RUN python -c "import yaml; from huggingface_hub import snapshot_download; \
+from core.model_revisions import MODEL_REVISIONS; \
 m = yaml.safe_load(open('config/settings.yaml'))['models']; \
-[snapshot_download(m[k], allow_patterns=['*.json', '*.txt', '*.model', '*.safetensors']) \
+[snapshot_download(m[k], revision=MODEL_REVISIONS[m[k]], allow_patterns=['*.json', '*.txt', '*.model', '*.safetensors']) \
  for k in ('embed_model', 'rerank_model')]"
 # WARM_UP_MODELS: load both models and run one search at start; /ready is 503 until that has finished
 ENV HF_HUB_OFFLINE=1 WARM_UP_MODELS=1
@@ -50,8 +53,11 @@ COPY data/verified ./data/verified
 COPY data/processed/chunks.jsonl ./data/processed/
 COPY data/index/bm25.pkl data/index/dense.npz ./data/index/
 
+# the host may choose the port (Cloud Run sets PORT)
+ENV PORT=8000
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=120s --retries=3 \
-  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"]
+  CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['PORT'] + '/ready')"]
 
-CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--http", "httptools", "--no-server-header"]
+# exec: uvicorn replaces the shell, so it gets the stop signal and finishes running requests
+CMD ["sh", "-c", "exec uvicorn api.main:app --host 0.0.0.0 --port \"$PORT\" --workers 1 --http httptools --no-server-header"]
