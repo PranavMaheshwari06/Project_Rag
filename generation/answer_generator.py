@@ -7,18 +7,22 @@ Answer contract (Phase 8): an LLM answer counts only if at least one [n] marker
 points at a real evidence slot. A reply without one gets exactly one repair call;
 still uncited, it becomes the refusal. Every refusal says who refused."""
 
+import logging
 import re
 from dataclasses import dataclass, field
 from typing import Literal
 
 from core.config import Settings
+from core.exceptions import TooManyRequestsError, UpstreamError
 from generation.llm_client import LLMClient
 from generation.citation_mapper import map_citations
 from generation.coverage import clear_scope
 from generation.prompt_builder import REFUSAL_TEXT, REPAIR_CITE, SYSTEM_PROMPT, build_messages, leaks_prompt
-from generation.conversation import OFF_TOPIC, conversation_reply, off_topic
+from generation.conversation import OFF_TOPIC, REPLIES, conversation_reply, off_topic, states_verdict
 from schemas.answer import Scope
 from schemas.common import Chunk, RetrievedChunk
+
+log = logging.getLogger(__name__)
 
 SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")  # also the answer eval's splitter: change it there on purpose
 # quoted answers do not cut after "e.g.": the rest of the sentence would be lost
@@ -38,7 +42,8 @@ STOPWORDS = frozenset(
 # uncited: no valid marker after the one repair |
 # extractive: the no-LLM fallback found no sentence, or the question is plainly outside what is covered |
 # guardrail: the answer repeats the system prompt (an injection got through)
-# redirect: a chance or eligibility question, sent to the eligibility check (generation.conversation)
+# redirect: a chance or eligibility question, or a reply that gave a verdict: sent to the eligibility check
+# (generation.conversation)
 RefusalReason = Literal["gate", "model", "uncited", "extractive", "guardrail", "redirect"]
 
 
@@ -50,6 +55,7 @@ class AnswerDraft:
     evidence: list[Chunk] = field(default_factory=list)
     refusal_reason: RefusalReason | None = None
     scope: Scope | None = None  # set only when the no-LLM path refused for it
+    cacheable: bool = True  # False: the model failed, or its reply was replaced, and a retry may do better
 
 
 def _refusal(reason: RefusalReason, scope: Scope | None = None) -> AnswerDraft:
@@ -121,19 +127,35 @@ def generate_answer(query: str, retrieved: list[RetrievedChunk], settings: Setti
         evidence.append(pasted)
 
     if llm.available:
-        messages = build_messages(query, evidence)
-        text = llm.complete(messages).strip()
-        if text != REFUSAL_TEXT and not map_citations(text, evidence)[1]:  # one repair call, never a loop
-            text = llm.complete([*messages, {"role": "assistant", "content": text},
-                                 {"role": "user", "content": REPAIR_CITE}]).strip()
-        if text == REFUSAL_TEXT:
-            return _refusal("model")
-        if not map_citations(text, evidence)[1]:
-            return _refusal("uncited")
-        if leaks_prompt(text, SYSTEM_PROMPT):
-            return _refusal("guardrail")
-        return AnswerDraft(text=text, refused=False, mode="llm", evidence=evidence)
+        try:
+            return _llm_answer(query, evidence, llm)
+        except (UpstreamError, TooManyRequestsError) as e:  # provider down or a call cap reached: quote the passages
+            log.warning("no model answer (%s): quoting passages", type(e).__name__)
+            draft = _quoted_answer(query, evidence, settings, pasted)
+            draft.cacheable = False
+            return draft
+    return _quoted_answer(query, evidence, settings, pasted)
 
+
+def _llm_answer(query: str, evidence: list[Chunk], llm: LLMClient) -> AnswerDraft:
+    messages = build_messages(query, evidence)
+    text = llm.complete(messages).strip()
+    if text != REFUSAL_TEXT and not map_citations(text, evidence)[1]:  # one repair call, never a loop
+        text = llm.complete([*messages, {"role": "assistant", "content": text},
+                             {"role": "user", "content": REPAIR_CITE}]).strip()
+    if text == REFUSAL_TEXT:
+        return _refusal("model")
+    if not map_citations(text, evidence)[1]:
+        return _refusal("uncited")
+    if leaks_prompt(text, SYSTEM_PROMPT):
+        return _refusal("guardrail")
+    if states_verdict(text):  # only the rules engine decides, and one-shot cannot call it
+        return AnswerDraft(text=REPLIES["redirect"], refused=True, mode="refusal", refusal_reason="redirect",
+                           cacheable=False)
+    return AnswerDraft(text=text, refused=False, mode="llm", evidence=evidence)
+
+
+def _quoted_answer(query: str, evidence: list[Chunk], settings: Settings, pasted: Chunk | None) -> AnswerDraft:
     # no model to decline it, and the gate passes on other universities' passages. A paste may be that very page
     if pasted is None and (scope := clear_scope(query)):
         return _refusal("extractive", scope)

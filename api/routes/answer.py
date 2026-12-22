@@ -9,6 +9,7 @@ from api.middleware.logging_mw import trace
 from core.config import get_settings
 from core.metrics import StageTimer
 from generation.answer_generator import generate_answer
+from generation.conversation import conversation_reply
 from generation.citation_mapper import map_citations
 from generation.coverage import coverage_note
 from generation.prompt_builder import user_source_chunk
@@ -38,7 +39,9 @@ def answer_steps(query: str, filters: dict | None, request_id: str, cache: TTLCa
     gen = cache.gen if cache is not None else None  # read before retrieval: a rebuild from here on makes it stale
     settings = get_settings()
     timer = StageTimer()
-    retrieved = get_retrieval_pipeline().search(query, mode="hybrid_rerank", timer=timer, filters=filters)
+    # a fixed reply uses no passage, so it does not wait seconds for a search
+    retrieved = [] if pasted is None and conversation_reply(query) else get_retrieval_pipeline().search(
+        query, mode="hybrid_rerank", timer=timer, filters=filters)
     yield retrieved
     with timer.track("generation"):
         draft = generate_answer(query, retrieved, settings, get_llm_client(),
@@ -61,7 +64,7 @@ def answer_steps(query: str, filters: dict | None, request_id: str, cache: TTLCa
         coverage=note,
     )
     # errors raise before this line
-    if cache is not None and draft.refusal_reason not in NOT_CACHED:
+    if cache is not None and draft.refusal_reason not in NOT_CACHED and draft.cacheable:
         cache.put(key, response.model_copy(deep=True, update={"query": ""}), gen)
     yield response
 

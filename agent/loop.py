@@ -6,7 +6,7 @@ calling keeps generation/llm_client.py unchanged and provider-agnostic.
 
 Stop reasons: answered | refused (the model gave the refusal text) | uncited (an
 answer with no valid marker, after one repair turn if a step was left, is
-replaced by the refusal) | budget (no answer within max_steps calls) |
+replaced by the refusal) | redirect (an eligibility verdict the engine did not give in this run) | budget (no answer within max_steps calls) |
 bad_output (two unparseable replies in a row) | guardrail (the answer repeats the
 system prompt: an injection got through)."""
 
@@ -21,11 +21,12 @@ from agent.tools import TOOLS, Toolbox
 from core.exceptions import DeadlineError
 from core.metrics import request_deadline_at
 from generation.citation_mapper import map_citations
+from generation.conversation import REPLIES, named_universities, states_verdict
 from generation.prompt_builder import REFUSAL_TEXT, SCOPE_RULES, leaks_prompt
 from schemas.answer import Citation
 from schemas.common import Chunk
 
-StopReason = Literal["answered", "refused", "uncited", "budget", "bad_output", "guardrail"]
+StopReason = Literal["answered", "refused", "uncited", "budget", "bad_output", "guardrail", "redirect"]
 
 SYSTEM = """Task: help students applying to English-taught master's programmes in Germany.
 Read-only tools are available. Reply with exactly ONE JSON object and nothing else, either
@@ -50,6 +51,8 @@ LAST_STEP = "Tool budget used up. Reply now with {\"answer\": ...} using only th
 # that lists several programmes must not count as a leak
 RULES = SYSTEM.format(tools="", programmes="", scope=SCOPE_RULES, refusal=REFUSAL_TEXT)
 REPAIR = "Reply with one JSON object: {\"tool\": ..., \"args\": {...}} or {\"answer\": ...}."
+# the only engine headlines that back a yes or no from the model
+VERDICT_OF = {"meets_checked_published_requirements": "yes", "does_not_meet_published_requirements": "no"}
 CITE_REPAIR = ("Your answer cited no numbered evidence passage. Reply with {\"answer\": ...} again, citing every "
                f"claim with its marker like [1], or answer exactly: \"{REFUSAL_TEXT}\"")
 
@@ -125,6 +128,7 @@ def agent_events(question: str, toolbox: Toolbox, llm, max_steps: int | None = N
     evidence: list[Chunk] = []
     steps: list[Step] = []
     calls, bad_in_row, cite_repaired = 0, 0, False
+    engine: dict[str, str | None] = {}  # programme -> what check_eligibility decided in this run, as yes or no
 
     def finish(text: str, reason: StopReason) -> AgentAnswer:
         cited, citations = map_citations(text, evidence) if reason == "answered" else (text, [])
@@ -134,8 +138,13 @@ def agent_events(question: str, toolbox: Toolbox, llm, max_steps: int | None = N
             reason = "uncited"  # every answer is cited, or it is not given
         elif reason == "answered" and leaks_prompt(text, RULES):  # checked after uncited: a lower bound
             reason = "guardrail"
+        elif reason == "answered" and (verdict := states_verdict(text)) and not (
+                set(engine.values()) == {verdict}
+                and named_universities(text) <= named_universities(" ".join(engine).replace("-", " "))):
+            # the model decided by itself, against the engine, or for a university the engine did not check
+            reason = "redirect"
         if reason != "answered":
-            cited, citations = REFUSAL_TEXT, []
+            cited, citations = REPLIES["redirect"] if reason == "redirect" else REFUSAL_TEXT, []
         return AgentAnswer(question=question, text=cited, refused=reason != "answered", stop_reason=reason,
                            citations=citations, evidence=evidence, steps=steps, llm_calls=calls)
 
@@ -170,6 +179,8 @@ def agent_events(question: str, toolbox: Toolbox, llm, max_steps: int | None = N
             break  # a tool call on the last allowed step: no answer within budget
         t0 = time.perf_counter()
         result = toolbox.call(action["tool"], action["args"])
+        if action["tool"] == "check_eligibility" and result.ok:
+            engine[action["args"]["programme"]] = VERDICT_OF.get(result.data.get("headline"))
         markers, passages = [], []
         for chunk in result.evidence:
             known = next((i for i, c in enumerate(evidence, 1) if c.chunk_id == chunk.chunk_id), None)
