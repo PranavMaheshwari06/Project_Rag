@@ -2,6 +2,7 @@
   "settings": {
     "dense_top_k": 20,
     "bm25_top_k": 20,
+    "rrf_k": 60,
     "rerank_n": 15,
     "max_evidence_chunks": 6
   },
@@ -33,30 +34,30 @@
   },
   "walk": {
     "items": 57,
-    "facts_in_evidence": 45,
-    "rate": 0.789,
+    "facts_in_evidence": 44,
+    "rate": 0.772,
     "interval": [
-      0.667,
-      0.875
+      0.648,
+      0.862
     ],
     "lost_at": {
       "pool": 6,
-      "gate": 3,
+      "gate": 4,
       "evidence": 3
     },
     "dense_has": 54,
     "bm25_has": 51,
     "evidence_pages": {
-      "0": 4,
+      "0": 5,
       "1": 2,
       "2": 1,
       "3": 10,
       "4": 22,
       "5": 11,
-      "6": 7
+      "6": 6
     }
   },
-  "expected_refusals_kept": "6/14",
+  "expected_refusals_kept": "7/14",
   "rows": [
     {
       "set": "gold",
@@ -1446,10 +1447,10 @@
       "facts": [
         "7"
       ],
-      "lost_at": null,
+      "lost_at": "gate",
       "dense_has": true,
       "bm25_has": true,
-      "pages": 6
+      "pages": 0
     },
     {
       "set": "walk",

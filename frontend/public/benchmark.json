@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T12:42:20+00:00",
+  "generated_at": "2026-12-21T14:06:49+00:00",
   "gold_size": 108,
   "chunk_count": 680,
   "settings_snapshot": {
@@ -25,8 +25,8 @@
         "@5": 0.541,
         "@10": 0.539
       },
-      "latency_p50_ms": 18.9,
-      "latency_p95_ms": 24.1,
+      "latency_p50_ms": 22.1,
+      "latency_p95_ms": 29.1,
       "query_count": 108,
       "recall_ci": {
         "@5": [
@@ -54,8 +54,8 @@
         "@5": 0.531,
         "@10": 0.505
       },
-      "latency_p50_ms": 1.2,
-      "latency_p95_ms": 2.6,
+      "latency_p50_ms": 1.7,
+      "latency_p95_ms": 3.0,
       "query_count": 108,
       "recall_ci": {
         "@5": [
@@ -83,8 +83,8 @@
         "@5": 0.586,
         "@10": 0.555
       },
-      "latency_p50_ms": 20.5,
-      "latency_p95_ms": 37.3,
+      "latency_p50_ms": 24.2,
+      "latency_p95_ms": 33.5,
       "query_count": 108,
       "recall_ci": {
         "@5": [
@@ -112,8 +112,8 @@
         "@5": 0.527,
         "@10": 0.499
       },
-      "latency_p50_ms": 4267.8,
-      "latency_p95_ms": 10124.7,
+      "latency_p50_ms": 4574.3,
+      "latency_p95_ms": 5624.0,
       "query_count": 108,
       "recall_ci": {
         "@5": [
@@ -174,8 +174,8 @@
           "@5": 0.613,
           "@10": 0.577
         },
-        "latency_p50_ms": 17.3,
-        "latency_p95_ms": 20.4,
+        "latency_p50_ms": 20.3,
+        "latency_p95_ms": 23.7,
         "query_count": 11,
         "recall_ci": {
           "@5": [
@@ -203,8 +203,8 @@
           "@5": 0.638,
           "@10": 0.577
         },
-        "latency_p50_ms": 1.0,
-        "latency_p95_ms": 1.7,
+        "latency_p50_ms": 1.4,
+        "latency_p95_ms": 1.8,
         "query_count": 11,
         "recall_ci": {
           "@5": [
@@ -232,8 +232,8 @@
           "@5": 0.565,
           "@10": 0.583
         },
-        "latency_p50_ms": 16.4,
-        "latency_p95_ms": 24.2,
+        "latency_p50_ms": 23.2,
+        "latency_p95_ms": 62.6,
         "query_count": 11,
         "recall_ci": {
           "@5": [
@@ -261,8 +261,8 @@
           "@5": 0.609,
           "@10": 0.612
         },
-        "latency_p50_ms": 4471.5,
-        "latency_p95_ms": 10428.8,
+        "latency_p50_ms": 4324.4,
+        "latency_p95_ms": 5823.7,
         "query_count": 11,
         "recall_ci": {
           "@5": [
@@ -292,8 +292,8 @@
           "@5": 0.636,
           "@10": 0.656
         },
-        "latency_p50_ms": 18.5,
-        "latency_p95_ms": 24.1,
+        "latency_p50_ms": 20.4,
+        "latency_p95_ms": 32.8,
         "query_count": 24,
         "recall_ci": {
           "@5": [
@@ -321,8 +321,8 @@
           "@5": 0.621,
           "@10": 0.637
         },
-        "latency_p50_ms": 1.1,
-        "latency_p95_ms": 1.5,
+        "latency_p50_ms": 1.5,
+        "latency_p95_ms": 1.9,
         "query_count": 24,
         "recall_ci": {
           "@5": [
@@ -350,8 +350,8 @@
           "@5": 0.702,
           "@10": 0.69
         },
-        "latency_p50_ms": 27.8,
-        "latency_p95_ms": 42.0,
+        "latency_p50_ms": 24.9,
+        "latency_p95_ms": 28.2,
         "query_count": 24,
         "recall_ci": {
           "@5": [
@@ -379,8 +379,8 @@
           "@5": 0.582,
           "@10": 0.602
         },
-        "latency_p50_ms": 4296.3,
-        "latency_p95_ms": 4708.2,
+        "latency_p50_ms": 4740.7,
+        "latency_p95_ms": 5909.6,
         "query_count": 24,
         "recall_ci": {
           "@5": [
@@ -410,8 +410,8 @@
           "@5": 0.488,
           "@10": 0.463
         },
-        "latency_p50_ms": 19.1,
-        "latency_p95_ms": 21.1,
+        "latency_p50_ms": 24.6,
+        "latency_p95_ms": 29.4,
         "query_count": 28,
         "recall_ci": {
           "@5": [
@@ -439,8 +439,8 @@
           "@5": 0.497,
           "@10": 0.458
         },
-        "latency_p50_ms": 1.9,
-        "latency_p95_ms": 2.7,
+        "latency_p50_ms": 2.3,
+        "latency_p95_ms": 3.5,
         "query_count": 28,
         "recall_ci": {
           "@5": [
@@ -468,8 +468,8 @@
           "@5": 0.549,
           "@10": 0.491
         },
-        "latency_p50_ms": 24.3,
-        "latency_p95_ms": 39.1,
+        "latency_p50_ms": 28.5,
+        "latency_p95_ms": 34.3,
         "query_count": 28,
         "recall_ci": {
           "@5": [
@@ -497,8 +497,8 @@
           "@5": 0.509,
           "@10": 0.433
         },
-        "latency_p50_ms": 4003.9,
-        "latency_p95_ms": 4531.1,
+        "latency_p50_ms": 4488.5,
+        "latency_p95_ms": 4766.4,
         "query_count": 28,
         "recall_ci": {
           "@5": [
@@ -528,8 +528,8 @@
           "@5": 0.506,
           "@10": 0.514
         },
-        "latency_p50_ms": 19.1,
-        "latency_p95_ms": 24.8,
+        "latency_p50_ms": 21.5,
+        "latency_p95_ms": 28.8,
         "query_count": 45,
         "recall_ci": {
           "@5": [
@@ -557,8 +557,8 @@
           "@5": 0.479,
           "@10": 0.447
         },
-        "latency_p50_ms": 1.0,
-        "latency_p95_ms": 2.3,
+        "latency_p50_ms": 1.5,
+        "latency_p95_ms": 2.5,
         "query_count": 45,
         "recall_ci": {
           "@5": [
@@ -586,8 +586,8 @@
           "@5": 0.552,
           "@10": 0.516
         },
-        "latency_p50_ms": 17.6,
-        "latency_p95_ms": 21.5,
+        "latency_p50_ms": 22.8,
+        "latency_p95_ms": 29.6,
         "query_count": 45,
         "recall_ci": {
           "@5": [
@@ -615,8 +615,8 @@
           "@5": 0.489,
           "@10": 0.459
         },
-        "latency_p50_ms": 4410.0,
-        "latency_p95_ms": 10654.7,
+        "latency_p50_ms": 4597.4,
+        "latency_p95_ms": 5551.7,
         "query_count": 45,
         "recall_ci": {
           "@5": [
@@ -701,7 +701,7 @@
   "refusal_calibration": {
     "method": "calibration-set score sweep (not held-out evaluation)",
     "status": "calibrated",
-    "configured_threshold": 0.20149040532450285,
+    "configured_threshold": 0.2948537347325117,
     "selected_threshold": 0.2948537347325117,
     "max_false_refusal_rate": 0.05,
     "constraint_met": true,
@@ -719,15 +719,15 @@
       "false_refusal_rate": 0.027777777777777776
     },
     "configured": {
-      "threshold": 0.20149040532450285,
-      "true_refusals": 6,
+      "threshold": 0.2948537347325117,
+      "true_refusals": 7,
       "false_refusals": 3,
       "correct_answers": 105,
-      "missed_refusals": 8,
+      "missed_refusals": 7,
       "answerable_count": 108,
       "refusal_count": 14,
-      "refusal_recall": 0.42857142857142855,
-      "refusal_precision": 0.6666666666666666,
+      "refusal_recall": 0.5,
+      "refusal_precision": 0.7,
       "false_refusal_rate": 0.027777777777777776
     },
     "by_kind": {

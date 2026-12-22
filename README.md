@@ -105,12 +105,12 @@ The full event contract is in [docs/production-layer-spec.md](docs/production-la
 <!-- BENCHMARK:START -->
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 108 | 0.793 [0.724, 0.856] | 0.889 [0.833, 0.935] | 0.755 [0.684, 0.822] | 0.541 | 0.539 | 19 | 24 |
-| bm25 | 108 | 0.824 [0.764, 0.880] | 0.894 [0.843, 0.940] | 0.780 [0.716, 0.840] | 0.531 | 0.505 | 1 | 3 |
-| hybrid | 108 | 0.824 [0.759, 0.884] | 0.917 [0.870, 0.958] | 0.811 [0.747, 0.871] | 0.586 | 0.555 | 20 | 37 |
-| hybrid_rerank | 108 | 0.904 [0.853, 0.946] | 0.963 [0.931, 0.986] | 0.875 [0.824, 0.922] | 0.527 | 0.499 | 4268 | 10125 |
+| vector | 108 | 0.793 [0.724, 0.856] | 0.889 [0.833, 0.935] | 0.755 [0.684, 0.822] | 0.541 | 0.539 | 22 | 29 |
+| bm25 | 108 | 0.824 [0.764, 0.880] | 0.894 [0.843, 0.940] | 0.780 [0.716, 0.840] | 0.531 | 0.505 | 2 | 3 |
+| hybrid | 108 | 0.824 [0.759, 0.884] | 0.917 [0.870, 0.958] | 0.811 [0.747, 0.871] | 0.586 | 0.555 | 24 | 34 |
+| hybrid_rerank | 108 | 0.904 [0.853, 0.946] | 0.963 [0.931, 0.986] | 0.875 [0.824, 0.922] | 0.527 | 0.499 | 4574 | 5624 |
 
-_108 answerable questions; 122 total items; 680 chunks. Generated 2026-12-16T12:42:20+00:00._
+_108 answerable questions; 122 total items; 680 chunks. Generated 2026-12-21T14:06:49+00:00._
 
 _Brackets: 95% percentile bootstrap interval over queries (2000 resamples, seed 0). Small kinds have wide intervals; read them before comparing configs._
 
@@ -118,37 +118,37 @@ _Brackets: 95% percentile bootstrap interval over queries (2000 resamples, seed 
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 11 | 0.818 [0.545, 1.000] | 0.909 [0.727, 1.000] | 0.771 [0.524, 1.000] | 0.613 | 0.577 | 17 | 20 |
+| vector | 11 | 0.818 [0.545, 1.000] | 0.909 [0.727, 1.000] | 0.771 [0.524, 1.000] | 0.613 | 0.577 | 20 | 24 |
 | bm25 | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.727 [0.500, 0.955] | 0.638 | 0.577 | 1 | 2 |
-| hybrid | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.682 [0.455, 0.909] | 0.565 | 0.583 | 16 | 24 |
-| hybrid_rerank | 11 | 0.909 [0.727, 1.000] | 0.909 [0.727, 1.000] | 0.864 [0.636, 1.000] | 0.609 | 0.612 | 4472 | 10429 |
+| hybrid | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.682 [0.455, 0.909] | 0.565 | 0.583 | 23 | 63 |
+| hybrid_rerank | 11 | 0.909 [0.727, 1.000] | 0.909 [0.727, 1.000] | 0.864 [0.636, 1.000] | 0.609 | 0.612 | 4324 | 5824 |
 
 **country_rules**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.807 [0.679, 0.918] | 0.636 | 0.656 | 18 | 24 |
-| bm25 | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.889 [0.764, 0.979] | 0.621 | 0.637 | 1 | 2 |
-| hybrid | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.906 [0.781, 1.000] | 0.702 | 0.690 | 28 | 42 |
-| hybrid_rerank | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.965 [0.896, 1.000] | 0.582 | 0.602 | 4296 | 4708 |
+| vector | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.807 [0.679, 0.918] | 0.636 | 0.656 | 20 | 33 |
+| bm25 | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.889 [0.764, 0.979] | 0.621 | 0.637 | 2 | 2 |
+| hybrid | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.906 [0.781, 1.000] | 0.702 | 0.690 | 25 | 28 |
+| hybrid_rerank | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.965 [0.896, 1.000] | 0.582 | 0.602 | 4741 | 5910 |
 
 **multi_hop**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 28 | 0.542 [0.429, 0.661] | 0.732 [0.607, 0.857] | 0.683 [0.532, 0.825] | 0.488 | 0.463 | 19 | 21 |
-| bm25 | 28 | 0.661 [0.571, 0.768] | 0.786 [0.679, 0.893] | 0.774 [0.652, 0.884] | 0.497 | 0.458 | 2 | 3 |
-| hybrid | 28 | 0.696 [0.571, 0.821] | 0.875 [0.804, 0.946] | 0.780 [0.655, 0.893] | 0.549 | 0.491 | 24 | 39 |
-| hybrid_rerank | 28 | 0.792 [0.690, 0.893] | 0.911 [0.839, 0.982] | 0.774 [0.667, 0.881] | 0.509 | 0.433 | 4004 | 4531 |
+| vector | 28 | 0.542 [0.429, 0.661] | 0.732 [0.607, 0.857] | 0.683 [0.532, 0.825] | 0.488 | 0.463 | 25 | 29 |
+| bm25 | 28 | 0.661 [0.571, 0.768] | 0.786 [0.679, 0.893] | 0.774 [0.652, 0.884] | 0.497 | 0.458 | 2 | 4 |
+| hybrid | 28 | 0.696 [0.571, 0.821] | 0.875 [0.804, 0.946] | 0.780 [0.655, 0.893] | 0.549 | 0.491 | 28 | 34 |
+| hybrid_rerank | 28 | 0.792 [0.690, 0.893] | 0.911 [0.839, 0.982] | 0.774 [0.667, 0.881] | 0.509 | 0.433 | 4488 | 4766 |
 
 **requirement**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 45 | 0.867 [0.756, 0.956] | 0.933 [0.844, 1.000] | 0.768 [0.659, 0.863] | 0.506 | 0.514 | 19 | 25 |
-| bm25 | 45 | 0.867 [0.756, 0.956] | 0.956 [0.889, 1.000] | 0.738 [0.626, 0.840] | 0.479 | 0.447 | 1 | 2 |
-| hybrid | 45 | 0.844 [0.733, 0.933] | 0.956 [0.889, 1.000] | 0.810 [0.704, 0.902] | 0.552 | 0.516 | 18 | 22 |
-| hybrid_rerank | 45 | 0.956 [0.889, 1.000] | 1.000 [1.000, 1.000] | 0.892 [0.813, 0.963] | 0.489 | 0.459 | 4410 | 10655 |
+| vector | 45 | 0.867 [0.756, 0.956] | 0.933 [0.844, 1.000] | 0.768 [0.659, 0.863] | 0.506 | 0.514 | 22 | 29 |
+| bm25 | 45 | 0.867 [0.756, 0.956] | 0.956 [0.889, 1.000] | 0.738 [0.626, 0.840] | 0.479 | 0.447 | 2 | 2 |
+| hybrid | 45 | 0.844 [0.733, 0.933] | 0.956 [0.889, 1.000] | 0.810 [0.704, 0.902] | 0.552 | 0.516 | 23 | 30 |
+| hybrid_rerank | 45 | 0.956 [0.889, 1.000] | 1.000 [1.000, 1.000] | 0.892 [0.813, 0.963] | 0.489 | 0.459 | 4597 | 5552 |
 
 | extraction records | programmes | fields | draft unchanged | checker precision | checker recall |
 |---|---|---|---|---|---|
@@ -203,7 +203,7 @@ _Answer quality (hybrid+rerank, extractive): groundedness 1.000, unsupported-cla
 | detected_filter | 7/14 | 2/108 |
 <!-- ABLATION:END -->
 
-The detector lifts MRR by +0.037 [+0.001, +0.074] but raises false refusals from 4 to 6 of 108 (above the 5% limit), because the gate threshold was calibrated without filters. Filters stay off until the threshold is recalibrated on filtered scores.
+The detector lifts MRR by +0.024 [+0.002, +0.050], and with the threshold recalibrated on filtered scores it falsely refuses 2 of 108 answerable questions against 3 without it. Filters still stay off. Measured with them on (2026-12-21), the ranking gain put no more gold facts in front of the model (91 of 108 questions either way), and without a model the quoted answer held the reviewed fact less often: 60 of 108 gold questions instead of 62, and 29 of 57 reviewed walk questions instead of 32.
 
 </details>
 
@@ -212,7 +212,7 @@ The detector lifts MRR by +0.037 [+0.001, +0.074] but raises false refusals from
 | records | programmes | fields | draft unchanged | edited | dropped | added | checker precision | checker recall |
 |---|---|---|---|---|---|---|---|---|
 | human tier (headline) | 6 | 102 | 0.794 | 18 | 0 | 3 | 0.947 | 0.857 |
-| all (second_pass not independent) | 13 | 221 | 0.805 | 35 | 3 | 5 | 0.867 | 0.605 |
+| all (second_pass not independent) | 13 | 221 | 0.801 | 36 | 3 | 5 | 0.867 | 0.591 |
 
 A field counts as unchanged only if its status, value and citations are identical between the LLM draft and the verified record. Checker precision and recall describe the second-model cross-check against the fields that really changed; the review screen shows the cross-check's verdict, so these mean "predicts what a reviewer who could see it changed".
 
@@ -222,7 +222,7 @@ A field counts as unchanged only if its status, value and citations are identica
 
 ### LLM refusal and `auto` mode
 
-`make eval-llm-refusal` runs the real one-shot path (gate, then `gemini-3.8-flash`) on the 94 non-multi-hop gold items; `--mode auto` measures `auto` on top of the same one-shot replies.
+`make eval-llm-refusal` runs the real one-shot path (gate, then `gemini-3.8-flash`) on the 94 non-multi-hop gold items; `--mode auto` measures `auto` on top of the same one-shot replies. The keyed runs here and in the agent comparison were recorded in November 2026, before the current retrieval settings, and have not been re-run.
 
 | | one-shot | `auto` |
 |---|---|---|
@@ -289,7 +289,7 @@ Docker (after `make ingest index`): `make docker-smoke` builds the image, runs i
 make extract            # LLM requirement drafts -> data/extracted/ (needs GEMINI_API_KEY)
 make review             # review screen on :8001 -> data/verified/
 make eval               # gold-set check, 4-way benchmark, gate calibration -> README block above
-make eval-eligibility   # the 40 frozen eligibility cases
+make eval-eligibility   # the 43 frozen eligibility cases
 make eval-llm-refusal   # refusal with the LLM on (ARGS="--mode auto" for auto)
 make compare-agent      # agent vs one-shot on the multi-hop questions
 make ablation           # retrieval filters ablation
@@ -357,7 +357,7 @@ All retrieval, generation and evaluation settings live in [config/settings.yaml]
 `make test` runs the full suite (1329 tests) offline on a fixture corpus; tests never call the LLM. CI runs the pure-logic tests, the rule and inventory validators, and `scripts/check_gate.py`, which:
 
 - runs the 43 eligibility cases live (every verdict must agree, no false "meets");
-- checks the committed results against [gate_floors.json](evaluation/gate_floors.json) (40 checks): retrieval recall and MRR, gate false refusals, the agent's gain over one-shot, one-shot and `auto` refusal rates, and the coverage probe;
+- checks the committed results against [gate_floors.json](evaluation/gate_floors.json) (60 checks): retrieval recall and MRR, gate false refusals, the agent's gain over one-shot, one-shot and `auto` refusal rates, and the coverage probe;
 - requires the benchmark and calibration files to match the current gold set, registry, crawl manifest and settings.
 
 CI has neither the crawled corpus nor a key, so it re-runs no retrieval or LLM call: a change that makes answers worse passes until the numbers are measured again and committed.
@@ -381,7 +381,7 @@ CI has neither the crawled corpus nor a key, so it re-runs no retrieval or LLM c
 
 - **Two recovered `auto` replies miss the point.** Asked whether part-time students of TUM Informatics pay the full fee (a20) and whether KIT Computational and Data Science requires a bachelor thesis (b19), the agent said its evidence does not settle it, although the pages do. The agent keeps its partial-answer rule because it recovers 12 other questions. The KIT record has since gained the thesis requirement; neither question has been re-measured.
 - **`auto`'s 0 refusals counts any cited reply as answered.** Correctness is not machine-scored; the 14 recovered replies were read against the gold facts by a second model, not by hand.
-- **Score-only refusal is weak.** The calibrated gate alone refuses 5 of 14 probes; the model and the coverage pointer do the rest.
+- **Score-only refusal is weak.** The calibrated gate alone refuses 7 of 14 probes; the model and the coverage pointer do the rest.
 - **Small, assisted gold set.** 122 model-drafted items accepted by the maintainer, not blinded, with known source overlap.
 - **Seven of 13 records are `second_pass`, not hand-verified.** A 35-field sample was audited and corrected; unsampled fields are unscored.
 - **CPU capacity.** Model calls run one at a time; around 5 concurrent users keep `/search` under 9 s on the test machine, 25 queue for a minute or more.

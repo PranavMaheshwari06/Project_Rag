@@ -360,6 +360,8 @@ Updated 2026-11-16: re-run with all 108 answerable items human-reviewed. The gai
 
 Updated 2026-11-20: the agent comparison supports leaving rewriting unbuilt for now. For 17 of the 21 multi-hop questions that one-shot RAG refused, the top 5 passages missed at least one relevant page (mean recall@5 0.50, against 0.64 for the 7 it answered; `retrieval_per_query` in `evaluation/results/refusal_calibration.json`). The gap is retrieval breadth, which a second search fixes, and a tool loop that searches again is already built.
 
+Updated 2026-12-21: metadata filters stay off, although the refusal limit no longer blocks them (threshold calibrated on filtered scores: 2 of 108 false refusals against 3, MRR +0.024). The ranking gain put no more gold facts in front of the model (91 of 108 either way), and without a model the quoted answer held the reviewed fact less often (60 of 108 gold against 62, 29 of 57 walk against 32). Reverses the choice of 2026-12-18 to switch them on.
+
 ## 2026-12-04 — DRAFT: paste-to-fill leaves the UI, and the launch uses no LLM key
 
 The Gemini terms allow only paid use for an app offered to users in the EEA, Switzerland or the UK, and that covers every call, not only the parsing of a pasted CV. So the app launches without a key: the eligibility check needs no model, chat answers with the extractive fallback, and `/profile/parse` returns 503. The paste-and-PDF screen is dropped from Phase 9 with it. The parser and its accuracy numbers stay in the repository. A paid key can come later; a PDF would then be read in the browser, text only, and never uploaded.
