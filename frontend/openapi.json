@@ -69,6 +69,10 @@
               }
             ]
           },
+          "quoted": {
+            "title": "Quoted",
+            "type": "boolean"
+          },
           "refusal_reason": {
             "anyOf": [
               {
@@ -113,6 +117,7 @@
           "refusal_reason",
           "citations",
           "cached",
+          "quoted",
           "used_pasted_text",
           "coverage",
           "usage"
@@ -2370,6 +2375,42 @@
         "title": "ProgrammesResponse",
         "type": "object"
       },
+      "Quota": {
+        "description": "What is left of this client's written answers today, for the Ask screen.",
+        "properties": {
+          "left": {
+            "title": "Left",
+            "type": "integer"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "retry_after_s": {
+            "title": "Retry After S",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "ok",
+              "minute",
+              "used_up",
+              "everyone",
+              "off"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "left",
+          "limit",
+          "retry_after_s"
+        ],
+        "title": "Quota",
+        "type": "object"
+      },
       "Readiness": {
         "properties": {
           "ready": {
@@ -3220,7 +3261,7 @@
                 }
               }
             },
-            "description": "Server-sent events: each is `event: <name>` plus one `data:` line of JSON. Events, in order:\n- `sources` (one-shot only): `{chunks: [{chunk_id, doc_id, title, section_path, url, rerank_score}]}`\n- `escalated` (`auto` only, before the agent runs): `{refusal_reason}`\n- `step` (agent only, one per tool call): the tool call and its result summary\n- `answer` (always last on success): `{answered_by, text, refused, refusal_reason, citations, cached,\n  used_pasted_text, coverage, usage}`\n- `error` (ends the stream instead of `answer`): `{detail}`, a fixed message that never echoes the question\nFull contract: docs/production-layer-spec.md."
+            "description": "Server-sent events: each is `event: <name>` plus one `data:` line of JSON. Events, in order:\n- `sources` (one-shot only): `{chunks: [{chunk_id, doc_id, title, section_path, url, rerank_score}]}`\n- `escalated` (`auto` only, before the agent runs): `{refusal_reason}`\n- `step` (agent only, one per tool call): the tool call and its result summary\n- `answer` (always last on success): `{answered_by, text, refused, refusal_reason, citations, cached,\n  quoted, used_pasted_text, coverage, usage}`\n- `error` (ends the stream instead of `answer`): `{detail}`, a fixed message that never echoes the question\nFull contract: docs/production-layer-spec.md."
           },
           "422": {
             "content": {
@@ -3421,6 +3462,24 @@
           }
         },
         "summary": "Programmes"
+      }
+    },
+    "/quota": {
+      "get": {
+        "operationId": "quota_quota_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quota"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Quota"
       }
     },
     "/ready": {

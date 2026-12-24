@@ -34,6 +34,9 @@ test.beforeEach(async ({ page }) => {
   await page.route(`${API}/programmes`, (route) =>
     route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(PROGRAMMES) }),
   )
+  await page.route(`${API}/quota`, (route) =>
+    route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ state: 'ok', left: 2, limit: 3, retry_after_s: 0 }) }),
+  )
 })
 
 for (const route of ROUTES) {

@@ -31,7 +31,8 @@ const respond = (...names: string[]) => {
 
 beforeEach(() => {
   fetchMock = vi.fn(async () => new Response('{}', { status: 500 }))
-  vi.stubGlobal('fetch', fetchMock)
+  // the count of written answers is asked on the side (Quota.test.tsx): it is not one of a test's own requests
+  vi.stubGlobal('fetch', (url: string, init?: RequestInit) => (url.endsWith('/quota') ? Promise.resolve(new Response('{}', { status: 500 })) : fetchMock(url, init)))
 })
 afterEach(() => {
   cleanup()
@@ -117,7 +118,7 @@ describe('Ask: answers', () => {
 
   it('matches a number to its citation by marker, not by position, and links only allowed hosts', async () => {
     const answer = {
-      answered_by: 'oneshot', text: 'A [2]. B [5]. C [9].', refused: false, refusal_reason: null, cached: false, used_pasted_text: false, coverage: null,
+      answered_by: 'oneshot', text: 'A [2]. B [5]. C [9].', refused: false, refusal_reason: null, cached: false, quoted: false, used_pasted_text: false, coverage: null,
       usage: { llm_calls: 1, prompt_tokens: 0, completion_tokens: 0, model: null },
       citations: [
         { marker: 5, chunk_id: 'b', url: 'https://evil.example/x', title: 'Fifth', section_path: '' },
@@ -219,6 +220,15 @@ describe('Ask: failures', () => {
     expect(within(turn('q')).getByRole('alert').textContent).toContain('dropped before the answer finished')
     expect(within(turn('q')).getByText('Searched official pages: 0 passages')).toBeTruthy()
     expect(within(turn('q')).getByRole('button', { name: 'Ask again' })).toBeTruthy()
+  })
+
+  it('says when the reply is quoted passages, and not when the model wrote it', async () => {
+    respond('oneshot-no-key', 'oneshot-answered')
+    show()
+    await ask('quoted')
+    await ask('written')
+    expect(within(turn('quoted')).getByText(/quoted passages, not a written answer/)).toBeTruthy()
+    expect(within(turn('written')).queryByText(/quoted passages/)).toBeNull()
   })
 
   it('a 429 counts down and blocks asking until the wait is over', async () => {
@@ -436,7 +446,7 @@ describe('Ask: use the details I checked', () => {
     show()
     fireEvent.click(tick())
     await ask('fee?')
-    expect(within(turn('fee?')).getByText('Your details were not used: the AI model is not available right now.')).toBeTruthy()
+    expect(within(turn('fee?')).getByText('Your details were not used: only a written answer can use them, and none is available right now.')).toBeTruthy()
   })
 
   it('does not say that when the agent answered', async () => {

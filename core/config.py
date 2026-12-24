@@ -134,15 +134,19 @@ class AgentCfg(BaseModel):
 class ServeCfg(BaseModel):
     # code defaults, like EligibilityCfg: settings.yaml is hash-locked as a baseline input
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]  # env CORS_ORIGINS, comma-separated
-    # limits, per client address; the LLM routes (/answer, /profile/parse) also have their own, stricter pair
+    # requests per client address, 429 above them; the routes that search or call the LLM (/answer, /chat/stream,
+    # /profile/parse) also have their own, stricter pair, because one search costs seconds of processor time
     rate_per_minute: int = 30
     rate_per_day: int = 500
     llm_per_minute: int = 6
     llm_per_day: int = 60
-    daily_llm_calls: int = 300  # global cost ceiling per UTC day, provider requests; env DAILY_LLM_CALL_CAP
-    # one client's share of daily_llm_calls, in provider requests: llm_per_day counts requests, and an agent request
-    # can make 8 calls, so without this one client could spend the whole cap (60 x 8 > 300)
-    llm_calls_per_client: int = 60
+    # answers written by the model, per client; above them a question gets quoted passages, not an error
+    written_per_minute: int = 1
+    written_per_day: int = 3
+    daily_llm_calls: int = 100  # global cost ceiling per UTC day, provider requests; env DAILY_LLM_CALL_CAP
+    # one client's share of daily_llm_calls, in provider requests: a refused answer is not counted as written, and
+    # an agent question can make 8 calls, so the answer count alone does not bound what one client spends
+    llm_calls_per_client: int = 16
     max_body_bytes: int = 102_400  # a pasted text is at most eligibility.parse_max_chars (16,000)
     request_deadline_s: float = 120.0  # no LLM attempt starts after this, per request
     # name of the header the trusted edge sets with the client address (CF-Connecting-IP, X-Forwarded-For);

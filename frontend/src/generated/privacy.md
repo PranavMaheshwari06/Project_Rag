@@ -47,8 +47,8 @@ What the provider does with it depends on the tier of its API
   many model calls and tokens it used, and the length of what you sent. These lines hold no question, pasted text,
   profile, feedback note or network address. An unexpected crash writes an error report that could quote part of an
   input. A hosting company can keep logs of its own.
-- **Request limits:** a scrambled (salted hash) form of your network address, in memory only, to stop abuse. It is
-  never written down, and a restart erases it.
+- **Request limits:** a scrambled (salted hash) form of your network address, in memory only, to stop abuse and
+  to count the written answers you have used today. It is never written down, and a restart erases it.
 - **Answer cache:** an answer to a question without a profile or pasted text can be reused for the same question for
   up to 24 hours. It is held in memory only. The answer may repeat words from the question.
 - **Profiles and pasted texts:** used for that one request and not stored.

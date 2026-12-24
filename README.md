@@ -341,7 +341,7 @@ data: {"chunks": [{"chunk_id": "...", "doc_id": "de/tum/...", "title": "...", "u
 event: answer
 data: {"answered_by": "oneshot", "text": "... [1].", "refused": false, "refusal_reason": null,
        "citations": [{"marker": 1, "url": "https://...", "title": "..."}], "cached": false,
-       "used_pasted_text": false, "coverage": null, "usage": {"llm_calls": 1, "model": "gemini-3.8-flash"}}
+       "quoted": false, "used_pasted_text": false, "coverage": null, "usage": {"llm_calls": 1, "model": "gemini-3.8-flash"}}
 ```
 
 In `auto`, a refused one-shot answer may be followed by `escalated` and the agent's `step` events before the final `answer`.
@@ -354,7 +354,7 @@ All retrieval, generation and evaluation settings live in [config/settings.yaml]
 
 ## Testing and the CI eval gate
 
-`make test` runs the full suite (1329 tests) offline on a fixture corpus; tests never call the LLM. CI runs the pure-logic tests, the rule and inventory validators, and `scripts/check_gate.py`, which:
+`make test` runs the full suite (1429 tests) offline on a fixture corpus; tests never call the LLM. CI runs the pure-logic tests, the rule and inventory validators, and `scripts/check_gate.py`, which:
 
 - runs the 43 eligibility cases live (every verdict must agree, no false "meets");
 - checks the committed results against [gate_floors.json](evaluation/gate_floors.json) (60 checks): retrieval recall and MRR, gate false refusals, the agent's gain over one-shot, one-shot and `auto` refusal rates, and the coverage probe;

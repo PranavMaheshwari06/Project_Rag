@@ -5,6 +5,7 @@ from collections import Counter
 
 from core.config import Settings
 from core.exceptions import CorpusNotIngestedError
+from core.model_revisions import MODEL_REVISIONS
 from ingestion.chunker import chunk_document
 from ingestion.cleaner import clean
 from ingestion.crawler import load_corpus
@@ -19,7 +20,8 @@ THIN_DOC_WORDS = 150
 def run_ingestion(settings: Settings) -> dict:
     from transformers import AutoTokenizer
 
-    tokenizer = AutoTokenizer.from_pretrained(settings.models.embed_model)
+    tokenizer = AutoTokenizer.from_pretrained(
+        settings.models.embed_model, revision=MODEL_REVISIONS.get(settings.models.embed_model))
     tokens_of = lambda text: len(tokenizer(text, add_special_tokens=False)["input_ids"])  # noqa: E731
 
     raw_docs = load_corpus(settings)

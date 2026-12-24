@@ -33,8 +33,31 @@ chat UI calls. `POST /answer` stays as the plain JSON version of one-shot.
 | status | when |
 |---|---|
 | 422 | invalid request (including a profile without `profile_confirmed: true`, blank `user_source`, or `user_source` with a profile or `mode: "agent"`) |
-| 429 | per-client limit or the global daily LLM-call cap; body `{"detail", "request_id"}`, header `Retry-After` (readable by a page on an allowed origin, like `x-request-id`) |
+| 429 | the per-client limit on requests (6 questions a minute, 60 a day; a used-up count of written answers is **not** an error, see below); body `{"detail", "request_id"}`, header `Retry-After` (readable by a page on an allowed origin, like `x-request-id`) |
 | 400 / 411 / 413 | pasted text over its limit, a malformed `Content-Length`, a missing one, or a body over the size cap |
+
+## Written answers and `GET /quota`
+
+Each client (a network address) gets 3 answers written by the model a day and one a minute, at most 16 provider
+requests a day, and all clients together 100 (`core/config.py`, `ServeCfg`). Past any of these, or when the provider
+fails, a question is still answered, with passages quoted from the official pages (`quoted: true`). Only `mode: "agent"`
+has no such fallback: it ends in an `error` event.
+
+A written answer is counted when it is given. Refusals, quoted passages, fixed replies and answers from the cache are
+free. Counters are in memory: a restart clears them, and the provider's own spending cap is the limit that remains.
+Questions sent in parallel can be written before the first is counted; the request limit and the 16 provider requests
+bound them.
+
+`GET /quota` returns `{"state": "ok", "left": 2, "limit": 3, "retry_after_s": 0}`. `retry_after_s` is the time until
+written answers are back.
+
+| `state` | meaning |
+|---|---|
+| `ok` | the next question can get a written answer |
+| `minute` | one was given this minute |
+| `used_up` | this client's answers or provider requests are spent for today (UTC) |
+| `everyone` | the cap shared by all clients is reached |
+| `off` | no language model is configured |
 
 ## Pasted text
 
@@ -62,7 +85,7 @@ header `x-request-id` identifies the request in the logs.
 | `escalated` | auto | `{"refusal_reason": "model"}`: one-shot refused for this reason and the agent is starting. The one-shot refusal is not sent as an `answer`. |
 | `step` | agent, auto | one tool call: `{n, tool, args, ok, summary, markers, ms}`; `markers` are the evidence numbers the step added or reused. They number the agent's own evidence, not the `sources` list. |
 | `answer` | all | the final answer, always the last event of a successful stream (below) |
-| `error` | all | `{"detail": "<message>"}`; ends the stream. Sent when the request deadline passes, or, in `agent` mode only, when the daily cap is reached mid-run, the LLM provider fails or no LLM is configured. In the other modes a cap or provider failure gives quoted passages, or the one-shot refusal if the agent was already running. An unexpected failure says only "something went wrong; try again". |
+| `error` | all | `{"detail": "<message>"}`; ends the stream. Sent when the request deadline passes, or, in `agent` mode only, when a limit on written answers or provider requests is reached, the LLM provider fails or no LLM is configured. In the other modes a cap or provider failure gives quoted passages, or the one-shot refusal if the agent was already running. An unexpected failure says only "something went wrong; try again". |
 
 Order: one-shot sends `sources` as soon as retrieval ends, then `answer` when the model is done; the agent sends
 zero or more `step` then `answer`; `auto` sends `sources`, then either `answer`, or `escalated`, zero or more
@@ -98,6 +121,7 @@ is about the student's own case, since it costs the agent's calls. Otherwise:
   "refusal_reason": null,
   "citations": [{"marker": 1, "chunk_id": "...", "url": "https://...", "title": "...", "section_path": "..."}],
   "cached": false,
+  "quoted": false,
   "used_pasted_text": false,
   "coverage": null,
   "usage": {"llm_calls": 2, "prompt_tokens": 1830, "completion_tokens": 64, "model": "gemini-3.8-flash"}
@@ -115,6 +139,8 @@ is about the student's own case, since it costs the agent's calls. Otherwise:
   or a model reply that gave an overall eligibility verdict the engine had not given in that run: it is replaced);
   agent only: `budget` (no answer within 6 calls),
   `bad_output` (two unreadable replies in a row).
+- `quoted: true` means the text is passages quoted from the pages (and from the paste, if there is one), not an answer
+  written by the model: no key, a limit reached, or a provider failure.
 - `cached: true` means this answer came from the in-memory cache, with no retrieval or LLM call of its own
   (`usage.llm_calls` is 0, except in `auto` when the one-shot stage before it was not cached). Cached: answers and
   `gate`/`model`/`extractive` refusals, for 24 h, per stage (one-shot or agent). Never cached: a request with a

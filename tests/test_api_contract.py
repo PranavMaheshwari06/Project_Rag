@@ -25,6 +25,7 @@ ROUTE_MODULES = ("api.main", "api.routes.answer", "api.routes.chat", "api.routes
 # (method, path, a valid body, the status it gets, a body that fails validation)
 ROUTES = [
     ("get", "/programmes", None, 200, None),
+    ("get", "/quota", None, 200, None),
     ("post", "/search", {"query": "TUM fee"}, 200, {"query": ""}),
     ("post", "/answer", {"query": "TUM fee"}, 200, {}),
     ("post", "/chat/stream", {"query": "TUM fee", "mode": "oneshot"}, 200, {"query": "x", "mode": "fast"}),

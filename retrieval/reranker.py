@@ -6,6 +6,7 @@ activation happens to be."""
 import numpy as np
 from torch.nn import Identity
 
+from core.model_revisions import MODEL_REVISIONS
 from retrieval.embeddings import MODEL_LOCK
 
 
@@ -21,7 +22,8 @@ class Reranker:
                 if self._model is None:
                     from sentence_transformers import CrossEncoder
 
-                    self._model = CrossEncoder(self.model_name, device="cpu", max_length=512)
+                    self._model = CrossEncoder(
+                        self.model_name, revision=MODEL_REVISIONS.get(self.model_name), device="cpu", max_length=512)
         return self._model
 
     def score(self, query: str, texts: list[str]) -> list[float]:
