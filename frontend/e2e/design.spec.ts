@@ -61,3 +61,18 @@ test('/design: high contrast mode still shows buttons, the chosen answer and the
   await taken.check()
   expect(await taken.evaluate(fill)).not.toBe(await none.evaluate(fill))
 })
+
+test('/design: without a fast graphics card the scene keeps its still picture, by day and by night', async ({ page }) => {
+  await page.goto('/design')
+  const scene = page.locator('.scene')
+  await scene.scrollIntoViewIfNeeded()
+  await expect(scene).toHaveAttribute('data-stage', 'off')
+  await expect(scene.locator('canvas')).toHaveCount(0)
+  const picture = () => scene.locator('img').evaluate((el: HTMLImageElement) => (el.complete && el.naturalWidth ? new URL(el.currentSrc).pathname : ''))
+  const shape = page.viewportSize()!.width <= 700 ? 'tall' : 'wide'
+  await expect.poll(picture).toBe(`/scene/day-${shape}.webp`)
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect.poll(picture).toBe(`/scene/night-${shape}.webp`)
+  await page.getByRole('button', { name: 'View: lane' }).click()
+  await expect(scene).toContainText('The 3D model cannot run here.')
+})

@@ -1,19 +1,23 @@
 // Motion hooks. The keyframes and m-* classes are in motion.css; these decide when JS-driven sequences run.
-import { useEffect, useReducer, useRef, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useSyncExternalStore } from 'react'
 
-const QUERY = '(prefers-reduced-motion: reduce)'
-const media = () => (typeof window.matchMedia === 'function' ? window.matchMedia(QUERY) : null)
-const subscribe = (onChange: () => void) => {
-  const m = media()
-  m?.addEventListener('change', onChange)
-  return () => m?.removeEventListener('change', onChange)
-}
-const read = () => media()?.matches ?? false
+const media = (query: string) => (typeof window.matchMedia === 'function' ? window.matchMedia(query) : null)
 
-/** True when the visitor asked for less motion; read on the first render and kept in sync. */
-export function useReducedMotion(): boolean {
-  return useSyncExternalStore(subscribe, read, () => false)
+/** Whether a media query matches; read on the first render and kept in sync. False where the browser cannot tell. */
+export function useMedia(query: string): boolean {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const m = media(query)
+      m?.addEventListener('change', onChange)
+      return () => m?.removeEventListener('change', onChange)
+    },
+    [query],
+  )
+  return useSyncExternalStore(subscribe, () => media(query)?.matches ?? false, () => false)
 }
+
+/** True when the visitor asked for less motion. */
+export const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)')
 
 /** Calls onTick every `ms` for an explanatory loop; never with reduced motion, not while paused, stops on unmount. */
 export function useLoop(onTick: () => void, ms: number, paused = false): void {

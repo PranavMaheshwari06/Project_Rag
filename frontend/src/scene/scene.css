@@ -1,0 +1,27 @@
+/* The 3D scene fills its container; the page gives the container its height. */
+.scene { position: relative; height: 100%; overflow: hidden; background: var(--sky); }
+.scene canvas,
+.scene img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity var(--t-pop); }
+.scene img { object-fit: cover; pointer-events: none; } /* it lies over the canvas */
+/* a finger moves the page up and down and turns the model sideways */
+.scene canvas { opacity: 0; touch-action: pan-y; cursor: grab; }
+.scene[data-stage='on'] canvas { opacity: 1; }
+.scene[data-stage='on'] img { opacity: 0; }
+.scene-note { position: absolute; inset: auto 0 var(--space-24); margin: 0; padding: 0 var(--gutter); text-align: center; font-weight: 600; color: var(--on-sky-2); }
+.scene-turn { position: absolute; right: var(--space-16); bottom: var(--space-16); display: flex; gap: var(--space-8); }
+.scene-turn button {
+  width: var(--btn-sm-h);
+  height: var(--btn-sm-h);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--round-shadow);
+  cursor: pointer;
+}
+@media (forced-colors: active) {
+  .scene-turn button { border: var(--ring) solid; }
+}
