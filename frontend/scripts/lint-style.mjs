@@ -1,10 +1,12 @@
-// Style lint: colours, sizes and durations live only in src/design/tokens.css, and no page loads fonts from Google
-// (a runtime request would hand visitor IPs to a third party). `npm run lint` checks src/ and index.html.
+// Style lint: colours, sizes and durations live only in src/design/tokens.css, and the 3D model's colours in
+// src/scene/config.ts. No page loads fonts from Google (a runtime request would hand visitor IPs to a third party).
+// `npm run lint` checks src/ and index.html.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const TOKENS = 'src/design/tokens.css'
+const SCENE = 'src/scene/config.ts' // the colours of the 3D model, which cannot read CSS tokens
 const RULES = [
   { re: /fonts\.(googleapis|gstatic)\.com/, files: /./, msg: 'font loaded from Google; self-host it in public/fonts' },
   { re: /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(/i, files: /\.(css|tsx?|html)$/, msg: 'colour literal; use a token' },
@@ -14,8 +16,9 @@ const RULES = [
 
 export function problems(file, line) {
   const tokens = file.endsWith(TOKENS)
+  const scene = file.endsWith(SCENE)
   const media = /^\s*@media\b/.test(line) // breakpoints cannot be custom properties
-  return RULES.filter((r, i) => r.files.test(file) && (i === 0 || (!tokens && !media)) && r.re.test(line)).map(
+  return RULES.filter((r, i) => r.files.test(file) && (i === 0 || (!tokens && !media && !scene)) && r.re.test(line)).map(
     (r) => r.msg,
   )
 }

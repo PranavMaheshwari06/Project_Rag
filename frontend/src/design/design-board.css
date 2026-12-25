@@ -3,6 +3,7 @@
 .board-intro { display: flex; flex-direction: column; gap: var(--space-12); max-width: var(--col-intro); }
 .board-lead { margin: 0; color: var(--muted); font-size: var(--fs-18); }
 .board-section { display: flex; flex-direction: column; gap: var(--space-16); }
+.board-scene { height: var(--scene-h); }
 .board-panel { padding: var(--space-28); display: flex; flex-direction: column; gap: var(--space-16); }
 .board-grid { display: grid; gap: var(--space-12); }
 .board-grid-200 { grid-template-columns: repeat(auto-fill, minmax(min(var(--col-swatch), 100%), 1fr)); }

@@ -111,6 +111,13 @@ for (const gone of ['/tracker', '/trust', '/technical'])
     await expect(page).toHaveURL('/')
   })
 
+test('the first scripts do not contain the 3D library', async ({ page, request }) => {
+  await page.goto('/')
+  const first = await page.locator('script[src], link[rel=modulepreload]').evaluateAll((els) => els.map((el) => el.getAttribute('src') ?? el.getAttribute('href')!))
+  expect(first.length).toBeGreaterThan(0)
+  for (const file of first) expect(await (await request.get(file)).text()).not.toContain('WebGLRenderer')
+})
+
 test('/design is not in the production build', async ({ page }) => {
   await page.goto('/design')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')

@@ -29,6 +29,7 @@
   --alt-shadow: inset 0 0 0 2px currentColor, 0 5px 0 var(--rule), 0 5px 0 2px currentColor;
   --alt-shadow-press: inset 0 0 0 2px currentColor;
   --opt-shadow: 0 4px 0 var(--rule);
+  --round-shadow: 0 3px 10px #04202c40;
   --sheet-shadow: 0 0 0 2px var(--ink), 0 10px 0 -2px var(--rule);
 
   /* the planks, the same by day and by night: top, light line, front, side */
@@ -138,6 +139,7 @@
   --col-type: 320px;
   --swatch-h: 88px;
   --stage-h: 72px;
+  --scene-h: 560px;
   --btn-h: 54px;
   --btn-sm-h: 46px;
   --option-h: 50px;
