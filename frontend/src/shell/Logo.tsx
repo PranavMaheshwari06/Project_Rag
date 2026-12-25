@@ -7,11 +7,3 @@ export default function Logo() {
     </svg>
   )
 }
-
-export function Wordmark() {
-  return (
-    <span className="wordmark serif">
-      MastersGap<span className="wordmark-de">DE</span>
-    </span>
-  )
-}

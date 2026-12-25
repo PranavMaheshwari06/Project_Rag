@@ -49,8 +49,6 @@ export default function Waking({ stage, to, since, onContinue, onRetry }: Props)
 
   return (
     <div className="waking">
-      <div className="waking-glow m-breathe" aria-hidden="true" />
-
       <Card className="waking-status" aria-hidden="true">
         <div className="waking-row">
           <span className="mono waking-label">Live status</span>
@@ -97,7 +95,7 @@ export default function Waking({ stage, to, since, onContinue, onRetry }: Props)
           </h1>
           {failed ? (
             <p role="alert" className="waking-copy">
-              The server could not start. Please try again in a minute. The example report and your tracker still work.
+              The server could not start. Please try again in a minute. The example report still works.
             </p>
           ) : (
             <p className="waking-copy">
@@ -146,14 +144,11 @@ export default function Waking({ stage, to, since, onContinue, onRetry }: Props)
       <Card as="section" aria-label="While you wait" className="waking-aside">
         <div className="waking-col">
           <strong>While you wait</strong>
-          <span className="waking-small">These two work right away, without the server.</span>
+          <span className="waking-small">The example works right away, without the server.</span>
         </div>
         <div className="waking-links">
           <Button to="/example" variant="ghost" small>
             See an example report
-          </Button>
-          <Button to="/tracker" variant="ghost" small>
-            Open your tracker
           </Button>
         </div>
       </Card>

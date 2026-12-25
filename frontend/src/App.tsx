@@ -1,17 +1,12 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
-import { Route, Routes, useLocation, useNavigationType } from 'react-router'
+import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router'
 import Footer from './shell/Footer'
 import Header from './shell/Header'
 import './shell/shell.css'
 import { NeedsServer } from './waking/Waking'
 
-// placeholder screens until F4-F13 replace them; each sets the tab title
-const SCREENS = [
-  ['/', 'Home'],
-  ['/tracker', 'Tracker'],
-  ['/trust', 'Can I trust it?'],
-  ['/technical', 'Technical results'],
-] as const
+// planned screens that were dropped: an old link leads home
+const GONE = ['/tracker', '/trust', '/technical']
 
 // bundles the example report's JSON, so it loads only when opened
 const Example = lazy(() => import('./example/Example'))
@@ -27,9 +22,7 @@ function Screen({ heading, home = false }: { heading: string; home?: boolean }) 
     document.title = home ? 'MastersGapDE' : `${heading} · MastersGapDE`
   }, [heading, home])
   return (
-    <h1 id="screen-title" className="serif screen-title">
-      {heading}
-    </h1>
+    <h1 id="screen-title">{heading}</h1>
   )
 }
 
@@ -57,8 +50,10 @@ export default function App() {
       <Header />
       <main id="main" ref={main} tabIndex={-1} aria-labelledby="screen-title" className="site-main">
         <Routes>
-          {SCREENS.map(([path, heading]) => (
-            <Route key={path} path={path} element={<Screen heading={heading} home={path === '/'} />} />
+          {/* a placeholder until the home page is built */}
+          <Route path="/" element={<Screen heading="Home" home />} />
+          {GONE.map((path) => (
+            <Route key={path} path={path} element={<Navigate to="/" replace />} />
           ))}
           {/* these two need the API, so they wait behind the Waking screen */}
           <Route

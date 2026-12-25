@@ -1,89 +1,107 @@
-/* Every colour, size and duration the UI uses. Sizes and motion come from the v3 design canvas; colours are palette 1 "Sapphire & Champagne" (2026-12-03);
-   the group "from the canvas boards" holds literals the canvas used inline in its header and footer.
-   scripts/lint-style.mjs refuses these literals anywhere else. */
+/* Every colour, size and duration the UI uses. scripts/lint-style.mjs refuses these literals anywhere else.
+   Day values first; night follows the system setting, at the end of the file. */
 :root {
-  /* colour: the canvas stylesheet */
-  --bg: #070A12;
-  --s1: #0D121E;
-  --s2: #121828;
-  --s3: #182033;
-  --line: rgba(170, 190, 255, .08);
-  --line2: rgba(170, 190, 255, .14);
-  --line3: rgba(170, 190, 255, .24);
-  --fg: #F2F0EA;
-  --muted: #A3A8BA;
-  --faint: #8A90A6;
-  --hl: #E8C872;
-  --hl-ink: #161204;
-  --hl-soft: rgba(232, 200, 114, .14);
-  --hl-hover: #F1D68E;
-  --blue: #7C9BFF;
-  --blue-soft: rgba(124, 155, 255, .16);
-  --ok: #6FD6A2;
-  --ok-bg: rgba(111, 214, 162, .12);
-  --ok-line: rgba(111, 214, 162, .40);
-  --no: #F2917A;
-  --no-bg: rgba(242, 145, 122, .12);
-  --no-line: rgba(242, 145, 122, .42);
-  --need: #C9CCD8;
-  --need-line: rgba(201, 204, 216, .50);
-  --uni: #A9B6FF;
-  --uni-bg: rgba(169, 182, 255, .12);
-  --uni-line: rgba(169, 182, 255, .42);
+  /* surfaces and text */
+  --paper: #ffffff;
+  --ink: #0b2530;
+  --muted: #3d535d;
+  --rule: #cddadf;
+  --fill: #eaf4f8;
+  --sky: #8fd0ee;
+  --on-sky: #0b2530;
+  --on-sky-2: #153845;
+  --sign: #ffcb00; /* a town sign: the main action */
+  --sign-hi: #ffd83d;
+  --sign-edge: #b98a00;
+  --on-sign: #111111;
+  --mark: #ffe25e; /* only behind a sentence quoted from an official page */
+  --on-mark: #111111;
+  --focus: #0a4cc0;
+  /* the four results, always with a word and an icon */
+  --ok: #0f6a34;
+  --no: #b01e0c;
+  --you: #0a4cc0;
+  --uni: #46555d;
 
-  /* colour: from the canvas boards */
-  --header-bg: rgba(7, 10, 18, .82);
-  --edge: rgba(170, 190, 255, .08);
-  --tint-current: rgba(170, 190, 255, .08);
-  --fg-soft: #DCDCE4;
-  --fg-body: #C8CAD6;
-  --asleep: #5A5F6E;
-  --glow-blue: radial-gradient(closest-side, rgba(90, 120, 255, .42), rgba(90, 120, 255, 0));
-  --waking-blue: #9CB3FF;
+  /* a button has thickness: it goes down when pressed */
+  --sign-shadow: inset 0 0 0 2px #111111, 0 6px 0 var(--sign-edge), 0 6px 0 2px #111111, 0 16px 18px -6px #04202c66;
+  --sign-shadow-press: inset 0 0 0 2px #111111, 0 0 0 var(--sign-edge), 0 0 0 2px #111111, 0 3px 5px #04202c66;
+  --alt-shadow: inset 0 0 0 2px currentColor, 0 5px 0 var(--rule), 0 5px 0 2px currentColor;
+  --alt-shadow-press: inset 0 0 0 2px currentColor;
+  --opt-shadow: 0 4px 0 var(--rule);
+  --sheet-shadow: 0 0 0 2px var(--ink), 0 10px 0 -2px var(--rule);
 
-  /* buttons: a lit top edge, a shaded base and a soft drop shadow make them read as raised; pressing sinks them */
-  --btn-hl-face: linear-gradient(180deg, #F3DA96 0%, #E8C872 55%, #CFA94F 100%);
-  --btn-hl-face-hover: linear-gradient(180deg, #F8E3AA 0%, #F1D68E 55%, #D9B45C 100%);
-  --btn-hl-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 1px 2px rgba(0, 0, 0, .6), 0 10px 24px -10px rgba(232, 200, 114, .55);
-  --btn-hl-shadow-press: inset 0 2px 4px rgba(0, 0, 0, .28), 0 1px 1px rgba(0, 0, 0, .4);
-  --btn-ghost-face: linear-gradient(180deg, rgba(170, 190, 255, .10), rgba(170, 190, 255, .03));
-  --btn-ghost-shadow: inset 0 1px 0 rgba(200, 215, 255, .14), 0 1px 2px rgba(0, 0, 0, .6), 0 6px 16px -10px rgba(0, 0, 0, .8);
-  --btn-ghost-shadow-press: inset 0 2px 4px rgba(0, 0, 0, .45);
+  /* the planks, the same by day and by night: top, light line, front, side */
+  --wood: #dca468;
+  --wood-line: #b77d44;
+  --wood-front: #a76f3b;
+  --wood-side: #7f5227;
+  --blue: #4d8dff;
+  --blue-line: #8bb5ff;
+  --blue-front: #0a4cc0;
+  --blue-side: #083a94;
+  --red: #e2341f;
+  --red-line: #a81c0b;
+  --red-side: #8c1607;
+  --rope: #a98d5e;
+  --frame: #f3f6f7;
+  --frame-line: #5b6a72;
+  --frame-front: #b9c4c9;
+  --frame-side: #8d9aa1;
 
-  /* colour: the canvas components (buttons, cards, chips, meter, toast, motion demos) */
-  --tint-pill: rgba(170, 190, 255, .03);
-  --tint-ghost: rgba(170, 190, 255, .04);
-  --tint-ghost-hover: rgba(170, 190, 255, .08);
-  --meter-track: rgba(170, 190, 255, .07);
-  --card-edge: rgba(170, 190, 255, .10);
-  --card-sheen: linear-gradient(180deg, rgba(170, 190, 255, .05), rgba(170, 190, 255, 0) 45%);
-  --shadow-card: inset 0 1px 0 rgba(170, 190, 255, .055), 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px -18px rgba(0, 0, 0, .6);
-  --shadow-toast: 0 20px 60px -10px rgba(0, 0, 0, .6);
-  --ok-ink: #0B7A4F;
-  --spin-track: rgba(170, 190, 255, .15);
-  --ring-fill: rgba(232, 200, 114, .55);
-  /* the Check form: inputs, the "Why we ask" note, the progress bar */
-  --input-bg: #0A0E18;
-  --tint-why: rgba(124, 155, 255, .06);
-  --why-line: rgba(124, 155, 255, .22);
-  --bar: linear-gradient(90deg, #7C9BFF, #E8C872);
+  /* the names the old screens still use; each goes when its last screen is replaced */
+  --bg: var(--paper);
+  --s1: var(--paper);
+  --s2: var(--fill);
+  --s3: var(--fill);
+  --fg: var(--ink);
+  --fg-soft: var(--ink);
+  --fg-body: var(--ink);
+  --faint: var(--muted);
+  --line: var(--rule);
+  --line2: var(--muted);
+  --line3: var(--ink);
+  --edge: var(--rule);
+  --hl: var(--sign);
+  --hl-ink: var(--on-sign);
+  --hl-soft: var(--fill);
+  --ok-bg: var(--fill);
+  --ok-line: var(--ok);
+  --no-bg: var(--fill);
+  --no-line: var(--no);
+  --need: var(--you);
+  --need-line: var(--you);
+  --blue-soft: var(--fill);
+  --waking-blue: var(--you);
+  --asleep: var(--muted);
+  --tint-ghost: var(--fill);
+  --tint-why: var(--fill);
+  --why-line: var(--rule);
+  --meter-track: var(--rule);
+  --spin-track: var(--rule);
+  --ring-fill: var(--sign);
+  --bar: var(--ink);
 
   /* type */
-  --serif: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, 'Times New Roman', serif;
-  --sans: Inter, 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --din: 'Road Sign', 'DIN Alternate', 'Road Sign Fallback', sans-serif;
+  --sans: Atkinson, 'Atkinson Fallback', 'Segoe UI', system-ui, sans-serif;
   --fs-12: 12px;
   --fs-13: 13px;
   --fs-14: 14px;
   --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-17: 17px;
   --fs-18: 18px;
+  --fs-19: 19px;
+  --fs-21: 21px;
+  --fs-22: 22px;
   --fs-24: 24px;
+  --fs-25: 25px;
   --fs-26: 26px;
   --fs-30: 30px;
-  --fs-34: 34px;
   --fs-56: 56px;
-  --fs-display: clamp(44px, 5.4vw, 72px);
-  --fs-wordmark: clamp(64px, 13vw, 190px);
+  --fs-display: clamp(34px, 3.9vw, 54px);
+  --fs-h2: clamp(27px, 2.7vw, 38px);
 
   /* space */
   --space-2: 2px;
@@ -97,6 +115,7 @@
   --space-18: 18px;
   --space-22: 22px;
   --space-24: 24px;
+  --space-26: 26px;
   --space-28: 28px;
   --space-32: 32px;
   --space-48: 48px;
@@ -105,13 +124,13 @@
   /* size */
   --hairline: 1px;
   --ring: 2px;
+  --focus-w: 3px;
   --ring-offset: 3px;
   --tap: 44px;
-  --logo: 30px;
-  --wrap: 1200px;
+  --logo: 34px;
+  --wrap: 1240px;
+  --gutter: 20px;
   --col-copy: 320px;
-  --col-nav: 140px;
-  --col-nav-wide: 160px;
   --col-note: 220px;
   --col-intro: 760px;
   --col-swatch: 200px;
@@ -119,11 +138,12 @@
   --col-type: 320px;
   --swatch-h: 88px;
   --stage-h: 72px;
-  --btn-h: 48px;
+  --btn-h: 54px;
+  --btn-sm-h: 46px;
+  --option-h: 50px;
+  --plank-w: 60px;
   --pill-h: 32px;
   --chip-h: 30px;
-  --chip-icon: 22px;
-  --hl-pad: 1px 3px;
   --meter-h: 26px;
   --meter-bar: 8px;
   --meter-bar-top: 9px;
@@ -131,14 +151,11 @@
   --meter-line-h: 22px;
   --col-meter-label: 140px;
   --col-meter-text: 130px;
-  --lift: -2px;
-  --press: 1px;
+  --press: 5px;
   --col-status: 380px;
-  --header-h: 76px; /* the header's rendered height (canvas hint-size); keeps the footer just below the fold */
+  --header-h: 68px;
+  --current-line: inset 0 -4px 0 currentColor; /* under the current screen in the header */
   --col-waking: 480px;
-  --glow-size: 520px;
-  --glow-left: -120px;
-  --glow-top: 60px;
   --beat-h: 48px;
   --beat-move: -100px;
   --step-col: 36px;
@@ -159,6 +176,7 @@
   --r-3: 3px;
   --r-4: 4px;
   --r-6: 6px;
+  --r-8: 8px;
   --r-10: 10px;
   --r-14: 14px;
   --r-pill: 999px;
@@ -166,7 +184,7 @@
   /* motion */
   --ease: cubic-bezier(.2, .7, .2, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
-  --t-fast: 160ms;
+  --t-press: 120ms;
   --t-ui: 240ms;
   --t-beat: 700ms;
   --t-none: 1ms;
@@ -185,7 +203,6 @@
   --t-scan: 2.4s;
   --t-toast: 3.2s;
   --t-drift: 6s;
-  --t-breathe: 7s;
   --t-beat-line: 1.6s;
   --t-marquee: 38s;
   --stagger-pop: 60ms;
@@ -196,7 +213,25 @@
   --move-slide: -14px;
   --move-toast-in: 12px;
   --move-toast-out: 6px;
-  --move-arrow: 3px;
   --move-drift: 64px;
   --perspective: 600px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #091a22;
+    --ink: #eaf3f6;
+    --muted: #afc3cb;
+    --rule: #24414e;
+    --fill: #11303d;
+    --sky: #0d2733;
+    --on-sky: #eef7fa;
+    --on-sky-2: #c3d6dd;
+    --mark: #ffd21f;
+    --focus: #ffcb00;
+    --ok: #76e09b;
+    --no: #ffa193;
+    --you: #9cc0ff;
+    --uni: #bccad0;
+  }
 }

@@ -15,11 +15,17 @@ test('/design: every primitive is accessible, no overflow, 44 px targets', async
     document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
   )
 
-  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
-  expect(axe.violations).toEqual([])
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    await page.waitForFunction(() =>
+      document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
+    )
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    expect(axe.violations, colorScheme).toEqual([])
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  const small = await page.locator('a:not(.skip-link), button').evaluateAll((els) =>
-    els.filter((el) => el.getBoundingClientRect().height < 44).map((el) => el.textContent),
+  const small = await page.locator('a:not(.skip-link), button, select, input:not([type=radio]), .q-options label').evaluateAll((els) =>
+    els.filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 44).map((el) => el.textContent),
   )
   expect(small).toEqual([])
 
@@ -41,4 +47,17 @@ test('/design: Pause stops the demos; reduced motion shows still frames and keep
   expect(await page.locator('.m-spin').evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
   await page.getByRole('button', { name: 'Primary action' }).click()
   await expect(page.locator('.toast')).toHaveCSS('opacity', '1')
+})
+
+test('/design: high contrast mode still shows buttons, the chosen answer and the answer sheet', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/design')
+  const border = (el: Element) => getComputedStyle(el).borderTopWidth
+  expect(await page.getByRole('button', { name: 'Primary action' }).evaluate(border)).toBe('2px')
+  expect(await page.locator('.sheet').evaluate(border)).toBe('2px')
+
+  const fill = (el: Element) => getComputedStyle(el.nextElementSibling!).backgroundColor
+  const [taken, none] = [page.getByRole('radio', { name: 'I took it' }), page.getByRole('radio', { name: 'I have none' })]
+  await taken.check()
+  expect(await taken.evaluate(fill)).not.toBe(await none.evaluate(fill))
 })

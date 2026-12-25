@@ -30,6 +30,11 @@ describe('Button', () => {
     expect(a.className).toBe('btn btn-ghost btn-sm')
   })
 
+  it('has an underlined look, for links and for buttons', () => {
+    render(<Button variant="link">Clear answer</Button>)
+    expect(screen.getByRole('button', { name: 'Clear answer' }).className).toBe('btn-link')
+  })
+
   it('passes clicks, type and disabled through', () => {
     const onClick = vi.fn()
     render(
@@ -49,7 +54,7 @@ describe('Button', () => {
 })
 
 describe('Card, Pill, Eyebrow', () => {
-  it('render the element asked for with the canvas classes', () => {
+  it('render the element asked for with its class', () => {
     render(
       <>
         <Card as="article" hover aria-label="A card">
@@ -66,17 +71,17 @@ describe('Card, Pill, Eyebrow', () => {
 })
 
 describe('StatusChip', () => {
-  it.each<[Status, string, string, string]>([
-    ['meets', 'Meets', '✓', 'st st-ok m-pop'],
-    ['does_not_meet', 'Does not meet', '×', 'st st-no m-pop'],
-    ['need_details', 'We need your details', '?', 'st st-need m-pop'],
-    ['university_decides', 'University decides', 'U', 'st st-uni m-pop'],
-  ])('%s shows a word, a hidden icon and its colour together', (status, word, icon, cls) => {
+  it.each<[Status, string, string]>([
+    ['meets', 'Meets', 'st st-meets m-pop'],
+    ['does_not_meet', 'Does not meet', 'st st-not_met m-pop'],
+    ['need_details', 'We need your details', 'st st-you m-pop'],
+    ['university_decides', 'University decides', 'st st-others m-pop'],
+  ])('%s shows a word, a hidden icon and its colour together', (status, word, cls) => {
     const { container } = render(<StatusChip status={status} />)
     const chip = container.firstElementChild!
     expect(chip.className).toBe(cls)
-    expect(chip.textContent).toBe(icon + word)
-    expect(chip.querySelector('i')!.getAttribute('aria-hidden')).toBe('true')
+    expect(chip.textContent).toBe(word)
+    expect(chip.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
   })
 
   it('pops once per verdict: a re-render keeps the node, a new verdict replaces it', () => {

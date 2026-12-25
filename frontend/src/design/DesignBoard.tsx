@@ -1,30 +1,33 @@
-// Dev-only /design: mirrors the canvas "Design system and motion" board with the real primitives and tokens.
+// Dev-only /design: every shared part with the real tokens, so axe and the eye can check them in one place.
 // App mounts it only when import.meta.env.DEV, so it is not in the production bundle or route list.
 import { useEffect, useState, type CSSProperties } from 'react'
+import { Plank, type Kind } from '../ui/icons'
+import { AnswerSheet, Choices, Field, LinkRow } from '../ui/parts'
 import { Button, Card, Eyebrow, Meter, Pill, QuoteHighlight, StatusChip, type Status } from '../ui/primitives'
 import { Toast, useToast } from '../ui/Toast'
 import { PauseButton, useLoop, usePause } from './motion'
 import './design-board.css'
 
-// [token, name, use, sample text token, contrast note]; the value shown is read from tokens.css at runtime
+// [token, name, use, sample text token]; the value shown is read from tokens.css at runtime, contrast is in tokens.test.ts
 const SWATCHES = [
-  ['--bg', 'Ink', 'Page background', '--fg', '17.9 : 1 text'],
-  ['--s1', 'Surface', 'Cards and panels', '--fg', ''],
-  ['--fg', 'Text', 'Headings and body', '--bg', '17.9 : 1'],
-  ['--muted', 'Muted', 'Secondary text', '--bg', '9.0 : 1 on ink'],
-  ['--faint', 'Faint', 'Captions, the faintest text', '--bg', '5.6 : 1 on surface'],
-  ['--hl', 'Highlight', 'Official sentence, main action', '--hl-ink', '13.5 : 1 with ink text'],
-  ['--blue', 'Glow blue', 'Background light only', '--bg', '6.7 : 1'],
-  ['--ok', 'Meets', 'Status', '--bg', '10.7 : 1'],
-  ['--no', 'Does not meet', 'Status', '--bg', '8.2 : 1'],
-  ['--uni', 'University decides', 'Status', '--bg', '9.0 : 1'],
+  ['--paper', 'Paper', 'Page background', '--ink'],
+  ['--fill', 'Fill', 'A second area', '--ink'],
+  ['--ink', 'Ink', 'Text', '--paper'],
+  ['--muted', 'Muted', 'Secondary text, outlines', '--paper'],
+  ['--sky', 'Sky', 'Header, footer, scene', '--on-sky'],
+  ['--sign', 'Sign', 'The main action', '--on-sign'],
+  ['--mark', 'Mark', 'A sentence from an official page', '--on-mark'],
+  ['--ok', 'Meets', 'Status', '--paper'],
+  ['--no', 'Does not meet', 'Status', '--paper'],
+  ['--you', 'You can answer', 'Status', '--paper'],
+  ['--uni', 'University decides', 'Status', '--paper'],
 ] as const
 
-const RESULTS: [Status, string, string, string][] = [
-  ['meets', 'You meet this requirement.', 'meets', '10.7 : 1'],
-  ['does_not_meet', 'Below the minimum, by the margin shown.', 'does_not_meet', '8.2 : 1'],
-  ['need_details', 'One missing fact. Add it and check again.', 'unknown (missing input)', '13.3 : 1'],
-  ['university_decides', 'No published rule to compute.', 'unknown (judgement) / not_published', '9.0 : 1'],
+const RESULTS: [Kind, Status, string, string][] = [
+  ['meets', 'meets', 'You meet this requirement.', 'meets'],
+  ['not_met', 'does_not_meet', 'Below the minimum, by the margin shown.', 'does_not_meet'],
+  ['you', 'need_details', 'One missing fact. Add it and check again.', 'unknown (missing input)'],
+  ['others', 'university_decides', 'No published rule to compute.', 'unknown (judgement) / not_published'],
 ]
 
 const box = (w: string, h: string, bg: string, radius = 'var(--r-6)'): CSSProperties => ({
@@ -37,16 +40,16 @@ const box = (w: string, h: string, bg: string, radius = 'var(--r-6)'): CSSProper
 
 // [name, timing, what it shows, class, demo style]; "hl" is the highlighter itself
 const MOTIONS: [string, string, string, string, CSSProperties | null][] = [
-  ['Rise', '700 ms', 'A new section or row arrives.', 'm-rise', box('120px', '28px', '--fg')],
+  ['Rise', '700 ms', 'A new section or row arrives.', 'm-rise', box('120px', '28px', '--ink')],
   ['Pop', '500 ms', 'A result is decided (a status chip lands).', 'm-pop', box('36px', '36px', '--ok', '50%')],
   ['Bar to the line', '900 ms', 'Your value grows towards the university’s minimum.', 'm-grow-x', box('180px', '10px', '--no')],
   ['Highlighter sweep', '900 ms', 'This sentence came from an official page.', 'hl', null],
   ['Working', 'loops while busy', 'A real server step is running.', 'm-spin', {
-    ...box('22px', '22px', '--bg', '50%'),
+    ...box('22px', '22px', '--paper', '50%'),
     border: 'var(--ring) solid var(--spin-track)',
-    borderTopColor: 'var(--hl)',
+    borderTopColor: 'var(--ink)',
   }],
-  ['Pulse', '1.6 s, loops', 'The server is waking; stops when ready.', 'm-ring', box('28px', '28px', '--ring-fill', '50%')],
+  ['Pulse', '1.6 s, loops', 'The server is waking; stops when ready.', 'm-ring', box('28px', '28px', '--sign', '50%')],
   ['Slide in', '450 ms', 'A source is read, a step completes.', 'm-slide', box('150px', '28px', '--blue')],
   ['Fade', '700 ms', 'A panel swaps for the next one.', 'm-fade', box('120px', '28px', '--muted')],
 ]
@@ -56,6 +59,8 @@ export default function DesignBoard() {
   const [round, setRound] = useState(0)
   const [paused, togglePause] = usePause()
   const { toast, show } = useToast()
+  const [country, setCountry] = useState('')
+  const [gre, setGre] = useState('')
   // explanatory demos replay every 3.2 s (remounting restarts the CSS animation); none with reduced motion or paused
   useLoop(() => setRound((r) => r + 1), 3200, paused)
 
@@ -69,22 +74,21 @@ export default function DesignBoard() {
   return (
     <div className="board">
       <div className="board-intro">
-        <Eyebrow>v3 · dark reading room</Eyebrow>
-        <h1 id="screen-title" className="serif board-title">
+        <Eyebrow>Day and night follow the system setting</Eyebrow>
+        <h1 id="screen-title">
           The system behind every screen.
         </h1>
         <p className="board-lead">
-          One accent with one meaning: the highlight marks a sentence from an official page, and the main action.
-          Everything else stays quiet so the evidence stands out.
+          Yellow has two meanings: a sign you can press, and a sentence from an official page.
         </p>
       </div>
 
       <section aria-labelledby="col" className="board-section">
-        <h2 id="col" className="serif board-h2">
-          Colour, with measured contrast
+        <h2 id="col">
+          Colour
         </h2>
         <div className="board-grid board-grid-200">
-          {SWATCHES.map(([token, name, use, ink, note]) => (
+          {SWATCHES.map(([token, name, use, ink]) => (
             <Card key={token} className="swatch">
               <div className="swatch-chip" style={{ background: `var(${token})` }}>
                 <span className="serif swatch-sample" style={{ color: `var(${ink})` }}>
@@ -95,7 +99,6 @@ export default function DesignBoard() {
                 <strong>{name}</strong>
                 <span className="mono board-caption">
                   {values[token]}
-                  {note && ` · ${note}`}
                 </span>
                 <span className="board-note">{use}</span>
               </div>
@@ -105,33 +108,26 @@ export default function DesignBoard() {
       </section>
 
       <Card as="section" aria-labelledby="typ" className="board-panel">
-        <h2 id="typ" className="serif board-h2">
+        <h2 id="typ">
           Type
         </h2>
         <div className="board-grid board-grid-320">
           <div className="board-stack">
-            <Eyebrow>Display · Instrument Serif</Eyebrow>
+            <Eyebrow>Headings and signs: Road Sign</Eyebrow>
             <span className="serif type-display">Can you apply?</span>
-            <span className="board-caption">Headlines and big numbers. Italic for the second voice.</span>
           </div>
           <div className="board-stack">
-            <Eyebrow>Interface · Inter</Eyebrow>
+            <Eyebrow>Everything else: Atkinson Hyperlegible Next</Eyebrow>
             <span className="type-body">
               Add your degree, grades and test scores. One idea per sentence, about 20 words at most.
             </span>
-            <span className="board-caption">Body 16–19 px, labels 13–15 px.</span>
-          </div>
-          <div className="board-stack">
-            <Eyebrow>Evidence · JetBrains Mono</Eyebrow>
-            <span className="mono type-mono">IELTS ≥ 7.0 · 31 May 2027 · 0.801</span>
-            <span className="board-caption">Rules, dates, sources and scores.</span>
           </div>
         </div>
       </Card>
 
       <section aria-labelledby="st" className="board-section">
-        <h2 id="st" className="serif board-h2">
-          Four results: icon, word and colour together
+        <h2 id="st">
+          Four results: plank, icon, word and colour together
         </h2>
         <Card>
           <table className="board-table">
@@ -140,30 +136,28 @@ export default function DesignBoard() {
                 <th scope="col">Shown</th>
                 <th scope="col">What it means for you</th>
                 <th scope="col">Engine value</th>
-                <th scope="col">Contrast</th>
               </tr>
             </thead>
             <tbody>
-              {RESULTS.map(([status, meaning, engine, contrast]) => (
+              {RESULTS.map(([kind, status, meaning, engine]) => (
                 <tr key={status}>
                   <td>
-                    <StatusChip status={status} />
+                    <span className="board-row">
+                      <Plank kind={kind} />
+                      <StatusChip status={status} />
+                    </span>
                   </td>
                   <td>{meaning}</td>
                   <td className="mono">{engine}</td>
-                  <td className="mono">{contrast}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </Card>
-        <p className="board-caption">
-          “We need your details” is the only dashed outline, so it reads apart from the others even without colour.
-        </p>
       </section>
 
       <Card as="section" aria-labelledby="btn" className="board-panel">
-        <h2 id="btn" className="serif board-h2">
+        <h2 id="btn">
           Controls
         </h2>
         <div className="board-row">
@@ -172,17 +166,47 @@ export default function DesignBoard() {
             Secondary
           </Button>
           <Button variant="ghost" small onClick={demoToast}>
-            Small, 44 px tall
+            Small
           </Button>
+          <Button variant="link" onClick={demoToast}>
+            Underlined
+          </Button>
+          <Button disabled>Not now</Button>
           <Pill>Pill label</Pill>
         </div>
         <p className="board-caption">
-          Every target is at least 44 px. Keyboard focus is a 2 px outline with 3 px offset. Pressing sinks by 1 px.
+          Every target is at least 44 px. A button goes down when pressed.
         </p>
       </Card>
 
+      <Card as="section" aria-labelledby="qu" className="board-panel">
+        <h2 id="qu">Questions: open, answered, wrong</h2>
+        <Field id="demo-country" label="Country of your degree" answered={country !== ''} hint="It decides which rules apply to you.">
+          {(input) => (
+            <select {...input} value={country} onChange={(e) => setCountry(e.target.value)}>
+              <option value="">Choose your country</option>
+              <option>India</option>
+            </select>
+          )}
+        </Field>
+        <Field id="demo-grade" label="Your grade" answered error="Enter a number, like 8.1, or leave it empty.">
+          {(input) => <input {...input} defaultValue="eight" />}
+        </Field>
+        <Choices id="demo-gre" label="GRE General Test" options={[['taken', 'I took it'], ['none', 'I have none']]} value={gre} onChange={setGre} />
+      </Card>
+
+      <section aria-labelledby="an" className="board-section">
+        <h2 id="an">Answer sheet</h2>
+        <AnswerSheet
+          question="Do I need APS for TUM?"
+          sources={<LinkRow links={[{ url: 'https://www.tum.de/en/', text: 'Technical University of Munich' }, { url: 'https://not-in-the-registry.example/', text: 'An address we do not know' }]} />}
+        >
+          <p>A made-up answer that shows the three areas.</p>
+        </AnswerSheet>
+      </section>
+
       <Card as="section" aria-labelledby="ev" className="board-panel">
-        <h2 id="ev" className="serif board-h2">
+        <h2 id="ev">
           Evidence
         </h2>
         <blockquote className="board-quote">
@@ -197,7 +221,7 @@ export default function DesignBoard() {
 
       <section aria-labelledby="mo" className={`board-section${paused ? ' is-paused' : ''}`}>
         <div className="board-row board-row-between">
-          <h2 id="mo" className="serif board-h2">
+          <h2 id="mo">
             Motion: every movement shows something real
           </h2>
           <PauseButton paused={paused} onToggle={togglePause} />
@@ -221,7 +245,7 @@ export default function DesignBoard() {
           ))}
         </div>
         <ul className="board-rules">
-          <li>Only transform and opacity move (plus the highlight’s width and a drawn stroke); one easing curve.</li>
+          <li>Only transform and opacity move (plus the highlight’s width and a drawn stroke).</li>
           <li>UI changes take 160–240 ms; explainer beats 600–900 ms.</li>
           <li>Explanatory loops run while the page is open and have a Pause control. No replay buttons anywhere.</li>
           <li>With reduced motion turned on, every sequence shows its final frame and nothing loops.</li>

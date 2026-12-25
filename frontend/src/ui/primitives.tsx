@@ -1,18 +1,20 @@
-// The canvas primitives (board "Design system and motion"). Screens compose these; styles are in ui.css.
+// The small shared parts. Screens compose these; styles are in ui.css.
 import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router'
+import { Icon, type Kind } from './icons'
 import './ui.css'
 
-type Look = { variant?: 'primary' | 'ghost'; small?: boolean }
+type Look = { variant?: 'primary' | 'ghost' | 'link'; small?: boolean }
 type ButtonProps = Look &
   (
     | ({ to: string } & Omit<LinkProps, 'to' | 'className'>)
     | ({ to?: undefined } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'>)
   )
 
-/** The main action (primary, yellow) or a quiet one (ghost). With `to` it is a router link that looks the same. */
+/** The main action (primary, a yellow town sign), a second one (ghost) or an underlined one (link). With `to` it is a
+ * router link that looks the same. */
 export function Button(props: ButtonProps) {
-  const className = `btn ${props.variant === 'ghost' ? 'btn-ghost' : 'btn-hl'}${props.small ? ' btn-sm' : ''}`
+  const className = props.variant === 'link' ? 'btn-link' : `btn ${props.variant === 'ghost' ? 'btn-ghost' : 'btn-hl'}${props.small ? ' btn-sm' : ''}`
   if (props.to !== undefined) {
     const { variant: _v, small: _s, ...link } = props
     return <Link className={className} {...link} />
@@ -34,21 +36,21 @@ export const Eyebrow = ({ children }: { children: ReactNode }) => <span classNam
 /** The four results the UI shows. Mapping engine values onto these is the report's job (D6, G14). */
 export type Status = 'meets' | 'does_not_meet' | 'need_details' | 'university_decides'
 
-const STATUS: Record<Status, [cls: string, icon: string, word: string]> = {
-  meets: ['st-ok', '✓', 'Meets'],
-  does_not_meet: ['st-no', '×', 'Does not meet'],
-  need_details: ['st-need', '?', 'We need your details'],
-  university_decides: ['st-uni', 'U', 'University decides'],
+const STATUS: Record<Status, [kind: Kind, word: string]> = {
+  meets: ['meets', 'Meets'],
+  does_not_meet: ['not_met', 'Does not meet'],
+  need_details: ['you', 'We need your details'],
+  university_decides: ['others', 'University decides'],
 }
 
 /** Icon, word and colour together, never colour alone. Keyed by status, so it pops once per verdict, not per render.
  * `label` replaces the word where the report names the row more precisely ("Window closed", "The embassy decides");
  * `still` drops the pop where the chip was not brought by the student's action (a report restored on reload). */
 export function StatusChip({ status, label, still = false }: { status: Status; label?: string; still?: boolean }) {
-  const [cls, icon, word] = STATUS[status]
+  const [kind, word] = STATUS[status]
   return (
-    <span key={status} className={`st ${cls}${still ? '' : ' m-pop'}`}>
-      <i aria-hidden="true">{icon}</i>
+    <span key={status} className={`st st-${kind}${still ? '' : ' m-pop'}`}>
+      <Icon name={kind} />
       {label ?? word}
     </span>
   )

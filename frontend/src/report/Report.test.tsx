@@ -91,7 +91,7 @@ describe('Report', () => {
     show(only(TUM))
     const admitted = screen.getByRole('region', { name: 'To be admitted' })
     expect((admitted).textContent).toContain('Needs information or review')
-    const labels = within(admitted).getAllByRole('article').map((a) => within(a).getByTestId('chip').textContent!.slice(1)) // without the icon
+    const labels = within(admitted).getAllByRole('article').map((a) => within(a).getByTestId('chip').textContent)
     expect(labels).toEqual(['Needs your info', 'The university decides', 'The university decides', 'Meets'])
     expect((screen.getByRole('region', { name: 'To apply' })).textContent).toContain('Items still needed')
     expect((screen.getByRole('region', { name: 'Money for the visa' })).textContent).toContain('Needs your info')
