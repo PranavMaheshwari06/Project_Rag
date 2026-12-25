@@ -19,7 +19,7 @@ PY="${PY:-python}"
   tests/test_prod_*.py tests/test_coverage.py tests/test_conversation.py tests/test_verdict_guard.py tests/test_model_load.py \
   tests/test_parse_eval.py tests/test_api_programmes.py tests/test_api_next_steps.py tests/test_openapi.py \
   tests/test_api_contract.py tests/test_chat_transcripts.py tests/test_ui_results.py tests/test_ui_demo.py \
-  tests/test_ui_hosts.py tests/test_ui_sources.py tests/test_ui_countries.py tests/test_ui_privacy.py \
+  tests/test_ui_answers.py tests/test_ui_hosts.py tests/test_ui_sources.py tests/test_ui_countries.py tests/test_ui_privacy.py \
   tests/test_crawler.py tests/test_cleaner.py tests/test_registry.py
 
 "$PY" scripts/validate_rule_inventory.py

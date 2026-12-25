@@ -44,6 +44,8 @@
 /* fills the screen below the header: content that arrives late (the 800 ms server check, a lazy screen) moves only
    the footer, which starts below the fold, so nothing visible shifts */
 .site-main { display: block; min-height: calc(100svh - var(--header-h)); max-width: var(--wrap); margin: 0 auto; padding: var(--space-48) var(--gutter); }
+/* the home page has bands across the whole width */
+.site-main:has(> .home) { max-width: none; padding: 0; }
 .site-main:focus { outline: none; }
 
 /* shown on the report; its link gets a full tap height inside the line */

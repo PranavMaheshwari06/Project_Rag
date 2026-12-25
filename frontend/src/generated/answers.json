@@ -1,0 +1,56 @@
+[
+  {
+    "question": "aps fee india for graduates, is it refundable",
+    "text": "No, the APS fee is not refundable. The APS processing/procedure fee for graduates (students with a Bachelor / Master degree) is 18,000 INR [3], [4] and is non-refundable once paid, regardless of the outcome of the verification procedure [1], [2], [3], [4].",
+    "citations": [
+      {
+        "marker": 1,
+        "url": "https://aps-india.de/",
+        "title": "Academic Evaluation Center",
+        "section": "Contact APS India"
+      },
+      {
+        "marker": 2,
+        "url": "https://aps-india.de/faqs/",
+        "title": "FAQs – Academic Evaluation Center",
+        "section": "How do I know which APS procedure applies to me?"
+      },
+      {
+        "marker": 3,
+        "url": "https://aps-india.de/wp-content/uploads/2026/06/Leaflet_BA_Graduates_English_dMAT_June2026.pdf",
+        "title": "APS India leaflet for graduates (valid as of June 2026)",
+        "section": "APS India leaflet for graduates (valid as of June 2026)"
+      },
+      {
+        "marker": 4,
+        "url": "https://aps-india.de/wp-content/uploads/2026/06/Leaflet_BA_Graduates_English_dMAT_June2026.pdf",
+        "title": "APS India leaflet for graduates (valid as of June 2026)",
+        "section": "APS India leaflet for graduates (valid as of June 2026)"
+      }
+    ]
+  },
+  {
+    "question": "does RWTH data science take the general training IELTS?",
+    "text": "No. For the Data Science master's programme at RWTH Aachen University, an IELTS test must be the academic IELTS test, not the general IELTS test [1].",
+    "citations": [
+      {
+        "marker": 1,
+        "url": "https://sc.informatik.rwth-aachen.de/en/studium/master/master-data-science/application-for-admission/",
+        "title": "Application for Admission – Data Science – Studiencenter Informatik",
+        "section": "Table of Contents"
+      }
+    ]
+  },
+  {
+    "question": "my visa got rejected, how do I get the money out of my blocked account?",
+    "text": "To get your money out of your blocked account after a visa rejection, you must close the account by having the blocking notice lifted [1]:\n\n* To close the account, the blocking notice must be lifted with the agreement of the account beneficiary (the mission abroad or the foreigners authority) [1]. \n* If your visa application was rejected, the **rejection notice is sufficient** to lift the blocking notice [1].",
+    "citations": [
+      {
+        "marker": 1,
+        "url": "https://www.auswaertiges-amt.de/en/sperrkonto-388600",
+        "title": "Opening and closing a blocked bank account (Sperrkonto) - Federal Foreign Office",
+        "section": "How do I close a blocked account?"
+      }
+    ]
+  }
+]

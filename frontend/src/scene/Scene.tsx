@@ -12,6 +12,18 @@ const TURN = 0.3
 const DARK = '(prefers-color-scheme: dark)'
 const NARROW = '(max-width: 700px)'
 
+export type Stage = 'waiting' | 'on' | 'off'
+
+/** The same view as a photo of the model, day or night, wide or tall. Its bridges are made up. */
+export const StillPicture = () => (
+  <picture aria-hidden="true">
+    <source media={`${DARK} and ${NARROW}`} srcSet="/scene/night-tall.webp" />
+    <source media={DARK} srcSet="/scene/night-wide.webp" />
+    <source media={NARROW} srcSet="/scene/day-tall.webp" />
+    <img src="/scene/day-wide.webp" alt="" onLoad={() => performance.mark('scene-picture')} />
+  </picture>
+)
+
 export interface SceneProps {
   bridges: readonly Bridge[]
   /** slug of the chosen bridge; without it the student visits every bridge */
@@ -20,13 +32,15 @@ export interface SceneProps {
   plank?: string
   view?: ViewName
   onPick?: (slug: string, plank?: string) => void
+  /** 'off': the 3D cannot run here, so the page need not keep room for it */
+  onStage?: (stage: Stage) => void
 }
 
-export default function Scene({ bridges, selected, plank, view = 'home', onPick }: SceneProps) {
+export default function Scene({ bridges, selected, plank, view = 'home', onPick, onStage }: SceneProps) {
   const host = useRef<HTMLDivElement>(null)
   const world = useRef<World | null>(null)
   const giveUp = useRef<(reason: unknown) => void>(() => {})
-  const [stage, setStage] = useState<'waiting' | 'on' | 'off'>('waiting')
+  const [stage, setStage] = useState<Stage>('waiting')
   const night = useMedia(DARK), still = useReducedMotion()
   const next: State = { bridges, selected, plank, view, night, still, onPick }
   const state = useRef(next) // the 3D is built later and starts from the newest one
@@ -89,17 +103,12 @@ export default function Scene({ bridges, selected, plank, view = 'home', onPick 
     }
   }, [bridges, selected, plank, view, night, still, onPick])
 
+  useEffect(() => onStage?.(stage), [stage, onStage])
+
   return (
     <div className="scene" data-stage={stage} ref={host}>
       {/* the still picture shows made-up bridges, so it never stands in for a visitor's own */}
-      {view === 'home' && (
-        <picture aria-hidden="true">
-          <source media={`${DARK} and ${NARROW}`} srcSet="/scene/night-tall.webp" />
-          <source media={DARK} srcSet="/scene/night-wide.webp" />
-          <source media={NARROW} srcSet="/scene/day-tall.webp" />
-          <img src="/scene/day-wide.webp" alt="" onLoad={() => performance.mark('scene-picture')} />
-        </picture>
-      )}
+      {view === 'home' && <StillPicture />}
       {view !== 'home' && stage !== 'on' && (
         <p className="scene-note">
           {stage === 'waiting' ? 'Building the model…' : 'The 3D model cannot run here. Everything else works without it.'}

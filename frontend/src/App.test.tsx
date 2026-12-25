@@ -34,13 +34,13 @@ const current = () =>
 
 describe('routes', () => {
   it.each([
-    ['/', 'Home', 'MastersGapDE'],
+    ['/', 'Find the gaps before you apply', 'MastersGapDE'],
     ['/check', 'Am I eligible?', 'Check · MastersGapDE'],
     ['/ask', 'Ask about applying.', 'Ask · MastersGapDE'],
     // dropped screens lead home
-    ['/tracker', 'Home', 'MastersGapDE'],
-    ['/trust', 'Home', 'MastersGapDE'],
-    ['/technical', 'Home', 'MastersGapDE'],
+    ['/tracker', 'Find the gaps before you apply', 'MastersGapDE'],
+    ['/trust', 'Find the gaps before you apply', 'MastersGapDE'],
+    ['/technical', 'Find the gaps before you apply', 'MastersGapDE'],
     ['/nope', 'Page not found', 'Page not found · MastersGapDE'],
     ['/example', 'Example report', 'Example report · MastersGapDE'],
     ['/privacy', 'Privacy notice', 'Privacy · MastersGapDE'],
@@ -115,7 +115,7 @@ describe('header and footer', () => {
     expect(scrollTo).toHaveBeenCalledWith(0, 0)
     vi.mocked(scrollTo).mockClear()
     fireEvent.click(screen.getByRole('button', { name: 'test back' }))
-    expect((await within(main()).findByRole('heading', { level: 1 })).textContent).toBe('Home')
+    expect((await within(main()).findByRole('heading', { level: 1 })).textContent).toBe('Find the gaps before you apply')
     expect(scrollTo).not.toHaveBeenCalled()
   })
 

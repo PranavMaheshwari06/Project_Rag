@@ -39,3 +39,12 @@ def test_every_demo_programme_has_a_name():
     names = json.loads(render()["programmes.json"])
     assert set(REQUEST["targets"]) <= names.keys()
     assert all(n["university"] and n["programme"] for n in names.values())
+
+
+def test_the_home_page_example_is_the_missing_certificate_with_its_page():
+    proof = json.loads(render()["proof.json"])
+    report = json.loads(render()["india-cs.json"])["results"][0]["report"]
+    aps = next(c for c in report["criteria"] if c["rule_id"] == "aps")
+    assert aps["verdict"] == "does_not_meet"
+    assert (proof["label"], proof["quote"]) == (aps["label"], aps["citations"][0]["quote"])
+    assert proof["url"].startswith("https://www.cit.tum.de/")
