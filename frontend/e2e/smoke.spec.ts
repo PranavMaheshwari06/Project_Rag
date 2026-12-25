@@ -83,7 +83,8 @@ for (const route of ROUTES) {
     }
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-    const small = await page.locator('a:not(.skip-link), button').evaluateAll((els) =>
+    // the numbers in an answer stay small in the line; the area that can be tapped is their ::after
+    const small = await page.locator('a:not(.skip-link), button:not(.cite)').evaluateAll((els) =>
       els.filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 44).map((el) => el.textContent),
     )
     expect(small).toEqual([])
@@ -110,6 +111,58 @@ for (const gone of ['/tracker', '/trust', '/technical'])
     await page.goto(gone)
     await expect(page).toHaveURL('/')
   })
+
+test('Home works while the server sleeps, and a question typed there reaches Ask without being sent', async ({ page }) => {
+  await page.unrouteAll()
+  const calls: string[] = []
+  let ready = false
+  await page.route(`${API}/**`, (route) => {
+    calls.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`)
+    return ready && route.request().url().endsWith('/ready')
+      ? route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ready: true, stage: 'ready' }) })
+      : route.abort()
+  })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find the gaps before you apply')
+  await page.getByRole('button', { name: 'Does RWTH data science take the general training IELTS?' }).click()
+  await expect(page.locator('.sheet-body')).toContainText('academic IELTS')
+  const cite = page.getByRole('button', { name: 'Source 1' })
+  expect(await cite.evaluate((el) => parseFloat(getComputedStyle(el, '::after').height))).toBeGreaterThanOrEqual(44)
+  await cite.click()
+  await expect(page.locator('.sources [aria-current="true"]')).toBeFocused()
+  const out = await page.locator('a[href^="http"]').evaluateAll((els) => els.map((el) => [el.getAttribute('rel'), el.getAttribute('target')].join()))
+  expect(out.length).toBeGreaterThan(0)
+  expect(new Set(out)).toEqual(new Set(['noopener noreferrer,_blank']))
+  const box = page.getByLabel('Your question')
+  await box.fill('Is my zebra diploma enough?')
+  await page.getByRole('heading', { name: 'How well it works' }).scrollIntoViewIfNeeded()
+  expect(calls).toEqual([])
+
+  ready = true
+  await box.press('Enter')
+  await expect(page).toHaveURL('/ask')
+  await expect(page.getByLabel('Your question')).toHaveValue('Is my zebra diploma enough?')
+  await expect(page.getByLabel('Your question')).toBeFocused()
+  expect(calls.filter((c) => c.startsWith('POST'))).toEqual([])
+  const kept = await page.evaluate(() => JSON.stringify([history.state, { ...localStorage }, { ...sessionStorage }, document.title]))
+  expect(kept).not.toContain('zebra')
+})
+
+test('Home leads to Check with the programmes of a university chosen', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: /^TUM/ }).click()
+  await expect(page).toHaveURL(/\/check\?programme=tum-.*&programme=tum-/)
+  await expect(page.getByRole('button', { name: 'Remove Technical University of Munich M.Sc. Informatics' })).toBeVisible()
+})
+
+test('Home without 3D: the still picture stays and the four steps need no scene', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.scene')).toHaveAttribute('data-stage', 'off')
+  await expect(page.locator('.home-path-scene')).toHaveCount(0)
+  await page.getByRole('heading', { name: 'How you reach the gate' }).scrollIntoViewIfNeeded()
+  await expect(page.getByText('You meet every requirement we can check.')).toBeVisible()
+  await expect(page.locator('.home-hero picture img')).toHaveCount(1)
+})
 
 test('the first scripts do not contain the 3D library', async ({ page, request }) => {
   await page.goto('/')

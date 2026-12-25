@@ -117,3 +117,24 @@ test('a click on a bridge chooses it, a drag does not, a lost graphics context b
   await expect(page.locator('.scene')).toHaveAttribute('data-stage', 'off')
   await expect(page.locator('.scene img')).toHaveCSS('opacity', '1')
 })
+
+test('Home: one scene moves between the first picture and the four steps, without collecting anything', async ({ page }) => {
+  await page.goto('/')
+  await running(page)
+  await keep(page)
+  const steps = page.locator('.home-path-scene'), hero = page.locator('.home-hero-scene')
+  const counts: { geometries: number; textures: number }[] = []
+  for (let i = 0; i < 4; i++) {
+    await steps.scrollIntoViewIfNeeded()
+    await expect(steps.locator('canvas')).toHaveCount(1)
+    await expect(hero.locator('picture')).toHaveCount(1)
+    await page.waitForTimeout(1200)
+    await page.evaluate(() => scrollTo(0, 0))
+    await expect(hero.locator('canvas')).toHaveCount(1)
+    await page.waitForTimeout(1500)
+    counts.push((await memory(page))[0])
+  }
+  expect(counts[3]).toEqual(counts[1])
+  await expect(page.locator('.scene')).toHaveAttribute('data-stage', 'on')
+  expect(await page.evaluate(() => Math.max(...(window as unknown as Kept).long))).toBeLessThan(1000)
+})

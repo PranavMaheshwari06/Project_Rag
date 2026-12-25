@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router'
+import Home from './home/Home'
 import Footer from './shell/Footer'
 import Header from './shell/Header'
 import './shell/shell.css'
@@ -17,10 +18,10 @@ const Privacy = lazy(() => import('./privacy/Privacy'))
 // dev-only design board; `import.meta.env.DEV` is false in a build, so the chunk and route are left out
 const DesignBoard = import.meta.env.DEV ? lazy(() => import('./design/DesignBoard')) : null
 
-function Screen({ heading, home = false }: { heading: string; home?: boolean }) {
+function Screen({ heading }: { heading: string }) {
   useEffect(() => {
-    document.title = home ? 'MastersGapDE' : `${heading} · MastersGapDE`
-  }, [heading, home])
+    document.title = `${heading} · MastersGapDE`
+  }, [heading])
   return (
     <h1 id="screen-title">{heading}</h1>
   )
@@ -50,8 +51,7 @@ export default function App() {
       <Header />
       <main id="main" ref={main} tabIndex={-1} aria-labelledby="screen-title" className="site-main">
         <Routes>
-          {/* a placeholder until the home page is built */}
-          <Route path="/" element={<Screen heading="Home" home />} />
+          <Route path="/" element={<Home />} />
           {GONE.map((path) => (
             <Route key={path} path={path} element={<Navigate to="/" replace />} />
           ))}

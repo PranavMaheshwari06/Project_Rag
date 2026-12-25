@@ -4,6 +4,7 @@ import { StrictMode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Ask from './Ask'
+import { carried } from './draft'
 import { RESULT_KEY } from '../check/form'
 import demo from '../generated/demo/india-cs.json'
 import { STORAGE_KEY } from './turns'
@@ -749,5 +750,19 @@ describe('Ask: focus, announcements and an edited page', () => {
     fireEvent.click(consent())
     await act(async () => void fireEvent.click(sendNote()))
     expect(document.activeElement).toBe(within(turn('fee?')).getByText('Saved for 90 days. Reference: req_f'))
+  })
+})
+
+describe('a question typed on Home', () => {
+  it('waits in the box, focused and not sent, and is there only once', async () => {
+    carried.question = 'Do I need APS?'
+    show()
+    await act(async () => {})
+    expect(box().value).toBe('Do I need APS?')
+    expect(document.activeElement).toBe(box())
+    expect(fetchMock).not.toHaveBeenCalled()
+    cleanup()
+    show()
+    expect(box().value).toBe('')
   })
 })

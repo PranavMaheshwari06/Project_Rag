@@ -295,6 +295,7 @@ async function build(canvas: HTMLCanvasElement, first: State, hooks: Hooks, sign
     plank.holder.clear().add(mesh)
   }
   function setBridges(list: readonly Bridge[]) {
+    const lie = now.still || now.view === 'home' // the first picture shows laid planks, and text stands over it
     const old = new Map(rows.map((row) => [row.slug, row])), here = rows[walk.lane]?.slug
     rows = list.map((bridge, i) => {
       const toZ = (i - (list.length - 1) / 2) * GAP
@@ -311,14 +312,14 @@ async function build(canvas: HTMLCanvasElement, first: State, hooks: Hooks, sign
         const to = X0 + (k + 0.5) * row.w
         let plank = row.planks.get(id)
         gone.delete(id)
-        if (!plank) { // a new plank falls into its place
-          plank = { id, kind, index: k, x: to, to, y: now.still ? 0 : 5 + k * 0.55 + i * 0.7, vy: 0, lift: 0, holder: new T.Group() }
+        if (!plank) { // a new plank falls into its place, except on Home
+          plank = { id, kind, index: k, x: to, to, y: lie ? 0 : 5 + k * 0.55 + i * 0.7, vy: 0, lift: 0, holder: new T.Group() }
           row.planks.set(id, plank)
           row.group.add(plank.holder)
           lay(row, plank)
         } else if (plank.kind !== kind) {
           plank.kind = kind
-          if (!now.still) Object.assign(plank, { y: 3.4, vy: 0 })
+          if (!lie) Object.assign(plank, { y: 3.4, vy: 0 })
           lay(row, plank)
         }
         plank.to = to

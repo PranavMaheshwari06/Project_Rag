@@ -1,5 +1,6 @@
 // The real world.ts on a graphics card that accepts everything and draws nothing. Pictures are compared by eye on /design
 // and by e2e/scene.spec.ts on a machine with a graphics card.
+import { Object3D, Scene } from 'three'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Kind } from '../ui/icons'
 import { MAX_BRIDGES, MAX_PLANKS, SAMPLES } from './config'
@@ -82,6 +83,20 @@ async function drawing() {
   await vi.advanceTimersByTimeAsync(500)
   return draws - from
 }
+
+it.each([['home', false], ['lane', true]] as const)('new planks on the view "%s" fall into place: %s', async (view, fall) => {
+  const added = vi.spyOn(Object3D.prototype, 'add')
+  const { world } = await open(state([bridge('a', 'mm')], { view }))
+  world.update(state([bridge('b', 'mmm')], { view }))
+  let highest = -9
+  for (let i = 0; i < 20; i++) {
+    await vi.advanceTimersByTimeAsync(20)
+    const scene = added.mock.contexts.find((o) => o instanceof Scene && o.children.length > 5) as Scene
+    scene.traverse((o) => { if (o.userData.plank) highest = Math.max(highest, o.parent!.position.y) })
+  }
+  expect(highest).toBeGreaterThan(-1)
+  expect(highest > 1).toBe(fall)
+})
 
 describe('starting', () => {
   it('without fast WebGL 2 it says so, and logs nothing', async () => {

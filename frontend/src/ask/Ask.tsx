@@ -9,12 +9,12 @@ import { safeLink } from '../api/links'
 import { useCountdown } from '../api/useCountdown'
 import { Button, Card, Eyebrow, Pill } from '../ui/primitives'
 import Extras from './Extras'
+import { carried, MAX_QUERY } from './draft'
 import Feedback from './Feedback'
 import Quota from './Quota'
 import { apply, loadTurns, newTurn, progress, saveTurns, type Turn, type Used } from './turns'
 import './ask.css'
 
-const MAX_QUERY = 1000 // the API's limit (schemas/chat.py)
 // the server starts no model call after 120 s; past this the connection is dead, not slow
 const ANSWER_LIMIT_MS = 150_000
 const SUGGESTIONS = ['Do I need APS for TUM?', 'How much money goes in the blocked account?', 'How does TUM choose applicants for Informatics?']
@@ -27,7 +27,7 @@ export default function Ask() {
   const [turns, setTurns] = useState(loadTurns)
   const [stored, setStored] = useState(true)
   useEffect(() => setStored(saveTurns(turns)), [turns])
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(carried.question)
   // the details of the last check, read once: Check drops them on any edit, and it is another screen. The tick is
   // in memory only (D2): a reload, leaving the screen or a new conversation starts it off
   const [checked] = useState(loadChecked)
@@ -50,6 +50,10 @@ export default function Ask() {
 
   useEffect(() => {
     document.title = 'Ask · MastersGapDE'
+    if (!carried.question) return
+    carried.question = ''
+    // a question brought from Home: one Enter sends it. After the page change has moved focus to the content
+    queueMicrotask(() => input.current?.focus())
   }, [])
   // leaving the screen cancels the request; a model call already running finishes, no new one starts
   useEffect(() => () => inflight.current?.abort(), [])

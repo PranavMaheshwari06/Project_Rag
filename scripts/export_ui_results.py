@@ -1,4 +1,4 @@
-"""Write frontend/public/results.json: the measured numbers the UI shows, copied from the committed eval outputs so
+"""Write frontend/src/generated/results.json: the measured numbers the UI shows, copied from the committed eval outputs so
 none is typed by hand. Only the fields the screens use; each group names its source files; run dates are left out.
 tests/test_ui_results.py fails when the file is stale.
 
@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = "frontend/public/results.json"
+OUT = "frontend/src/generated/results.json"
 BENCHMARK = "frontend/public/benchmark.json"
 AUDIT = "data/audit/second_pass_audit.json"
 VERIFIED = "data/verified/*.json"

@@ -1,0 +1,164 @@
+/* The home page, from the design mock. */
+.home-row { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+.home-band { padding-block: var(--band); }
+.home-band.is-filled { background: var(--fill); }
+.home p { margin: 0; max-width: 64ch; }
+.home ul, .home ol, .home dl { margin: 0; padding: 0; list-style: none; }
+.home-row > .home-lead, .home-chat .home-lead { margin-top: var(--space-12); font-size: var(--fs-19); }
+.home-row > .home-lead { color: var(--muted); }
+.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16) var(--space-26); }
+
+/* first picture: the scene lies behind the text and can be reached around it */
+.home-hero { position: relative; height: var(--hero-h); min-height: var(--hero-min); background: var(--sky); color: var(--on-sky); }
+.home-hero .home-row { position: relative; z-index: 1; padding-top: clamp(var(--space-22), 3.4vw, var(--space-48)); pointer-events: none; }
+.home-hero .home-row > * { pointer-events: auto; width: fit-content; }
+.home-hero h1 { max-width: 14em; }
+.home-hero p { max-width: 52ch; margin: var(--space-18) 0 var(--space-26); font-size: var(--fs-19); color: var(--on-sky-2); }
+/* the link goes on a line of its own; on a low screen a tree can stand behind it */
+.home-hero .home-actions { max-width: 27em; }
+.home-hero .btn-link { margin-left: calc(-1 * var(--space-8)); padding-inline: var(--space-8); border-radius: var(--r-8); background: var(--sky); }
+.home-hero-scene { position: absolute; inset: 0; }
+.home-hero-scene > picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.home-scene { height: 100%; }
+
+.home-chat { display: grid; grid-template-columns: 1fr 1.05fr; gap: var(--space-32) var(--space-64); align-items: start; }
+.home-chat h3 { margin-top: var(--space-28); font-size: var(--fs-19); }
+.askbox { display: grid; grid-template-columns: 1fr auto; gap: var(--space-14); margin-top: var(--space-22); align-items: center; }
+.home-questions { border-top: var(--hairline) solid var(--rule); }
+.home .home-questions { margin-top: var(--space-8); }
+.home-questions button {
+  width: 100%;
+  min-height: var(--btn-h);
+  padding: var(--space-12) var(--space-14);
+  border: 0;
+  border-bottom: var(--hairline) solid var(--rule);
+  background: none;
+  color: inherit;
+  font: 600 var(--fs-17)/1.4 var(--sans);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: var(--ring-offset);
+  cursor: pointer;
+}
+.home-questions button:hover { background: var(--paper); }
+.home-questions button[aria-pressed='true'] { background: var(--paper); box-shadow: inset var(--space-4) 0 0 var(--ink); text-decoration: none; }
+
+.sheet-body li { position: relative; padding-left: var(--space-22); }
+.sheet-body li + li { margin-top: var(--space-8); }
+.sheet-body li::before { content: ''; position: absolute; left: var(--space-2); top: .68em; width: var(--space-8); height: var(--ring-offset); background: currentColor; }
+/* the number of a source; the area that can be tapped is larger than the sign */
+.cite {
+  position: relative;
+  min-width: var(--chip-h);
+  height: var(--chip-h);
+  margin: 0 var(--space-4);
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--r-6);
+  background: var(--mark);
+  color: var(--on-mark);
+  font: 700 var(--fs-17)/1 var(--din);
+  cursor: pointer;
+}
+.cite::after { content: ''; position: absolute; inset: calc((var(--chip-h) - var(--tap)) / 2); }
+.sources li { display: grid; grid-template-columns: var(--chip-h) 1fr; gap: var(--space-10); padding: var(--space-8) var(--space-6); border-radius: var(--r-6); }
+.sources b { padding-top: var(--space-8); font: 700 var(--fs-21)/1.3 var(--din); }
+.sources div > span { color: var(--muted); font-size: var(--fs-16); }
+.sources li[aria-current] { background: var(--mark); color: var(--on-mark); }
+.sources li[aria-current] div > span { color: inherit; }
+
+/* the four steps, beside the scene that acts them out */
+.home-path { display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--space-28) var(--space-56); margin-top: var(--space-32); align-items: stretch; }
+.home-path.is-alone { grid-template-columns: 1fr; }
+.home-path + .home-actions { margin-top: var(--space-32); }
+.home-path-scene { min-height: var(--path-h); position: relative; overflow: hidden; border-radius: var(--r-14); background: var(--sky); }
+.home-path-scene .home-scene { position: absolute; inset: 0; }
+.home-path ol { display: grid; }
+.home-path li { border-top: var(--hairline) solid var(--rule); }
+.home-path li:last-child { border-bottom: var(--hairline) solid var(--rule); }
+.home-step {
+  display: grid;
+  grid-template-columns: var(--step-n) 1fr;
+  align-content: start;
+  gap: var(--space-2) var(--space-12);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-16) var(--space-14);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.home-step { cursor: pointer; }
+button.home-step:hover { background: var(--fill); }
+button.home-step[aria-pressed='true'] { background: var(--fill); border-radius: var(--r-10); box-shadow: inset 0 0 0 var(--ring) var(--ink); }
+.home-step-n { grid-row: 1 / 4; font: 700 var(--fs-step)/1 var(--din); color: var(--muted); }
+[aria-pressed='true'] .home-step-n { color: var(--ink); }
+.home-step b { font: 700 var(--fs-22)/1.2 var(--din); }
+.home-strip { display: flex; gap: var(--space-4); margin-top: var(--space-6); }
+.home-strip .plank { flex: 0 1 auto; width: auto; min-width: 0; height: var(--space-22); overflow: visible; }
+
+.home-key { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-32) var(--space-48); }
+.home .home-key { margin-top: var(--space-32); }
+.home-key .plank { display: block; width: var(--plank-lg); margin-bottom: var(--space-14); }
+.home-key h3 { margin-bottom: var(--space-4); font-size: var(--fs-25); }
+.home .home-example { margin-top: var(--space-8); color: var(--muted); }
+.home-example b { color: var(--ink); font-weight: 650; }
+
+.home-proof { display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--space-32) var(--space-64); margin-top: var(--space-32); align-items: start; }
+.home-proof h3 { margin-bottom: var(--space-12); font-size: var(--fs-19); color: var(--muted); }
+.home-proof blockquote { margin: 0 0 var(--space-14); font: 600 var(--fs-quote)/1.42 var(--sans); }
+.home-proof dl { display: grid; gap: var(--space-18); }
+.home-proof dt { color: var(--muted); }
+.home-proof dd { margin: var(--space-2) 0 0; font-size: var(--fs-19); font-weight: 600; }
+.home-proof .st { align-items: flex-start; font-size: inherit; }
+.home-proof .st .icon { margin-top: var(--space-2); }
+
+/* a university is a town sign on two posts */
+.home-towns { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-56) var(--space-26); }
+.home .home-towns { margin-top: var(--space-32); }
+.town {
+  position: relative;
+  display: block;
+  padding: var(--space-18) var(--space-14);
+  border-radius: var(--r-14);
+  background: var(--sign);
+  color: var(--on-sign);
+  text-align: center;
+  text-decoration: none;
+  box-shadow: var(--town-shadow);
+  transform: perspective(var(--perspective)) rotateX(0);
+  transition: transform var(--t-ui) var(--ease);
+}
+.town::before, .town::after { content: ''; position: absolute; top: 100%; width: var(--post-w); height: var(--space-26); margin-top: var(--press); background: var(--town-post); }
+.town::before { left: 22%; }
+.town::after { right: 22%; }
+.town:hover { transform: perspective(var(--perspective)) rotateX(9deg) translateY(calc(-1 * var(--press))); }
+.town b { display: block; font: 700 var(--fs-town)/1.1 var(--din); }
+.town span { font-size: var(--fs-16); }
+
+.home-numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-32) var(--space-48); }
+.home .home-numbers { margin: var(--space-32) 0; }
+.home-numbers li { padding-top: var(--space-16); border-top: var(--ring) solid var(--ink); }
+.home-numbers strong { display: block; margin-bottom: var(--space-10); font: 700 var(--fs-number)/1 var(--din); font-variant-numeric: tabular-nums; }
+.home-numbers small { font-size: .46em; }
+
+@media (max-width: 900px) {
+  .home-hero { height: auto; min-height: 0; }
+  .home-hero-scene { position: relative; height: var(--hero-scene-h); margin-top: var(--space-14); }
+  .home-chat, .home-path, .home-proof { grid-template-columns: 1fr; }
+  .home-path-scene { min-height: var(--path-h-narrow); }
+  .home-key, .home-towns, .home-numbers { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .askbox, .home-numbers { grid-template-columns: 1fr; }
+  .home-hero .home-actions { width: 100%; max-width: none; }
+  .home-hero .btn { width: 100%; }
+  .home-key { gap: var(--space-28) var(--space-22); }
+  .home-key .plank { width: var(--plank-w); }
+}
+@media (forced-colors: active) {
+  .cite { border: var(--ring) solid; }
+  button.home-step[aria-pressed='true'], .town, .home-questions button[aria-pressed='true'] { border: var(--ring) solid Highlight; }
+}

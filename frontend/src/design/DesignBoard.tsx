@@ -1,6 +1,7 @@
 // Dev-only /design: every shared part with the real tokens, so axe and the eye can check them in one place.
 // App mounts it only when import.meta.env.DEV, so it is not in the production bundle or route list.
 import { useEffect, useState, type CSSProperties } from 'react'
+import { bridge, EXAMPLE_BRIDGES } from '../content/home'
 import Scene, { type Bridge } from '../scene/Scene'
 import { VIEW, type ViewName } from '../scene/config'
 import { Plank, type Kind } from '../ui/icons'
@@ -32,25 +33,10 @@ const RESULTS: [Kind, Status, string, string][] = [
   ['others', 'university_decides', 'No published rule to compute.', 'unknown (judgement) / not_published'],
 ]
 
-// made-up bridges in the shape of the example report: m meets, y you can answer, n not met, o the university decides
-const KINDS: Record<string, Kind> = { m: 'meets', y: 'you', n: 'not_met', o: 'others' }
-const bridge = (university: string, sign: [string, string], planks: string): Bridge => ({
-  slug: university,
-  university,
-  sign,
-  planks: [...planks].map((k, i) => ({ id: String(i), kind: KINDS[k] })),
-})
-const EXAMPLE = [
-  bridge('TUM', ['TUM', 'Informatics'], 'mmmyynoo'),
-  bridge('Saarland University', ['Saarland', 'Data Science and AI'], 'mmyyyynnooooo'),
-  bridge('RWTH Aachen', ['RWTH Aachen', 'Data Science'], 'myyyoo'),
-  bridge('TU Darmstadt', ['TU Darmstadt', 'Computer Science'], 'myyyyyoo'),
-  bridge('University of Stuttgart', ['Stuttgart', 'Computer Science'], 'myyooo'),
-]
 const BRIDGES: Record<string, Bridge[]> = {
-  'Five bridges': EXAMPLE,
+  'Five bridges': EXAMPLE_BRIDGES,
   'One finished bridge': [bridge('KIT', ['KIT', 'Computer Science'], 'mmmmmm')],
-  'Two, one not checked yet': [EXAMPLE[0], bridge('TU Dresden', ['TU Dresden', 'Computational Modeling'], '')],
+  'Two, one not checked yet': [EXAMPLE_BRIDGES[0], bridge('TU Dresden', ['TU Dresden', 'Computational Modeling'], '')],
   'No bridge': [],
 }
 

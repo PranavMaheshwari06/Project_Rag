@@ -1,4 +1,4 @@
-"""frontend/public/results.json holds every number the UI's Landing, Trust and Technical screens show: it must
+"""frontend/src/generated/results.json holds every number the home page shows: it must
 match the committed eval results, name its source files and carry no run date."""
 
 import json
