@@ -2,20 +2,20 @@
 // and by e2e/scene.spec.ts on a machine with a graphics card.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Kind } from '../ui/icons'
-import { MAX_BRIDGES, SAMPLES } from './config'
+import { MAX_BRIDGES, MAX_PLANKS, SAMPLES } from './config'
 import { createWorld, type Bridge, type State, type World } from './world'
 
 const K: Record<string, Kind> = { m: 'meets', y: 'you', n: 'not_met', o: 'others' }
 const bridge = (slug: string, planks: string): Bridge => ({ slug, university: 'KIT', sign: [slug, 'x'], planks: [...planks].map((k, i) => ({ id: `${i}`, kind: K[k] })) })
 const state = (bridges: Bridge[], more: Partial<State> = {}): State => ({ bridges, view: 'home', night: false, still: false, ...more })
 
-let lost = false, draws = 0, hidden = false, webgl = true
+let lost = false, draws = 0, hidden = false, webgl = true, card = 'ANGLE (Some Card)', onAsk = () => {}, onSign = () => {}
 function fakeGl() {
   const answers: Record<string, unknown> = {
     getContextAttributes: () => ({ alpha: true }),
     getExtension: (name: string) => (name === 'WEBGL_lose_context' ? { loseContext: () => { lost = true } } : name === 'EXT_color_buffer_float' ? {} : null),
     getSupportedExtensions: () => [],
-    getParameter: (k: string) => (k === 'VERSION' ? 'WebGL 2.0' : k === 'SCISSOR_BOX' || k === 'VIEWPORT' ? [0, 0, 1, 1] : 4096),
+    getParameter: (k: string) => (k === 'RENDERER' ? card : k === 'VERSION' ? 'WebGL 2.0' : k === 'SCISSOR_BOX' || k === 'VIEWPORT' ? [0, 0, 1, 1] : 4096),
     getShaderPrecisionFormat: () => ({ precision: 23, rangeMin: 127, rangeMax: 127 }),
     getProgramParameter: (_: unknown, k: string) => (k.startsWith('ACTIVE') ? 0 : true),
     getProgramInfoLog: () => '', getShaderInfoLog: () => '', getShaderParameter: () => true, getError: () => 0,
@@ -27,7 +27,7 @@ function fakeGl() {
   return new Proxy(answers, { get: (o, k: string) => o[k] ?? (/^[A-Z0-9_]+$/.test(k) ? k : () => ({})) })
 }
 const paint = new Proxy({} as Record<string, unknown>, {
-  get: (o, k: string) => o[k] ?? { createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }), measureText: () => ({ width: 100 }) }[k] ?? (() => {}),
+  get: (o, k: string) => o[k] ?? { createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }), measureText: () => ({ width: 100 }), roundRect: () => onSign() }[k] ?? (() => {}),
 })
 
 const seen = new Set<(inView: boolean) => void>()
@@ -35,10 +35,16 @@ let worlds: World[] = []
 beforeEach(() => {
   lost = hidden = false
   webgl = true
+  card = 'ANGLE (Some Card)'
+  onAsk = onSign = () => {}
   draws = 0
   worlds = []
   vi.useFakeTimers()
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((kind: string) => (kind === '2d' ? paint : webgl ? fakeGl() : null)) as never)
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((kind: string) => {
+    if (kind === '2d') return paint
+    onAsk()
+    return webgl ? fakeGl() : null
+  }) as never)
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300)
   vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden)
@@ -92,11 +98,29 @@ describe('starting', () => {
       expect(hooks.onFail).not.toHaveBeenCalled()
     })
 
-  it('a visitor who leaves early stops the building and gets the graphics context back', async () => {
-    const leave = new AbortController()
-    const making = createWorld(document.createElement('canvas'), state([bridge('a', 'mm')]), { onFirstFrame() {}, onFail() {} }, leave.signal)
-    leave.abort()
-    await expect(making).rejects.toThrow('no longer wanted')
+  it.each(['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)', 'llvmpipe (LLVM 15.0)', 'ANGLE (Microsoft Basic Render Driver)'])(
+    'software drawing (%s) is refused and its context given back', async (name) => {
+      card = name
+      await expect(createWorld(document.createElement('canvas'), state([]), { onFirstFrame() {}, onFail() {} }, new AbortController().signal)).rejects.toThrow('no graphics card')
+      expect(lost).toBe(true)
+    })
+
+  it.each([['the land', (leave: () => void) => { onAsk = leave }], ['the bridges', (leave: () => void) => { onSign = leave }]])(
+    'a visitor who leaves while %s are being built stops it and the graphics context is given back', async (_, during) => {
+      const leave = new AbortController()
+      during(() => leave.abort())
+      const making = createWorld(document.createElement('canvas'), state([bridge('a', 'mm')]), { onFirstFrame() {}, onFail() {} }, leave.signal)
+      await expect(making).rejects.toThrow('no longer wanted')
+      await vi.runAllTimersAsync()
+      expect(lost).toBe(true)
+    })
+
+  it('a list that is far too long does not freeze the page', async () => {
+    const { world } = await open(state([bridge('a', 'm'.repeat(5000))]))
+    const { geometries } = world.memory
+    world.update(state([bridge('a', 'm'.repeat(MAX_PLANKS))]))
+    await vi.advanceTimersByTimeAsync(500)
+    expect(world.memory.geometries).toBe(geometries)
   })
 })
 

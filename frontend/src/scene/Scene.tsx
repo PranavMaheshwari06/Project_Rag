@@ -45,6 +45,7 @@ export default function Scene({ bridges, selected, plank, view = 'home', onPick 
     const off = (reason: unknown) => {
       stop()
       if (signal.aborted) return
+      leave.abort() // also ends a build that is still running
       console.warn('The 3D scene is off:', reason)
       setStage('off')
     }
@@ -65,6 +66,7 @@ export default function Scene({ bridges, selected, plank, view = 'home', onPick 
       made.update(state.current)
       await made.start()
     }
+    if (typeof IntersectionObserver === 'undefined') return off('this browser is too old')
     const near = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return
       near.disconnect()

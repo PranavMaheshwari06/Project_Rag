@@ -6,7 +6,7 @@ import type { Kind } from '../ui/icons'
 import { Averager } from './average'
 import { approach, gate, plankMaterial, plankShape, ropes, sign } from './bridge'
 import { building } from './buildings'
-import { BANK_X, deckY, FLOOR, GAP, L, LIGHT, MAX_BRIDGES, MAX_RATIO, SAMPLES, slope, VIEW, WALK, X0, type ViewName } from './config'
+import { BANK_X, deckY, FLOOR, GAP, L, LIGHT, MAX_BRIDGES, MAX_PLANKS, MAX_RATIO, SAMPLES, slope, VIEW, WALK, X0, type ViewName } from './config'
 import { breather, clamp, freeMaterial, freeTree, lerp, materials, reseed, smooth, type Materials } from './kit'
 import { arrive, begin, steer, target, type Lane } from './route'
 import { pose, student } from './student'
@@ -53,6 +53,15 @@ interface Row extends Lane {
   shapes: Map<Kind, T.BufferGeometry>
 }
 
+/** what there is room for */
+const fit = (bridges: readonly Bridge[]) => bridges.slice(0, MAX_BRIDGES).map((b) => ({ ...b, planks: b.planks.slice(0, MAX_PLANKS) }))
+
+/** Chrome draws in software when there is no graphics card, even when asked not to: correct, but far too slow. */
+function inSoftware(context: WebGL2RenderingContext): boolean {
+  const info = context.getExtension('WEBGL_debug_renderer_info')
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(context.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : context.RENDERER)))
+}
+
 interface Hooks { onFirstFrame: () => void; onFail: (reason: unknown) => void }
 
 let last: Promise<unknown> = Promise.resolve()
@@ -68,6 +77,10 @@ async function build(canvas: HTMLCanvasElement, first: State, hooks: Hooks, sign
   // asked for here, not by three.js: a device without it, or with slow software drawing, gets no error in its console
   const context = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })
   if (!context) throw new Error('no fast WebGL 2')
+  if (inSoftware(context)) {
+    context.getExtension('WEBGL_lose_context')?.loseContext()
+    throw new Error('no graphics card')
+  }
   const gl = new T.WebGLRenderer({ canvas, context })
   let broken = false
   gl.debug.onShaderError = () => { broken = true }
@@ -283,7 +296,6 @@ async function build(canvas: HTMLCanvasElement, first: State, hooks: Hooks, sign
   }
   function setBridges(list: readonly Bridge[]) {
     const old = new Map(rows.map((row) => [row.slug, row])), here = rows[walk.lane]?.slug
-    list = list.slice(0, MAX_BRIDGES)
     rows = list.map((bridge, i) => {
       const toZ = (i - (list.length - 1) / 2) * GAP
       let row = old.get(bridge.slug)
@@ -551,7 +563,7 @@ async function build(canvas: HTMLCanvasElement, first: State, hooks: Hooks, sign
 
   /* ---------- the first bridges, one step each; update() then finds them ready ---------- */
   try {
-    for (const bridge of first.bridges.slice(0, MAX_BRIDGES)) {
+    for (const bridge of fit(first.bridges)) {
       rows.push(buildRow(bridge))
       await breathe()
     }
@@ -568,7 +580,7 @@ async function build(canvas: HTMLCanvasElement, first: State, hooks: Hooks, sign
       now = next
       if (!changed && !looksElsewhere && was.night === next.night && was.still === next.still) return
       built = key
-      const stays = changed ? setBridges(next.bridges) : true
+      const stays = changed ? setBridges(fit(next.bridges)) : true
       const chosen = rows.findIndex((row) => row.slug === next.selected)
       sel = chosen < 0 ? max(0, rows.length - 1) : chosen
       if (!stays) Object.assign(walk, begin(sel), { x: BANK_X, z: rows[sel]?.toZ ?? 0, yaw: 0, amount: 0 }) // starts again on the bank

@@ -106,6 +106,26 @@ it('leaving the page frees the 3D, also while it is still being built', async ()
   expect(made[1].world.start).not.toHaveBeenCalled()
 })
 
+it('a context lost while the 3D is still being built ends the building and keeps the picture', async () => {
+  let finish = () => {}
+  build = () => new Promise((resolve) => { finish = resolve })
+  render(<Scene bridges={BRIDGES} />)
+  await comeNear()
+  act(() => made[0].hooks.onFail('lost'))
+  expect(made[0].signal.aborted).toBe(true)
+  await act(async () => finish())
+  expect(made[0].world.dispose).toHaveBeenCalled()
+  expect(made[0].world.start).not.toHaveBeenCalled()
+  expect(stage()).toBe('off')
+})
+
+it('a browser that is too old for it keeps the picture and the page', () => {
+  vi.stubGlobal('IntersectionObserver', undefined)
+  render(<Scene bridges={BRIDGES} />)
+  expect(stage()).toBe('off')
+  expect(document.querySelector('picture')).not.toBeNull()
+})
+
 it('strict mode mounts twice and leaves one canvas', async () => {
   render(<StrictMode><Scene bridges={BRIDGES} /></StrictMode>)
   await comeNear()

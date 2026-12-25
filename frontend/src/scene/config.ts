@@ -8,6 +8,8 @@ export const X0 = -L / 2
 export const GAP = 3.5
 /** as many bridges as the land has room for */
 export const MAX_BRIDGES = 5
+/** more than any programme asks for; keeps a wrong list from freezing the page */
+export const MAX_PLANKS = 40
 /** half the width of the land, and its left and right ends */
 export const DEPTH = 9.6
 export const OUT_L = -11.4
