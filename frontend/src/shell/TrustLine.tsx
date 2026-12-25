@@ -1,10 +1,12 @@
-// Shown in the footer of every page and on the report.
+// Shown on the report; the footer of every page says the same.
 import { Link } from 'react-router'
+
+export const TRUST = 'AI-assisted information, not official advice. Confirm with the university or embassy.'
 
 export default function TrustLine() {
   return (
     <p className="trust-line">
-      AI-assisted information, not official advice. Confirm with the university or embassy. <Link to="/privacy">Privacy</Link>
+      {TRUST} <Link to="/privacy">Privacy</Link>
     </p>
   )
 }

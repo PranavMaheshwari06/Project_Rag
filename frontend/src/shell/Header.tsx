@@ -1,12 +1,10 @@
 import { Link, NavLink } from 'react-router'
-import { Button } from '../ui/primitives'
-import Logo, { Wordmark } from './Logo'
+import Logo from './Logo'
 
 const SCREENS = [
   ['/check', 'Check'],
   ['/ask', 'Ask'],
-  ['/tracker', 'Tracker'],
-  ['/trust', 'Can I trust it?'],
+  ['/example', 'Example report'],
 ] as const
 
 export default function Header() {
@@ -15,18 +13,16 @@ export default function Header() {
       <div className="site-header-row">
         <Link className="brand" to="/">
           <Logo />
-          <Wordmark />
+          MastersGapDE
         </Link>
         <nav aria-label="Main" className="main-nav">
           {SCREENS.map(([to, label]) => (
-            <NavLink key={to} to={to}>
+            // no room for the third on a phone
+            <NavLink key={to} to={to} className={to === '/example' ? 'wide-only' : undefined}>
               {label}
             </NavLink>
           ))}
         </nav>
-        <Button to="/check" small>
-          Check a programme
-        </Button>
       </div>
     </header>
   )

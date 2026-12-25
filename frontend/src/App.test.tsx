@@ -37,9 +37,10 @@ describe('routes', () => {
     ['/', 'Home', 'MastersGapDE'],
     ['/check', 'Am I eligible?', 'Check · MastersGapDE'],
     ['/ask', 'Ask about applying.', 'Ask · MastersGapDE'],
-    ['/tracker', 'Tracker', 'Tracker · MastersGapDE'],
-    ['/trust', 'Can I trust it?', 'Can I trust it? · MastersGapDE'],
-    ['/technical', 'Technical results', 'Technical results · MastersGapDE'],
+    // dropped screens lead home
+    ['/tracker', 'Home', 'MastersGapDE'],
+    ['/trust', 'Home', 'MastersGapDE'],
+    ['/technical', 'Home', 'MastersGapDE'],
     ['/nope', 'Page not found', 'Page not found · MastersGapDE'],
     ['/example', 'Example report', 'Example report · MastersGapDE'],
     ['/privacy', 'Privacy notice', 'Privacy · MastersGapDE'],
@@ -52,7 +53,7 @@ describe('routes', () => {
     // the trust line and the Privacy link are in the footer of every page
     const footer = within(screen.getByRole('contentinfo'))
     expect(footer.getByText(/AI-assisted information, not official advice/).textContent).toBe(
-      'AI-assisted information, not official advice. Confirm with the university or embassy. Privacy',
+      'AI-assisted information, not official advice. Confirm with the university or embassy.',
     )
     expect(footer.getByRole('link', { name: 'Privacy' }).getAttribute('href')).toBe('/privacy')
   })
@@ -73,27 +74,23 @@ describe('/design (dev builds only)', () => {
 })
 
 describe('header and footer', () => {
-  it('lists the four screens and marks only the current one', () => {
+  it('lists the three screens and marks only the current one', () => {
     at('/ask')
     const links = within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link')
     expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['Check', '/check'],
       ['Ask', '/ask'],
-      ['Tracker', '/tracker'],
-      ['Can I trust it?', '/trust'],
+      ['Example report', '/example'],
     ])
     expect(current()).toEqual(['Ask'])
   })
 
-  it('carries the disclaimer, the data note and the technical link in the footer', () => {
+  it('carries the disclaimer in the footer, and no link to a dropped screen anywhere', () => {
     at('/')
     const footer = within(screen.getByRole('contentinfo'))
     expect(footer.getByText(/Not an admission decision. Not affiliated with any university./)).toBeTruthy()
-    expect(footer.getByText(/Profiles are not stored, and request logs do not include them./)).toBeTruthy()
-    // nothing is saved beyond the tab yet; the footer must not say otherwise
-    expect(footer.getByText(/stay in this browser tab until you close it/)).toBeTruthy()
-    expect(footer.queryByText(/Saved reports/)).toBeNull()
-    expect(footer.getByRole('link', { name: 'Methods and test results' }).getAttribute('href')).toBe('/technical')
+    const targets = screen.getAllByRole('link').map((a) => a.getAttribute('href'))
+    expect(targets.filter((t) => ['/tracker', '/trust', '/technical'].includes(t!))).toEqual([])
   })
 
   it('has a skip link to the main content', () => {
@@ -114,7 +111,7 @@ describe('header and footer', () => {
       </MemoryRouter>,
     )
     expect(scrollTo).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('link', { name: 'Technical results' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Privacy' }))
     expect(scrollTo).toHaveBeenCalledWith(0, 0)
     vi.mocked(scrollTo).mockClear()
     fireEvent.click(screen.getByRole('button', { name: 'test back' }))
@@ -125,7 +122,7 @@ describe('header and footer', () => {
   it('moves focus to the main content on page change, not on first load', async () => {
     at('/')
     expect(document.activeElement).toBe(document.body)
-    fireEvent.click(screen.getByRole('link', { name: 'Check a programme' }))
+    fireEvent.click(screen.getAllByRole('link', { name: 'Check' })[0])
     expect((await within(main()).findByRole('heading', { level: 1 })).textContent).toBe('Am I eligible?')
     expect(document.activeElement).toBe(main())
   })

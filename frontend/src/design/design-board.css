@@ -1,11 +1,9 @@
 /* Layout of the dev-only /design board (DesignBoard.tsx). */
 .board { display: flex; flex-direction: column; gap: var(--space-48); }
 .board-intro { display: flex; flex-direction: column; gap: var(--space-12); max-width: var(--col-intro); }
-.board-title { margin: 0; font-size: var(--fs-display); line-height: 1; }
 .board-lead { margin: 0; color: var(--muted); font-size: var(--fs-18); }
 .board-section { display: flex; flex-direction: column; gap: var(--space-16); }
 .board-panel { padding: var(--space-28); display: flex; flex-direction: column; gap: var(--space-16); }
-.board-h2 { margin: 0; font-size: var(--fs-34); }
 .board-grid { display: grid; gap: var(--space-12); }
 .board-grid-200 { grid-template-columns: repeat(auto-fill, minmax(min(var(--col-swatch), 100%), 1fr)); }
 .board-grid-260 { grid-template-columns: repeat(auto-fill, minmax(min(var(--col-motion), 100%), 1fr)); }
@@ -39,7 +37,6 @@
 
 .type-display { font-size: var(--fs-56); line-height: 1; }
 .type-body { font-size: var(--fs-18); line-height: 1.6; }
-.type-mono { font-size: var(--fs-15); }
 
 .board-table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
 .board-table th { text-align: left; font-weight: 500; color: var(--faint); }

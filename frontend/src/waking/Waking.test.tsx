@@ -43,10 +43,9 @@ describe('Waking screen', () => {
     expect(steps()[0]).toEqual(['Waking the server', true, false])
   })
 
-  it('offers the example report and the tracker while waiting', () => {
+  it('offers the example report while waiting', () => {
     show('starting')
     expect(screen.getByRole('link', { name: 'See an example report' }).getAttribute('href')).toBe('/example')
-    expect(screen.getByRole('link', { name: 'Open your tracker' }).getAttribute('href')).toBe('/tracker')
   })
 
   it('when ready, every step is done and Continue goes on', () => {

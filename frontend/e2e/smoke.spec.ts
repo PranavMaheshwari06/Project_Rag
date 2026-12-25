@@ -29,7 +29,18 @@ const PROGRAMMES = {
   ],
 }
 
+// every page of every test reports what the security policy blocks; nothing may be blocked
+let blocked: string[] = []
+test.afterEach(() => expect(blocked).toEqual([]))
+
 test.beforeEach(async ({ page }) => {
+  blocked = []
+  await page.exposeFunction('reportBlocked', (what: string) => blocked.push(what))
+  await page.addInitScript(() =>
+    document.addEventListener('securitypolicyviolation', (e) =>
+      (window as unknown as { reportBlocked: (what: string) => void }).reportBlocked(`${e.effectiveDirective} ${e.blockedURI}`),
+    ),
+  )
   await serveReady(page)
   await page.route(`${API}/programmes`, (route) =>
     route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(PROGRAMMES) }),
@@ -59,22 +70,46 @@ for (const route of ROUTES) {
     expect(response?.headers()['content-security-policy']).toContain("default-src 'self'")
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
-    expect(await page.evaluate(() => document.fonts.check('16px Inter'))).toBe(true)
+    const loaded = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/['"]/g, '')))
+    expect(loaded).toEqual(expect.arrayContaining(['Road Sign', 'Atkinson']))
 
-    const axe = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze()
-    expect(axe.violations).toEqual([])
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme })
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
+      const axe = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+      expect(axe.violations, colorScheme).toEqual([])
+    }
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     const small = await page.locator('a:not(.skip-link), button').evaluateAll((els) =>
-      els.filter((el) => el.getBoundingClientRect().height < 44).map((el) => el.textContent),
+      els.filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 44).map((el) => el.textContent),
     )
     expect(small).toEqual([])
     expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThan(0.02)
     expect(problems).toEqual([])
   })
 }
+
+test('the listener for blocked content works: an inline script and a foreign picture are both reported', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const script = document.createElement('script')
+    script.textContent = 'window.ran = true'
+    document.body.append(script)
+    document.body.append(Object.assign(new Image(), { src: 'https://not-our-site.example/x.png' }))
+  })
+  await expect.poll(() => blocked.map((b) => b.split(' ')[0]).sort()).toEqual(['img-src', 'script-src-elem'])
+  expect(await page.evaluate(() => 'ran' in window)).toBe(false)
+  blocked = []
+})
+
+for (const gone of ['/tracker', '/trust', '/technical'])
+  test(`${gone} leads home`, async ({ page }) => {
+    await page.goto(gone)
+    await expect(page).toHaveURL('/')
+  })
 
 test('/design is not in the production build', async ({ page }) => {
   await page.goto('/design')
@@ -93,6 +128,14 @@ test('keyboard: skip link reaches the content, navigation moves focus there', as
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Ask' }).press('Enter')
   await expect(page).toHaveURL('/ask')
   await expect(page.getByRole('main')).toBeFocused()
+})
+
+test('high contrast mode still marks the current screen in the header', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/ask')
+  const line = (name: string) =>
+    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).evaluate((el) => getComputedStyle(el).textDecorationLine)
+  expect([await line('Ask'), await line('Check')]).toEqual(['underline', 'none'])
 })
 
 test('a footer link opens the next page at its top', async ({ page }) => {

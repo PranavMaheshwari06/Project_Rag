@@ -19,6 +19,7 @@ export default defineConfig(({ command, mode }) => {
       },
     ],
     preview: { headers },
-    test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'] },
+    // stylesheets are skipped in tests, except where a test reads one as text
+    test: { environment: 'jsdom', css: { include: [/\.css\?raw/] }, include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'] },
   }
 })

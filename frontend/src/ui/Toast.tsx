@@ -24,7 +24,7 @@ export function Toast({ toast }: { toast: ToastState }) {
     <div role="status" className="toast-region">
       {toast && (
         <div key={toast.id} className="toast m-toast">
-          <span aria-hidden="true" className="toast-icon">
+          <span aria-hidden="true">
             ✓
           </span>
           {toast.text}

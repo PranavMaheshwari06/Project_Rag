@@ -73,7 +73,7 @@ function block(source: string, key: number): ReactNode {
   const heading = /^(##?) (.+)$/.exec(source)
   if (heading)
     return heading[1] === '#' ? (
-      <h1 key={key} id="screen-title" className="serif screen-title">{inline(heading[2])}</h1>
+      <h1 key={key} id="screen-title">{inline(heading[2])}</h1>
     ) : (
       <h2 key={key} className="serif">{inline(heading[2])}</h2>
     )

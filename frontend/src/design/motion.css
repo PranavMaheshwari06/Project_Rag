@@ -11,7 +11,6 @@
 @keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes ring { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.4); opacity: 0; } }
-@keyframes breathe { 0%, 100% { opacity: .42; transform: scale(1); } 50% { opacity: .62; transform: scale(1.06); } }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes drift {
   from { transform: perspective(var(--perspective)) rotateX(62deg) translateY(0); }
@@ -49,7 +48,6 @@
 }
 .m-spin { animation: spin var(--t-spin) linear infinite; }
 .m-ring { animation: ring var(--t-ring) var(--ease) infinite; }
-.m-breathe { animation: breathe var(--t-breathe) ease-in-out infinite; }
 .m-drift { animation: drift var(--t-drift) linear infinite; }
 .m-caret { animation: caret var(--t-caret) steps(1) infinite; }
 .m-scan { animation: scan var(--t-scan) var(--ease-in-out) infinite; }
@@ -84,7 +82,7 @@
 /* base.css shortens every animation to its final frame; these show a still state instead */
 @media (prefers-reduced-motion: reduce) {
   .marquee { animation: none !important; flex-wrap: wrap; width: auto; }
-  .m-ring, .m-scan, .m-spin, .m-live, .m-breathe, .m-drift, .m-caret { animation: none !important; }
+  .m-ring, .m-scan, .m-spin, .m-live, .m-drift, .m-caret { animation: none !important; }
   .reveal, .reveal-x { animation: none !important; }
   /* the toast's final frame is invisible: keep it still and visible until its timer removes it */
   .m-toast { animation: none !important; }
