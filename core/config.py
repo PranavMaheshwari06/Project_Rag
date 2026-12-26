@@ -5,6 +5,8 @@ don't need to touch the yaml."""
 import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
+from urllib.parse import urlsplit
 
 import yaml
 from pydantic import BaseModel, Field
@@ -75,6 +77,10 @@ class ModelsCfg(BaseModel):
     llm_backoff_s: float = 2.0  # wait before the single retry of a 5xx or timeout
     llm_cooldown_s: float = 120.0  # a 429 benches that model this long (the provider's Retry-After wins), then it is retried
     llm_deadline_s: float = 90.0  # one complete() call, retries and fallbacks included; no new attempt starts after it
+    # how long the model thinks before it answers; None = the model's own default. On 8 questions `low` took 2.9 s
+    # (median) against 5.0 s and lost no fact. Every model in use must accept the value: the provider answers 400 to
+    # one it does not support ("minimal" on gemini-3.8-flash), and a 400 is not retried
+    llm_reasoning_effort: Literal["low", "medium", "high"] | None = "low"
     # any OpenAI-compatible endpoint; Gemini by default
     llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
@@ -160,7 +166,7 @@ class ServeCfg(BaseModel):
     feedback_max_entries: int = 1000
     feedback_per_day: int = 5  # per client, so one visitor cannot fill the store
     # load both retrieval models and run one search at startup, so /ready means the first answer is fast.
-    # Off by default (tests, `make run`); env WARM_UP_MODELS=1 turns it on (the API image sets it)
+    # Off by default (tests); env WARM_UP_MODELS=1 turns it on (`make run` and the API image set it)
     warm_up_models: bool = False
 
 
@@ -192,6 +198,27 @@ _ENV_OVERRIDES = {
 }
 
 
+def _env_flag(name: str) -> bool | None:
+    """None when unset. A typo fails at startup instead of silently leaving the flag off."""
+    value = os.environ.get(name)
+    if value not in (None, "0", "1"):
+        raise ValueError(f"{name} must be 0 or 1")
+    return None if value is None else value == "1"
+
+
+def _lift_visitor_limits(serve: ServeCfg) -> None:
+    """LOCAL_LIMITS=1, set only by `make run`: one developer may use the whole daily cap. Refused when the settings
+    look like a public server, where it would let one visitor spend everyone's budget."""
+    if os.environ.get("K_SERVICE"):  # Cloud Run sets it in every container
+        raise ValueError("LOCAL_LIMITS is for your own machine: unset it on Cloud Run")
+    if serve.client_ip_header:
+        raise ValueError("LOCAL_LIMITS is for your own machine: unset it, or unset CLIENT_IP_HEADER")
+    if any(urlsplit(o).hostname not in ("localhost", "127.0.0.1", "::1") for o in serve.cors_origins):
+        raise ValueError("LOCAL_LIMITS is for your own machine: unset it, or keep CORS_ORIGINS to local addresses")
+    serve.written_per_minute = serve.written_per_day = serve.llm_calls_per_client = serve.daily_llm_calls
+    serve.llm_per_day = max(serve.llm_per_day, serve.daily_llm_calls)
+
+
 def load_settings(config_path: Path | None = None) -> Settings:
     path = config_path or DEFAULT_CONFIG
     raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -207,11 +234,11 @@ def load_settings(config_path: Path | None = None) -> Settings:
         raise ValueError("CORS_ORIGINS must list exact origins; a wildcard is refused")
     if cap := os.environ.get("DAILY_LLM_CALL_CAP"):
         settings.serve.daily_llm_calls = int(cap)  # a typo fails at startup, not at the first request
-    if (warm := os.environ.get("WARM_UP_MODELS")) is not None:
-        if warm not in ("0", "1"):  # a typo fails at startup instead of silently skipping the warm-up
-            raise ValueError("WARM_UP_MODELS must be 0 or 1")
-        settings.serve.warm_up_models = warm == "1"
+    if (warm := _env_flag("WARM_UP_MODELS")) is not None:
+        settings.serve.warm_up_models = warm
     settings.serve.client_ip_header = os.environ.get("CLIENT_IP_HEADER") or settings.serve.client_ip_header
+    if _env_flag("LOCAL_LIMITS"):  # after the cap, the origins and the header, which it reads
+        _lift_visitor_limits(settings.serve)
     settings.llm_api_key = os.environ.get("GEMINI_API_KEY") or None
     return settings
 

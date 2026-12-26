@@ -27,6 +27,7 @@ def main():
 
     setup_logging()
     settings = get_settings()
+    settings.models.llm_reasoning_effort = None  # `low` was measured on short answers, not on reading whole pages
     llm = LLMClient(settings)
     if not llm.available:
         sys.exit("GEMINI_API_KEY is not set; extraction needs the LLM")

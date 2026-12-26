@@ -274,7 +274,7 @@ make install    # .venv with the pinned versions from requirements.lock
 make crawl      # fetch every registry source into data/raw/ (the only network step)
 make ingest     # parse, clean and chunk -> data/processed/chunks.jsonl
 make index      # dense + BM25 indexes
-make run        # API on :8000
+make run        # API on :8000; loads the search models first (/ready says when), no per-visitor limit on written answers
 make test       # pytest, offline, on its own fixture corpus
 ```
 
@@ -350,7 +350,7 @@ In `auto`, a refused one-shot answer may be followed by `escalated` and the agen
 
 ## Configuration
 
-All retrieval, generation and evaluation settings live in [config/settings.yaml](config/settings.yaml); serving limits are code defaults in `core/config.py`. Environment overrides: `GEMINI_API_KEY`, `LLM_MODEL`, `CORS_ORIGINS`, `DAILY_LLM_CALL_CAP`, `CLIENT_IP_HEADER` (set only behind a trusted edge), `ADMIN_TOKEN`, `EMBED_MODEL`, `RERANK_MODEL`, `VECTOR_BACKEND`, `QDRANT_URL`. The default model is `gemini-3.8-flash`, with two fallback models on a 429.
+All retrieval, generation and evaluation settings live in [config/settings.yaml](config/settings.yaml); serving limits are code defaults in `core/config.py`. Environment overrides: `GEMINI_API_KEY`, `LLM_MODEL`, `CORS_ORIGINS`, `DAILY_LLM_CALL_CAP`, `CLIENT_IP_HEADER` (set only behind a trusted edge), `ADMIN_TOKEN`, `EMBED_MODEL`, `RERANK_MODEL`, `VECTOR_BACKEND`, `QDRANT_URL`; `make run` also sets `WARM_UP_MODELS=1` and `LOCAL_LIMITS=1` (one visitor may use the whole daily cap; the server refuses to start with it on Cloud Run, or when `CLIENT_IP_HEADER` or a non-local `CORS_ORIGINS` is set). The default model is `gemini-3.8-flash`, with two fallback models on a 429.
 
 ## Testing and the CI eval gate
 
