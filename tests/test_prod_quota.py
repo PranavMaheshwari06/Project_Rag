@@ -230,3 +230,57 @@ def test_the_flood_guard_still_answers_429(make):
     _, client, _ = make(llm_per_minute=2)
     codes = [client.post("/chat/stream", json={"query": f"fee {n}?"}, headers=A).status_code for n in range(3)]
     assert codes == [200, 200, 429]  # a search costs seconds of processor time, so it is not unlimited
+
+
+# --- LOCAL_LIMITS: the developer's own machine ---------------------------------------------
+@pytest.fixture
+def local_env(monkeypatch):
+    for name in ("LOCAL_LIMITS", "CLIENT_IP_HEADER", "CORS_ORIGINS", "DAILY_LLM_CALL_CAP", "K_SERVICE"):
+        monkeypatch.delenv(name, raising=False)
+    return monkeypatch.setenv
+
+
+def test_without_local_limits_the_public_limits_stay(local_env):
+    s = load_settings().serve
+    assert (s.written_per_minute, s.written_per_day, s.llm_calls_per_client, s.daily_llm_calls) == (1, 3, 16, 100)
+    local_env("LOCAL_LIMITS", "0")
+    assert load_settings().serve.written_per_day == 3
+
+
+def test_local_limits_let_one_person_use_the_whole_daily_cap(local_env):
+    local_env("LOCAL_LIMITS", "1")
+    local_env("DAILY_LLM_CALL_CAP", "40")
+    s = load_settings().serve
+    assert (s.written_per_minute, s.written_per_day, s.llm_calls_per_client, s.daily_llm_calls) == (40, 40, 40, 40)
+
+
+def test_with_local_limits_a_fourth_question_in_a_row_is_still_written(local_env, make):
+    local_env("LOCAL_LIMITS", "1")
+    _, client, llm = make(client_ip_header=None)
+    assert not any(ask(client, n)["quoted"] for n in range(4)) and llm.sent == 4
+
+
+@pytest.mark.parametrize(("name", "value"), [
+    ("K_SERVICE", "masters-api"),  # Cloud Run sets it in every container
+    ("CLIENT_IP_HEADER", "CF-Connecting-IP"),
+    ("CORS_ORIGINS", "https://app.example.org"),
+    ("CORS_ORIGINS", "http://localhost:5173,https://app.example.org"),
+    ("CORS_ORIGINS", "http://localhost.example.org"),
+    ("CORS_ORIGINS", "http://localhost@example.org"),
+    ("CORS_ORIGINS", "http://192.168.1.20:5173"),
+])
+def test_a_public_server_does_not_start_with_local_limits(local_env, name, value):
+    local_env("LOCAL_LIMITS", "1")
+    local_env(name, value)
+    with pytest.raises(ValueError, match="LOCAL_LIMITS"):
+        load_settings()
+
+
+def test_local_limits_accept_local_pages_and_refuse_a_typo(local_env):
+    local_env("LOCAL_LIMITS", "1")
+    local_env("CORS_ORIGINS", "http://localhost:4173,http://127.0.0.1:5173,http://[::1]:5173")
+    s = load_settings().serve
+    assert s.written_per_day == 100 and s.llm_per_day == 100  # the request limit (60) must not stop it first
+    local_env("LOCAL_LIMITS", "yes")
+    with pytest.raises(ValueError, match="LOCAL_LIMITS"):
+        load_settings()

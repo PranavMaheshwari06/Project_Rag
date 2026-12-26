@@ -46,6 +46,7 @@ class LLMClient:
         self._benched: dict[str, float] = {}  # model -> time it may be used again
         self._cooldown, self._backoff = m.llm_cooldown_s, m.llm_backoff_s
         self._timeout, self._deadline = m.llm_timeout_s, m.llm_deadline_s
+        self._thinking = {"reasoning_effort": m.llm_reasoning_effort} if m.llm_reasoning_effort else {}
         self.base_url = m.llm_base_url
         self._api_key = settings.llm_api_key
         self._client = None
@@ -110,6 +111,7 @@ class LLMClient:
                     model=model,
                     messages=messages,
                     temperature=0,
+                    **self._thinking,
                     **({"response_format": {"type": "json_object"}} if json_mode else {}),
                 )
             except (openai.InternalServerError, openai.APIConnectionError):

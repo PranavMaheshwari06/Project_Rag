@@ -1,5 +1,6 @@
 import openai
 import pytest
+from pydantic import ValidationError
 
 from core.config import Settings
 from core.exceptions import UpstreamError
@@ -40,6 +41,22 @@ def test_complete_uses_configured_endpoint(monkeypatch):
     }
     assert call["model"] == settings.models.llm_model
     assert call["temperature"] == 0
+
+
+def test_the_thinking_level_is_sent_and_none_leaves_it_to_the_model(monkeypatch):
+    monkeypatch.setattr(openai, "OpenAI", FakeOpenAI)
+    settings = Settings(llm_api_key="k")
+    assert settings.models.llm_reasoning_effort == "low"
+    LLMClient(settings).complete([{"role": "user", "content": "hi"}])
+    assert FakeOpenAI.calls[-1]["reasoning_effort"] == "low"
+    settings.models.llm_reasoning_effort = None
+    LLMClient(settings).complete([{"role": "user", "content": "hi"}])
+    assert "reasoning_effort" not in FakeOpenAI.calls[-1]
+
+
+def test_a_thinking_level_the_provider_refuses_is_refused_here_first():
+    with pytest.raises(ValidationError):  # gemini-3.8-flash answers 400 to "minimal", which would end every answer
+        Settings(models={"llm_reasoning_effort": "minimal"})
 
 
 def test_quota_error_switches_to_fallback_model(monkeypatch):

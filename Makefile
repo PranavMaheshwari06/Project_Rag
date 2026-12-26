@@ -91,8 +91,9 @@ gate:
 test:
 	$(PY) -m pytest -q
 
+# your own machine: load the models at start, and let one person use the whole daily cap of model calls
 run:
-	$(PY) -m uvicorn api.main:app --port 8000 --no-server-header
+	WARM_UP_MODELS=1 LOCAL_LIMITS=1 $(PY) -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --no-server-header
 
 # needs `make ingest index` first; runs the image with no key (no model calls, no cost) and smoke-tests it over HTTP
 docker-smoke:

@@ -4,6 +4,7 @@ No models and no corpus: settings are fresh copies pointed at temp paths."""
 import logging
 import threading
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -109,12 +110,21 @@ def test_a_failed_warm_up_is_logged_and_reported(settings, tmp_path, monkeypatch
 
 def test_warm_up_is_off_unless_the_environment_turns_it_on(monkeypatch):
     monkeypatch.delenv("WARM_UP_MODELS", raising=False)
-    assert load_settings().serve.warm_up_models is False  # tests and `make run` never load models at start
+    assert load_settings().serve.warm_up_models is False  # tests never load models at start
     monkeypatch.setenv("WARM_UP_MODELS", "1")
     assert load_settings().serve.warm_up_models is True
     monkeypatch.setenv("WARM_UP_MODELS", "yes")
     with pytest.raises(ValueError):  # a deploy typo fails at startup instead of silently skipping the warm-up
         load_settings()
+
+
+def test_make_run_loads_the_models_and_lifts_the_visitor_limits_but_the_image_does_not_lift_them():
+    root = Path(__file__).resolve().parent.parent
+    recipe = (root / "Makefile").read_text(encoding="utf-8").split("\nrun:\n")[1].splitlines()[0]
+    assert "WARM_UP_MODELS=1" in recipe and "LOCAL_LIMITS=1" in recipe
+    assert "--host 127.0.0.1" in recipe  # an exported UVICORN_HOST must not open it to the network
+    for public in ("docker/api.Dockerfile", "docker-compose.yml"):
+        assert "LOCAL_LIMITS" not in (root / public).read_text(encoding="utf-8")
 
 
 def test_cors_origins_come_from_the_environment(settings, monkeypatch):

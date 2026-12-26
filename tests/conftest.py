@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ["GEMINI_API_KEY"] = ""
 # and never load models at app start, whatever the developer's shell exports
 os.environ.pop("WARM_UP_MODELS", None)
+os.environ.pop("LOCAL_LIMITS", None)  # the public limits are what the tests check
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
