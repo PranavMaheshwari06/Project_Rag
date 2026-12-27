@@ -79,8 +79,8 @@ class ModelsCfg(BaseModel):
     llm_deadline_s: float = 90.0  # one complete() call, retries and fallbacks included; no new attempt starts after it
     # how long the model thinks before it answers; None = the model's own default. On 8 questions `low` took 2.9 s
     # (median) against 5.0 s and lost no fact. Every model in use must accept the value: the provider answers 400 to
-    # one it does not support ("minimal" on gemini-3.8-flash), and a 400 is not retried
-    llm_reasoning_effort: Literal["low", "medium", "high"] | None = "low"
+    # one it does not support ("minimal" on gemini-3.8-flash), and a 400 is not retried. "none" is for local models
+    llm_reasoning_effort: Literal["none", "low", "medium", "high"] | None = "low"
     # any OpenAI-compatible endpoint; Gemini by default
     llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
@@ -219,6 +219,20 @@ def _lift_visitor_limits(serve: ServeCfg) -> None:
     serve.llm_per_day = max(serve.llm_per_day, serve.daily_llm_calls)
 
 
+def _use_own_llm_server(settings: Settings, url: str) -> None:
+    """LLM_BASE_URL: another OpenAI-compatible server, such as a model on this machine. The Gemini key and the Gemini
+    fallback models belong to Google's address and are never used here."""
+    parts = urlsplit(url)
+    local = parts.hostname in ("localhost", "127.0.0.1", "::1")
+    if not parts.hostname or parts.scheme != "https" and not (local and parts.scheme == "http"):
+        raise ValueError("LLM_BASE_URL must be an https address, or http on this machine")
+    if not os.environ.get("LLM_MODEL"):
+        raise ValueError("LLM_BASE_URL needs LLM_MODEL: that server does not know the default model")
+    settings.models.llm_base_url = url
+    settings.models.llm_fallback_models = []
+    settings.llm_api_key = os.environ.get("LLM_API_KEY") or "none"  # the SDK wants a value; a local server ignores it
+
+
 def load_settings(config_path: Path | None = None) -> Settings:
     path = config_path or DEFAULT_CONFIG
     raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -240,6 +254,12 @@ def load_settings(config_path: Path | None = None) -> Settings:
     if _env_flag("LOCAL_LIMITS"):  # after the cap, the origins and the header, which it reads
         _lift_visitor_limits(settings.serve)
     settings.llm_api_key = os.environ.get("GEMINI_API_KEY") or None
+    if effort := os.environ.get("LLM_REASONING_EFFORT"):
+        if effort not in ("none", "low", "medium", "high"):
+            raise ValueError("LLM_REASONING_EFFORT must be none, low, medium or high")
+        settings.models.llm_reasoning_effort = effort
+    if url := os.environ.get("LLM_BASE_URL"):  # last: it replaces the key set above
+        _use_own_llm_server(settings, url)
     return settings
 
 
