@@ -9,6 +9,7 @@ import { AnswerSheet, Choices, Field, LinkRow } from '../ui/parts'
 import { Button, Card, Eyebrow, Meter, Pill, QuoteHighlight, StatusChip, type Status } from '../ui/primitives'
 import { Toast, useToast } from '../ui/Toast'
 import { PauseButton, useLoop, usePause } from './motion'
+import StageDemo from './StageDemo'
 import './design-board.css'
 
 // [token, name, use, sample text token]; the value shown is read from tokens.css at runtime, contrast is in tokens.test.ts
@@ -149,6 +150,7 @@ export default function DesignBoard() {
       </div>
 
       <SceneDemo />
+      <StageDemo />
 
       <section aria-labelledby="col" className="board-section">
         <h2 id="col">

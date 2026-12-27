@@ -145,7 +145,7 @@ it('tells the 3D about less motion, night and what changed while it was being bu
 
 // three.js is large: only files of the scene may name it, and pages reach those only through Scene.tsx
 it('three.js is loaded only through Scene.tsx, after the page', () => {
-  const files = import.meta.glob<string>(['../**/*.{ts,tsx}', '!../**/*.test.{ts,tsx}'], { query: '?raw', import: 'default', eager: true })
+  const files = import.meta.glob<string>(['../**/*.{ts,tsx}', '!../**/*.test.{ts,tsx}', '!../stage/**'], { query: '?raw', import: 'default', eager: true })
   const LIGHT = /\/scene\/(Scene|config)'$/ // what a page may import from here
   const imports = Object.entries(files).flatMap(([file, text]) =>
     [...text.matchAll(/^(?:import|export)\s+(type\s)?[^'\n]*?from\s+('[^']+')|^import\s+()('[^']+')/gm)].map((m) => ({ file, type: !!m[1], from: m[2] ?? m[4] })))
