@@ -275,7 +275,7 @@ function Exchange({ turn, running, typing, blocked, needs, onAgain }: ExchangePr
         )}
         {answer?.refused && (
           <div className="ask-refusal">
-            <p className="ask-note">No answer given: it does not guess.</p>
+            <p className="ask-note">Without an official answer, we do not guess.</p>
             <Button to="/check" variant="ghost" small>Check my eligibility</Button>
           </div>
         )}
@@ -356,7 +356,7 @@ function Sources({ answer, pages, at, id }: { answer: Answer; pages: ReturnType<
       <ol>
         {pages.map((p, i) => {
           const url = safeLink(p.url)
-          const parts = [...new Set(answer.citations.filter((c) => c.url === p.url && c.section_path).map((c) => c.section_path))]
+          const parts = [...new Set(answer.citations.filter((c) => c.url === p.url && c.section_path && c.section_path !== c.title).map((c) => c.section_path))]
           return (
             <li key={i} ref={at === i + 1 ? current : undefined} aria-current={at === i + 1 || undefined}>
               <span className="ask-number" aria-hidden="true">{i + 1}</span>

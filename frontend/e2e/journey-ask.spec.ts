@@ -63,7 +63,7 @@ test('journey 2: an answer with its source, a refusal, the pointers, a pasted pa
   // refused: nothing in the pages says it
   const pizza = await ask(page, 'What is the best pizza topping?')
   expect(pizza.answer).toMatchObject({ refused: true, coverage: null })
-  await expect(pizza.turn).toContainText('No answer given: it does not guess.')
+  await expect(pizza.turn).toContainText('Without an official answer, we do not guess.')
   await expect(pizza.turn.getByRole('region', { name: /^Sources?\b/ })).toHaveCount(0)
 
   // outside what is covered: a pointer, never another university's rules

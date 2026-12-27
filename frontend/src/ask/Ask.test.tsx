@@ -190,7 +190,7 @@ describe('Ask: answers', () => {
 
   it('markup in a question, an answer, a title or a section is shown, never run', async () => {
     const evil = '<img src=x onerror=alert(1)>'
-    answered({ text: `${evil} [1]`, citations: [{ marker: 1, chunk_id: 'c', url: 'https://www.tum.de/a', title: evil, section_path: evil }] })
+    answered({ text: `${evil} [1]`, citations: [{ marker: 1, chunk_id: 'c', url: 'https://www.tum.de/a', title: evil, section_path: `Part ${evil}` }] })
     show()
     await ask(evil)
     expect(document.querySelector('img')).toBeNull()

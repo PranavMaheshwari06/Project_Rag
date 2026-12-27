@@ -65,7 +65,8 @@
 @media (max-width: 900px) {
   .ask-turns { gap: var(--space-48); margin-bottom: var(--space-48); }
   .ask-turn { grid-template-columns: minmax(0, 1fr); padding-top: var(--space-28); }
-  .ask-sources { position: static; padding: var(--space-16) var(--space-18); }
+  .ask-sources { position: static; }
+  .ask-sources, .ask-feedback { padding: var(--space-16) var(--space-18); }
   .ask-next { margin-inline: 0; }
   .ask-examples { justify-content: flex-start; }
   .ask-form { padding: var(--space-18); border-radius: var(--r-14); }
