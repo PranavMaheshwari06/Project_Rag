@@ -50,7 +50,6 @@
   --line: var(--rule);
   --line2: var(--muted);
   --line3: var(--ink);
-  --edge: var(--rule);
   --hl: var(--sign);
   --hl-ink: var(--on-sign);
   --hl-soft: var(--fill);
@@ -60,15 +59,10 @@
   --no-line: var(--no);
   --need: var(--you);
   --need-line: var(--you);
-  --blue-soft: var(--fill);
-  --waking-blue: var(--you);
-  --asleep: var(--muted);
-  --tint-ghost: var(--fill);
   --tint-why: var(--fill);
   --why-line: var(--rule);
   --meter-track: var(--rule);
   --spin-track: var(--rule);
-  --ring-fill: var(--sign);
   --bar: var(--ink);
 
   /* type */
@@ -149,17 +143,9 @@
   --col-meter-label: 140px;
   --col-meter-text: 130px;
   --press: 1px;
-  --col-status: 380px;
   --header-h: 64px;
   --current-line: inset 0 -2px 0 var(--sign); /* under the current screen in the header */
-  --col-waking: 480px;
-  --beat-h: 48px;
-  --beat-move: -100px;
-  --step-col: 36px;
-  --step-dot: 26px;
-  --step-line-min: 40px;
-  --bar-h: 6px;
-  --gap-waking: 72px;
+  --col-held: 420px;
   --col-field: 220px;
   --col-pick: 260px;
   --col-why: 260px;
@@ -206,7 +192,6 @@
   --t-scan: 2.4s;
   --t-toast: 3.2s;
   --t-drift: 6s;
-  --t-beat-line: 1.6s;
   --t-marquee: 38s;
   --stagger-pop: 60ms;
   --stagger-rise: 70ms;

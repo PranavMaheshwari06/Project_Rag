@@ -409,27 +409,49 @@ test('Ask: a reload during an answer shows it as interrupted', async ({ page }) 
   await expect(turn.getByRole('button', { name: 'Ask again' })).toBeVisible()
 })
 
-test('a cold server: Waking follows the real stages, is accessible, then Continue opens the screen', async ({ page }) => {
+test('a cold server: the start-up screen follows the real stages, is accessible, then the screen opens by itself', async ({ page }) => {
   await page.unrouteAll()
   await serveReady(page, 'starting', 'loading_models', 'loading_models', 'ready')
   await page.goto('/check')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Starting up. This takes a moment.')
-  const current = page.locator('[aria-current="step"] strong')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('One moment. We are waking up.')
+  const current = page.locator('[aria-current="step"] b')
   await expect(current).toHaveText('Loading the search models')
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   expect(axe.violations).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
-  await page.getByRole('button', { name: 'Continue to Check' }).click({ timeout: 15_000 })
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Good morning. Check opens now.', { timeout: 15_000 })
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Am I eligible?')
   await expect(page.getByRole('main')).toBeFocused()
+})
+
+test('a question typed on Home waits on the start-up screen and is in the box of Ask afterwards, unsent', async ({ page }) => {
+  await page.unrouteAll()
+  let ready = false
+  const calls: string[] = []
+  await page.route(`${API}/**`, (route) => {
+    calls.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`)
+    return route.fulfill({ status: ready ? 200 : 503, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ready, stage: ready ? 'ready' : 'starting' }) })
+  })
+  await page.goto('/')
+  await page.getByLabel('Your own question').fill('Is my zebra diploma enough?')
+  await page.getByLabel('Your own question').press('Enter')
+  const held = page.getByLabel('Your question waits here')
+  await expect(held).toHaveValue('Is my zebra diploma enough?')
+  await held.fill('Is my zebra diploma enough for TUM?')
+  ready = true
+  const box = page.getByLabel('Your question', { exact: true })
+  await expect(box).toHaveValue('Is my zebra diploma enough for TUM?', { timeout: 15_000 })
+  await expect(box).toBeFocused()
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  expect(calls.filter((c) => !c.startsWith('GET'))).toEqual([])
 })
 
 test('a failed start offers a retry, and the example report works without the server', async ({ page }) => {
   await page.unrouteAll()
   await serveReady(page, 'failed')
   await page.goto('/ask')
-  await expect(page.getByRole('alert')).toContainText('could not start')
+  await expect(page.getByRole('alert')).toContainText('did not start')
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
   await page.getByRole('link', { name: 'See an example report' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Example report')

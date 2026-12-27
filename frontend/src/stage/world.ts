@@ -236,7 +236,7 @@ export function createWorld(canvas: HTMLCanvasElement, { still }: { still: boole
     for (const k of Object.keys(from) as (keyof Aim)[]) cam[k] = mix(cam[k], mix(from[k], to[k], e), k === 'fx' && !still ? 1 - exp(-dt * 7) : 1)
     look = mix(look, still || b.scene.name === 'cities' ? 0 : pointer * 0.07, 1 - exp(-dt * 4))
     const dark = mix(+a.dark, +b.dark, e)
-    const alive = !still && b.scene.name === 'wake' && b.scene.state.at < 4 // the only scene that moves by itself: the server is loading
+    const alive = !still && b.scene.name === 'wake' && b.scene.state.at < 4 && !b.scene.state.stop // the only scene that moves by itself: the server is loading
     const props = moveProps(dt, now, T < 0.5 ? a : b, alive)
     const sign = [a.scene.name, b.scene.name, A === B ? 0 : T.toFixed(4), ...Object.values(cam).map((v) => v.toFixed(3)), look.toFixed(4), dark.toFixed(3), JSON.stringify([a.scene.state, b.scene.state])].join()
     if (sign === last && !moving && !alive && !props) return false

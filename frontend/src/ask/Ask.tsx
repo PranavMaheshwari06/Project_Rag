@@ -53,7 +53,10 @@ export default function Ask() {
     if (!carried.question) return
     carried.question = ''
     // a question brought from Home: one Enter sends it. After the page change has moved focus to the content
-    queueMicrotask(() => input.current?.focus())
+    queueMicrotask(() => {
+      input.current?.focus()
+      input.current?.setSelectionRange(MAX_QUERY, MAX_QUERY) // go on typing at the end
+    })
   }, [])
   // leaving the screen cancels the request; a model call already running finishes, no new one starts
   useEffect(() => () => inflight.current?.abort(), [])
