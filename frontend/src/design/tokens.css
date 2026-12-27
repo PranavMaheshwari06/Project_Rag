@@ -2,37 +2,38 @@
    Day values first; night follows the system setting, at the end of the file. */
 :root {
   /* surfaces and text */
-  --paper: #ffffff;
-  --ink: #0b2530;
-  --muted: #3d535d;
-  --rule: #cddadf;
-  --fill: #eaf4f8;
+  --paper: #f7f9ff;
+  --card: #ffffff;
+  --ink: #212239;
+  --muted: #51526a;
+  --rule: #d8dcea;
+  --fill: #edf1fb;
+  /* header and footer, which frame every page */
+  --deep: #212239;
+  --on-deep: #f7f9ff;
+  --on-deep-2: #cfcfdd;
+  --deep-line: #43445c;
+  /* gold, the only accent: a fill with dark letters */
+  --sign: #e2b968;
+  --sign-hi: #d5a94f;
+  --on-sign: #212239;
+  --mark: #f3dfae; /* only behind a sentence quoted from an official page */
+  --on-mark: #212239;
+  --focus: #7a5710; /* gold on a light page needs this darker shade */
+  /* the four results, always with a word and an icon */
+  --ok: #17663f;
+  --no: #b3261e;
+  --you: #1f4fa3;
+  --uni: #43445c;
+  /* the sky of the 3D town on the home page; it goes with the town */
   --sky: #8fd0ee;
   --on-sky: #0b2530;
   --on-sky-2: #153845;
-  --sign: #ffcb00; /* a town sign: the main action */
-  --sign-hi: #ffd83d;
-  --sign-edge: #b98a00;
-  --on-sign: #111111;
-  --mark: #ffe25e; /* only behind a sentence quoted from an official page */
-  --on-mark: #111111;
-  --focus: #0a4cc0;
-  /* the four results, always with a word and an icon */
-  --ok: #0f6a34;
-  --no: #b01e0c;
-  --you: #0a4cc0;
-  --uni: #46555d;
 
-  /* a button has thickness: it goes down when pressed */
-  --sign-shadow: inset 0 0 0 2px #111111, 0 6px 0 var(--sign-edge), 0 6px 0 2px #111111, 0 16px 18px -6px #04202c66;
-  --sign-shadow-press: inset 0 0 0 2px #111111, 0 0 0 var(--sign-edge), 0 0 0 2px #111111, 0 3px 5px #04202c66;
-  --alt-shadow: inset 0 0 0 2px currentColor, 0 5px 0 var(--rule), 0 5px 0 2px currentColor;
-  --alt-shadow-press: inset 0 0 0 2px currentColor;
-  --opt-shadow: 0 4px 0 var(--rule);
   --round-shadow: 0 3px 10px #04202c40;
-  --town-shadow: inset 0 0 0 5px var(--sign), inset 0 0 0 8px #111111, 0 5px 0 var(--sign-edge), 0 18px 20px -10px #04202c59;
+  --town-shadow: inset 0 0 0 1px var(--sign-hi);
   --town-post: linear-gradient(90deg, #9aa4a9, #5d676c);
-  --sheet-shadow: 0 0 0 2px var(--ink), 0 10px 0 -2px var(--rule);
+  --sheet-shadow: 0 0 0 1px var(--rule);
 
   /* the planks, the same by day and by night: top, light line, front, side */
   --wood: #dca468;
@@ -54,7 +55,7 @@
 
   /* the names the old screens still use; each goes when its last screen is replaced */
   --bg: var(--paper);
-  --s1: var(--paper);
+  --s1: var(--card);
   --s2: var(--fill);
   --s3: var(--fill);
   --fg: var(--ink);
@@ -86,8 +87,8 @@
   --bar: var(--ink);
 
   /* type */
-  --din: 'Road Sign', 'DIN Alternate', 'Road Sign Fallback', sans-serif;
-  --sans: Atkinson, 'Atkinson Fallback', 'Segoe UI', system-ui, sans-serif;
+  --serif: 'Playfair Display', 'Playfair Fallback', Georgia, serif; /* headings and large numbers */
+  --sans: Lato, 'Lato Fallback', 'Segoe UI', system-ui, sans-serif;
   --fs-12: 12px;
   --fs-13: 13px;
   --fs-14: 14px;
@@ -103,8 +104,8 @@
   --fs-26: 26px;
   --fs-30: 30px;
   --fs-56: 56px;
-  --fs-display: clamp(34px, 3.9vw, 54px);
-  --fs-h2: clamp(27px, 2.7vw, 38px);
+  --fs-display: clamp(38px, calc(3vw + 16px), 64px);
+  --fs-h2: clamp(32px, calc(2.7vw + 16px), 56px);
   --fs-quote: clamp(24px, 2.6vw, 37px);
   --fs-town: clamp(22px, 2.1vw, 30px);
   --fs-number: clamp(46px, 4.6vw, 66px);
@@ -136,7 +137,7 @@
   --focus-w: 3px;
   --ring-offset: 3px;
   --tap: 44px;
-  --logo: 34px;
+  --logo: 26px;
   --wrap: 1240px;
   --gutter: 20px;
   --col-copy: 320px;
@@ -148,12 +149,12 @@
   --swatch-h: 88px;
   --stage-h: 72px;
   --scene-h: 560px;
-  --btn-h: 54px;
+  --btn-h: 50px;
   --btn-sm-h: 46px;
   --option-h: 50px;
   --plank-w: 60px;
   --plank-lg: 120px;
-  --hero-h: min(860px, calc(100svh - 68px));
+  --hero-h: min(860px, calc(100svh - 64px));
   --hero-min: 640px;
   --hero-scene-h: min(118vw, 520px); /* on narrow screens the scene stands below the text */
   --path-h: 460px;
@@ -169,10 +170,10 @@
   --meter-line-h: 22px;
   --col-meter-label: 140px;
   --col-meter-text: 130px;
-  --press: 5px;
+  --press: 1px;
   --col-status: 380px;
-  --header-h: 68px;
-  --current-line: inset 0 -4px 0 currentColor; /* under the current screen in the header */
+  --header-h: 64px;
+  --current-line: inset 0 -2px 0 var(--sign); /* under the current screen in the header */
   --col-waking: 480px;
   --beat-h: 48px;
   --beat-move: -100px;
@@ -208,6 +209,7 @@
   --t-none: 1ms;
   --t-zero: 0ms;
   /* the motion library (src/design/motion.css): durations, stagger steps and distances */
+  --t-stage: 420ms;
   --t-slide: 450ms;
   --t-pop: 500ms;
   --t-grow-y: 800ms;
@@ -237,19 +239,21 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #091a22;
-    --ink: #eaf3f6;
-    --muted: #afc3cb;
-    --rule: #24414e;
-    --fill: #11303d;
+    --paper: #0d0e11;
+    --card: #18191e;
+    --ink: #f1f1f4;
+    --muted: #a5a5b2;
+    --rule: #383945;
+    --fill: #212229;
+    --deep: #1a1b2a;
+    --sign-hi: #efcc85;
+    --focus: #e2b968;
+    --ok: #7fd3a2;
+    --no: #ff9d8f;
+    --you: #a9c6ff;
+    --uni: #d0d0d8;
     --sky: #0d2733;
     --on-sky: #eef7fa;
     --on-sky-2: #c3d6dd;
-    --mark: #ffd21f;
-    --focus: #ffcb00;
-    --ok: #76e09b;
-    --no: #ffa193;
-    --you: #9cc0ff;
-    --uni: #bccad0;
   }
 }

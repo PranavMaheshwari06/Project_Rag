@@ -1,0 +1,6 @@
+/* The stage fills the screen behind the page. Sections paint their ground below it (z-index -2) and their text above it. */
+.stage { position: fixed; z-index: -1; inset: 0; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity var(--t-stage); }
+.stage[data-stage='on'] { opacity: 1; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+@media print { .stage { display: none; } }
+@media (prefers-reduced-motion: reduce) { .stage { transition: none; } }

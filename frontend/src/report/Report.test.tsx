@@ -80,7 +80,7 @@ describe('Report', () => {
     show(only(TUM))
     const c = card()
     expect((c).textContent).toContain('Needs information or review')
-    expect((c).textContent).toContain('3 of 8 requirements met.') // the summer deadline does not apply and is not counted
+    expect((c).textContent).toContain('4 of 8 requirements met.') // the summer deadline does not apply and is not counted
     expect((c).textContent).toContain('2 are decided by the university or the embassy')
     expect((c).textContent).toContain('This is not an admission decision.')
     expect((c).textContent).toContain('Second-pass check (not hand-verified)')
@@ -92,7 +92,7 @@ describe('Report', () => {
     const admitted = screen.getByRole('region', { name: 'To be admitted' })
     expect((admitted).textContent).toContain('Needs information or review')
     const labels = within(admitted).getAllByRole('article').map((a) => within(a).getByTestId('chip').textContent)
-    expect(labels).toEqual(['Needs your info', 'The university decides', 'The university decides', 'Meets'])
+    expect(labels).toEqual(['The university decides', 'The university decides', 'Meets', 'Meets'])
     expect((screen.getByRole('region', { name: 'To apply' })).textContent).toContain('Items still needed')
     expect((screen.getByRole('region', { name: 'Money for the visa' })).textContent).toContain('Needs your info')
   })
@@ -146,7 +146,7 @@ describe('Report', () => {
     const onGoTo = vi.fn()
     show(only(DEMO.results[1]), onGoTo)
     const buttons = screen.getAllByRole('button', { name: 'Go to field' })
-    expect(buttons).toHaveLength(3) // credits, English, blocked account; class rank has no box
+    expect(buttons).toHaveLength(2) // credits, blocked account; class rank has no box
     fireEvent.click(buttons[0])
     expect(onGoTo).toHaveBeenCalledWith('total_credits')
   })

@@ -33,8 +33,9 @@ function contrast(a: string, b: string) {
 const PAIRS: [string, string, number][] = [
   ['ink', 'paper', 7], ['ink', 'fill', 7], ['muted', 'paper', 7], ['muted', 'fill', 4.5],
   ['on-sky', 'sky', 7], ['on-sky-2', 'sky', 4.5], ['on-mark', 'mark', 7], ['on-sign', 'sign', 7], ['on-sign', 'sign-hi', 7],
+  ['on-deep', 'deep', 7], ['on-deep-2', 'deep', 7], ['sign', 'deep', 4.5], ['ink', 'card', 7], ['muted', 'card', 4.5], ['focus', 'card', 3],
   ['paper', 'ink', 7], // pressed choices, the question on an answer sheet, the toast
-  ...['ok', 'no', 'you', 'uni'].flatMap((c): [string, string, number][] => [[c, 'paper', 4.5], [c, 'fill', 4.5]]),
+  ...['ok', 'no', 'you', 'uni'].flatMap((c): [string, string, number][] => [[c, 'paper', 4.5], [c, 'card', 4.5], [c, 'fill', 4.5]]),
   ['focus', 'paper', 3], ['focus', 'fill', 3], ['focus', 'sky', 3], ['muted', 'paper', 3],
   // the old screens' names, until their screens are replaced
   ...['fg', 'muted', 'faint', 'fg-soft', 'fg-body', 'need'].flatMap((c): [string, string, number][] =>

@@ -71,7 +71,7 @@ for (const route of ROUTES) {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     const loaded = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/['"]/g, '')))
-    expect(loaded).toEqual(expect.arrayContaining(['Road Sign', 'Atkinson']))
+    expect(loaded).toEqual(expect.arrayContaining(['Playfair Display', 'Lato']))
 
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme })

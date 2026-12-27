@@ -1,54 +1,67 @@
 {
   "kit-m-sc-computational-and-data-science": {
     "university": "KIT",
-    "programme": "M.Sc. Computational and Data Science"
+    "programme": "M.Sc. Computational and Data Science",
+    "url": "https://www.sle.kit.edu/english/vorstudium/master-computational-data-science.php"
   },
   "kit-m-sc-computer-science": {
     "university": "KIT",
-    "programme": "M.Sc. Computer Science"
+    "programme": "M.Sc. Computer Science",
+    "url": "https://www.sle.kit.edu/english/vorstudium/master-computer-science.php"
   },
   "rwth-aachen-m-sc-computer-science": {
     "university": "RWTH Aachen",
-    "programme": "M.Sc. Computer Science"
+    "programme": "M.Sc. Computer Science",
+    "url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/studiengaenge/liste-aktuelle-studiengaenge/studiengangbeschreibung/~bcfg/informatik-m-sc/?lidx=1"
   },
   "rwth-aachen-m-sc-data-science": {
     "university": "RWTH Aachen",
-    "programme": "M.Sc. Data Science"
+    "programme": "M.Sc. Data Science",
+    "url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/studiengaenge/liste-aktuelle-studiengaenge/studiengangbeschreibung/~pzpc/data-science-m-sc/?lidx=1"
   },
   "saarland-university-m-sc-computer-science": {
     "university": "Saarland University",
-    "programme": "M.Sc. Computer Science"
+    "programme": "M.Sc. Computer Science",
+    "url": "https://www.uni-saarland.de/en/study/programmes/master/informatics.html"
   },
   "saarland-university-m-sc-data-science-and-artificial-intelligence": {
     "university": "Saarland University",
-    "programme": "M.Sc. Data Science and Artificial Intelligence"
+    "programme": "M.Sc. Data Science and Artificial Intelligence",
+    "url": "https://www.uni-saarland.de/en/study/programmes/master/data-science.html"
   },
   "tu-berlin-m-sc-computer-science": {
     "university": "TU Berlin",
-    "programme": "M.Sc. Computer Science"
+    "programme": "M.Sc. Computer Science",
+    "url": "https://www.tu.berlin/en/studying/study-programs/all-programs-offered/study-course/computer-science-informatik-m-sc"
   },
   "tu-darmstadt-m-sc-artificial-intelligence-and-machine-learning": {
     "university": "TU Darmstadt",
-    "programme": "M.Sc. Artificial Intelligence and Machine Learning"
+    "programme": "M.Sc. Artificial Intelligence and Machine Learning",
+    "url": "https://www.tu-darmstadt.de/studieren/studieninteressierte/studienangebot_studiengaenge/studiengang_334592.en.jsp"
   },
   "tu-darmstadt-m-sc-computer-science": {
     "university": "TU Darmstadt",
-    "programme": "M.Sc. Computer Science"
+    "programme": "M.Sc. Computer Science",
+    "url": "https://www.tu-darmstadt.de/studieren/studieninteressierte/studienangebot_studiengaenge/studiengang_334656.en.jsp"
   },
   "tu-dresden-m-sc-computer-science": {
     "university": "TU Dresden",
-    "programme": "M.Sc. Computer Science"
+    "programme": "M.Sc. Computer Science",
+    "url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en"
   },
   "tum-m-sc-data-engineering-and-analytics": {
     "university": "TUM",
-    "programme": "M.Sc. Data Engineering and Analytics"
+    "programme": "M.Sc. Data Engineering and Analytics",
+    "url": "https://www.tum.de/en/studies/degree-programs/detail/data-engineering-and-analytics-master-of-science-msc"
   },
   "tum-m-sc-informatics": {
     "university": "TUM",
-    "programme": "M.Sc. Informatics"
+    "programme": "M.Sc. Informatics",
+    "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-master-of-science-msc"
   },
   "university-of-stuttgart-m-sc-computer-science": {
     "university": "University of Stuttgart",
-    "programme": "M.Sc. Computer Science"
+    "programme": "M.Sc. Computer Science",
+    "url": "https://www.uni-stuttgart.de/en/study/study-programs/Computer-Science-M.Sc.-00001/"
   }
 }

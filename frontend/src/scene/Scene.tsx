@@ -66,7 +66,7 @@ export default function Scene({ bridges, selected, plank, view = 'home', onPick,
     giveUp.current = off
     const start = async () => {
       // the signs are painted once, so their font comes first; without it they are painted in the fallback font
-      const [{ createWorld }] = await Promise.all([import('./world'), document.fonts?.load("700 100px 'Road Sign'").catch(() => null)])
+      const [{ createWorld }] = await Promise.all([import('./world'), document.fonts?.load('700 100px Lato').catch(() => null)])
       if (signal.aborted) return
       el.prepend(canvas)
       const onFirstFrame = () => {

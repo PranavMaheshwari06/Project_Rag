@@ -11,9 +11,9 @@
         "headline": "needs_information_or_review",
         "admission": {
           "counts": {
-            "meets": 1,
+            "meets": 2,
             "does_not_meet": 0,
-            "unknown": 3,
+            "unknown": 2,
             "not_published": 0
           },
           "headline": "needs_information_or_review"
@@ -86,12 +86,12 @@
             "label": "Proof of English proficiency: IELTS 6.5, TOEFL iBT 88, PTE 65, Cambridge CAE/CPE grade A-C, or at least 50% of the prior programme taught in English",
             "category": "admission",
             "severity": "hard",
-            "verdict": "unknown",
-            "entered": null,
+            "verdict": "meets",
+            "entered": "7.0",
             "required": ">= 6.5",
-            "margin": null,
-            "reason": "missing_fact",
-            "action": "Provide the missing fact for: Proof of English proficiency: IELTS 6.5, TOEFL iBT 88, PTE 65, Cambridge CAE/CPE grade A-C, or at least 50% of the prior programme taught in English.",
+            "margin": "0.5",
+            "reason": null,
+            "action": null,
             "citations": [
               {
                 "doc_id": "de/tum/language-certificates",
@@ -259,9 +259,9 @@
         "headline": "needs_information_or_review",
         "admission": {
           "counts": {
-            "meets": 1,
+            "meets": 2,
             "does_not_meet": 0,
-            "unknown": 7,
+            "unknown": 6,
             "not_published": 0
           },
           "headline": "needs_information_or_review"
@@ -420,12 +420,12 @@
             "label": "English at level C1: IELTS 7.0, TOEFL iBT 95 (5 on the 2026 scale), TOEFL paper-based 600, Cambridge C1 Advanced or C2 Proficiency (grade A to C), or PTE Academic 76",
             "category": "admission",
             "severity": "hard",
-            "verdict": "unknown",
-            "entered": null,
+            "verdict": "meets",
+            "entered": "7.0",
             "required": ">= 7.0",
-            "margin": null,
-            "reason": "missing_fact",
-            "action": "Provide the missing fact for: English at level C1: IELTS 7.0, TOEFL iBT 95 (5 on the 2026 scale), TOEFL paper-based 600, Cambridge C1 Advanced or C2 Proficiency (grade A to C), or PTE Academic 76.",
+            "margin": "0.0",
+            "reason": null,
+            "action": null,
             "citations": [
               {
                 "doc_id": "de/saarland/masters-application-guide",
