@@ -392,3 +392,7 @@ Four evaluation rounds with the model kept landing on the same answer: the model
 - **Six evidence passages instead of four.** 17 items had the fact in the reranker's top 15 but not in the top 4. Gain: +14, none lost, at no extra call (longer prompts only).
 
 Not done: query rewriting and per-part splitting (+1 when measured in PR C), a multilingual embedder for German-only pages (a deploy-size decision).
+
+## 2026-12-27 — DRAFT: nDCG counts a page once
+
+The gold labels say which pages answer a question, but nDCG counted every relevant chunk. With at most two chunks per page in the result, a perfect ranking for a question answered by one long page could reach only 0.553, so the reranked mode looked worse than plain hybrid (0.527 against 0.586). Each page now counts once, at its first relevant chunk. Rankings, recall and MRR did not change; nDCG@5 is 0.852 with the reranker and 0.777 for hybrid.

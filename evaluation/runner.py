@@ -14,7 +14,7 @@ from evaluation.bootstrap import bootstrap_ci
 from evaluation.extraction_eval import compare, summarize
 from evaluation.latency_eval import summarize_latencies
 from evaluation.refusal_eval import calibrate, confusion
-from evaluation.retrieval_eval import count_relevant_chunks, evaluate_ranking, load_gold
+from evaluation.retrieval_eval import evaluate_ranking, load_gold
 from generation.answer_generator import generate_answer
 from generation.llm_client import LLMClient
 from retrieval.pipeline import MODES, build_pipeline
@@ -59,7 +59,6 @@ def run_benchmark(settings: Settings) -> BenchmarkResult:
     # Load both models before recording query latency; downloads/loading are
     # startup costs, not steady-state retrieval latency.
     pipeline.search(gold[0].question, mode="hybrid_rerank", top_k=max(ks))
-    total_relevant = {g.qid: count_relevant_chunks(corpus, g) for g in gold_retrieval}
     boot = (settings.evaluation.bootstrap_resamples, settings.evaluation.bootstrap_seed)
     cache, retrieval_rows, configs = {}, {}, []
     by_kind = {kind: [] for kind in sorted({g.kind for g in gold_retrieval})}
@@ -69,7 +68,7 @@ def run_benchmark(settings: Settings) -> BenchmarkResult:
             start = time.perf_counter()
             results = pipeline.search(item.question, mode=mode, top_k=max(ks))
             latency = (time.perf_counter() - start) * 1000
-            metrics = evaluate_ranking([r.chunk for r in results], item, ks, total_relevant[item.qid])
+            metrics = evaluate_ranking([r.chunk for r in results], item, ks)
             rows.append({"qid": item.qid, "kind": item.kind, "metrics": metrics, "latency_ms": latency})
             if mode == "hybrid_rerank":
                 cache[item.qid] = results
@@ -198,7 +197,7 @@ def _retrieval_table(configs: list[ConfigMetrics]) -> str:
 
 def render_markdown_table(result: BenchmarkResult) -> str:
     parts = [_retrieval_table(result.configs),
-             f"\n_{result.gold_size} answerable questions; {result.total_gold_size} total items; "
+             f"\n_{result.gold_size} answerable development questions; {result.total_gold_size} total items; "
              f"{result.chunk_count} chunks. Generated {result.generated_at}._"]
     if unreviewed := result.reviewer_counts.get("model"):
         parts.append(f"\n_{unreviewed} gold items are not yet human-reviewed: numbers that include them are provisional._")
@@ -237,7 +236,8 @@ def render_markdown_table(result: BenchmarkResult) -> str:
         a = result.answers
         parts.append(f"\n_Answer quality (hybrid+rerank, {a.generation_mode}): groundedness {a.groundedness:.3f}, "
                      f"unsupported-claim rate {a.unsupported_claim_rate:.3f}, refusal rate {a.refusal_rate:.3f} "
-                     f"— {a.method}._")
+                     f"({a.method}). Quoted answers are copied from their source, so the first two hold by "
+                     f"construction and say nothing about answers a model writes._")
     return "\n".join(parts)
 
 

@@ -367,6 +367,6 @@ Canonical record SHA-256: `430b7664c0bc143e8a08fde7f0a1b9ae16e192bdbe8d1aa608a52
 
 ## Snapshot bindings
 
-The inventory locks raw-byte hashes for 49 baseline inputs, canonical original-record hashes for 13 programmes, and raw/cleaned snapshot hashes for 42 source documents. No extraction record, verification tier, audit score, retrieval label or benchmark is changed.
+The inventory locks raw-byte hashes for 48 baseline inputs, canonical original-record hashes for 13 programmes, and raw/cleaned snapshot hashes for 42 source documents. No extraction record, verification tier, audit score, retrieval label or benchmark is changed.
 
 Run `make validate-rule-inventory` for identities, bindings and rendered-document consistency. Run `make validate-rule-inventory ARGS="--check-cache"` locally to also validate raw/cleaned snapshot hashes and every original/supplemental quote. The default check does not claim raw-page or live-page verification. To explicitly regenerate the Markdown after editing the draft inventory, run `.venv/bin/python scripts/validate_rule_inventory.py --render`.

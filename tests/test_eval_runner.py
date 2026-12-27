@@ -1,6 +1,7 @@
 import json
 
 from core.config import Settings
+from evaluation.retrieval_eval import GoldItem, evaluate_ranking
 from evaluation.runner import aggregate, run_benchmark
 from schemas.common import Chunk, RetrievedChunk
 
@@ -86,3 +87,25 @@ def test_table_flags_unreviewed_gold_as_provisional():
                              reviewer_counts={"human": 3, "model": 2})
     assert "2 gold items are not yet human-reviewed" in render_markdown_table(result)
     assert "provisional" not in render_markdown_table(result.model_copy(update={"reviewer_counts": {"human": 5}}))
+
+
+def _page_ranking(*doc_ids):
+    return [Chunk(chunk_id=f"{d}::{i}", doc_id=d, source=d, url="", title="", section_path="", text="x", token_count=1)
+            for i, d in enumerate(doc_ids)]
+
+
+def test_ndcg_counts_a_page_once_so_the_page_cap_cannot_lower_it():
+    # labels are per page: the page at rank 1 is a perfect result, however many chunks the page has
+    one_page = GoldItem(qid="q", question="?", relevant_doc_ids=["a"])
+    m = evaluate_ranking(_page_ranking("a", "a", "x", "y", "z"), one_page, [5])
+    assert m["ndcg"]["@5"] == 1.0
+    # a second chunk of a page already found adds nothing
+    assert m["ndcg"] == evaluate_ranking(_page_ranking("a", "x", "x", "y", "z"), one_page, [5])["ndcg"]
+
+
+def test_ndcg_falls_when_a_relevant_page_comes_late_or_never():
+    two_pages = GoldItem(qid="q", question="?", relevant_doc_ids=["a", "b"])
+    score = lambda *docs: evaluate_ranking(_page_ranking(*docs), two_pages, [5])["ndcg"]["@5"]  # noqa: E731
+    assert score("a", "b", "x") == 1.0
+    assert 1.0 > score("a", "x", "x", "b") > score("a", "x", "x", "x") > score("x", "a", "x", "x") > 0
+    assert score("x", "y") == 0.0
