@@ -22,7 +22,7 @@ export default function Example() {
           Example report
         </h1>
         <p>
-          A made-up applicant with a four-year B.Tech in computer science from India, checked against two programmes for
+          A made-up applicant with a four-year B.Tech in computer science from India and IELTS 7.0, checked against two programmes for
           the winter term {demo.results[0].report.starting_year}. Every line is a requirement from the university's
           official pages.
         </p>
