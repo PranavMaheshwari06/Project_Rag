@@ -1,6 +1,5 @@
 /* The shared parts, from the design mock. */
 
-/* a button is a town sign with thickness: it goes down when pressed */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -8,25 +7,23 @@
   gap: var(--space-10);
   min-height: var(--btn-h);
   padding: var(--space-10) var(--space-26);
-  border: 0;
-  border-radius: var(--r-10);
-  font: 700 var(--fs-21)/1.1 var(--din);
+  border: var(--hairline) solid transparent;
+  border-radius: var(--r-pill);
+  font: 700 var(--fs-17)/1.1 var(--sans);
   text-decoration: none;
   cursor: pointer;
-  transition: transform var(--t-press), box-shadow var(--t-press), background-color var(--t-press);
+  transition: transform var(--t-press), background-color var(--t-press);
 }
 .btn:active { transform: translateY(var(--press)); }
 .btn:disabled,
 .btn[aria-disabled='true'] { cursor: not-allowed; opacity: .55; transform: none; }
-.btn-hl { background: var(--sign); color: var(--on-sign); box-shadow: var(--sign-shadow); }
+.btn-hl { background: var(--sign); color: var(--on-sign); }
 .btn-hl:hover { background: var(--sign-hi); }
-.btn-hl:active { box-shadow: var(--sign-shadow-press); }
-.btn-ghost { background: var(--paper); color: var(--ink); box-shadow: var(--alt-shadow); }
+.btn-ghost { background: transparent; border-color: var(--muted); color: var(--ink); }
 .btn-ghost:hover { background: var(--fill); }
-.btn-ghost:active { box-shadow: var(--alt-shadow-press); }
 /* pressed: filled, not only a colour change of the edge */
-.btn-ghost[aria-pressed='true'] { background: var(--ink); color: var(--paper); box-shadow: none; }
-.btn-sm { min-height: var(--btn-sm-h); padding: var(--space-8) var(--space-18); font-size: var(--fs-18); }
+.btn-ghost[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.btn-sm { min-height: var(--btn-sm-h); padding: var(--space-8) var(--space-18); font-size: var(--fs-16); }
 .btn-link {
   display: inline-flex;
   align-items: center;
@@ -42,7 +39,7 @@
   cursor: pointer;
 }
 
-.card { background: var(--paper); border: var(--hairline) solid var(--rule); border-radius: var(--r-14); }
+.card { background: var(--card); border: var(--hairline) solid var(--rule); border-radius: var(--r-14); }
 .card-hover { transition: background-color var(--t-ui); }
 .card-hover:hover { background: var(--fill); }
 
@@ -189,17 +186,16 @@
   border-radius: var(--r-8);
   background: var(--paper);
   font-weight: 600;
-  box-shadow: var(--opt-shadow);
-  transition: transform var(--t-press), box-shadow var(--t-press);
+  transition: background-color var(--t-press);
 }
-.q-options input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--paper); box-shadow: none; transform: translateY(var(--space-4)); }
+.q-options input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .q-options input:focus-visible + span { outline: var(--focus-w) solid var(--focus); outline-offset: var(--ring-offset); }
-.q.is-open .q-options span { border-style: dashed; color: var(--muted); box-shadow: none; }
+.q.is-open .q-options span { border-style: dashed; color: var(--muted); }
 .q.is-open .input:not([aria-invalid]) { border-style: dashed; }
 .q.is-open select.input { color: var(--muted); }
 
 /* the answer sheet: question, answer and sources are three visibly different areas */
-.sheet { overflow: hidden; border-radius: var(--r-14); background: var(--paper); box-shadow: var(--sheet-shadow); }
+.sheet { overflow: hidden; border-radius: var(--r-14); background: var(--card); box-shadow: var(--sheet-shadow); }
 .sheet p { margin: 0; }
 .sheet-question { padding: var(--space-16) var(--space-22); background: var(--ink); color: var(--paper); font-size: var(--fs-18); font-weight: 650; overflow-wrap: anywhere; }
 .sheet-body { display: grid; gap: var(--space-12); padding: var(--space-22); font-size: var(--fs-19); line-height: 1.6; overflow-wrap: anywhere; }

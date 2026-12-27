@@ -11,10 +11,11 @@ body {
 a { color: inherit; text-underline-offset: var(--ring-offset); }
 h1, h2, h3, .serif {
   margin: 0;
-  font-family: var(--din);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -.005em;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  line-height: 1.1;
+  letter-spacing: -.012em;
   text-wrap: balance;
 }
 h1 { font-size: var(--fs-display); }

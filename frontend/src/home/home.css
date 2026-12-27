@@ -57,12 +57,12 @@
   border-radius: var(--r-6);
   background: var(--mark);
   color: var(--on-mark);
-  font: 700 var(--fs-17)/1 var(--din);
+  font: 700 var(--fs-17)/1 var(--serif);
   cursor: pointer;
 }
 .cite::after { content: ''; position: absolute; inset: calc((var(--chip-h) - var(--tap)) / 2); }
 .sources li { display: grid; grid-template-columns: var(--chip-h) 1fr; gap: var(--space-10); padding: var(--space-8) var(--space-6); border-radius: var(--r-6); }
-.sources b { padding-top: var(--space-8); font: 700 var(--fs-21)/1.3 var(--din); }
+.sources b { padding-top: var(--space-8); font: 700 var(--fs-21)/1.3 var(--serif); }
 .sources div > span { color: var(--muted); font-size: var(--fs-16); }
 .sources li[aria-current] { background: var(--mark); color: var(--on-mark); }
 .sources li[aria-current] div > span { color: inherit; }
@@ -93,9 +93,9 @@
 button.home-step { cursor: pointer; }
 button.home-step:hover { background: var(--fill); }
 button.home-step[aria-pressed='true'] { background: var(--fill); border-radius: var(--r-10); box-shadow: inset 0 0 0 var(--ring) var(--ink); }
-.home-step-n { grid-row: 1 / 4; font: 700 var(--fs-step)/1 var(--din); color: var(--muted); }
+.home-step-n { grid-row: 1 / 4; font: 700 var(--fs-step)/1 var(--serif); color: var(--muted); }
 [aria-pressed='true'] .home-step-n { color: var(--ink); }
-.home-step b { font: 700 var(--fs-22)/1.2 var(--din); }
+.home-step b { font: 700 var(--fs-22)/1.2 var(--serif); }
 .home-strip { display: flex; gap: var(--space-4); margin-top: var(--space-6); }
 .home-strip .plank { flex: 0 1 auto; width: auto; min-width: 0; height: var(--space-22); overflow: visible; }
 
@@ -135,13 +135,13 @@ button.home-step[aria-pressed='true'] { background: var(--fill); border-radius: 
 .town::before { left: 22%; }
 .town::after { right: 22%; }
 .town:hover { transform: perspective(var(--perspective)) rotateX(9deg) translateY(calc(-1 * var(--press))); }
-.town b { display: block; font: 700 var(--fs-town)/1.1 var(--din); }
+.town b { display: block; font: 700 var(--fs-town)/1.1 var(--serif); }
 .town span { font-size: var(--fs-16); }
 
 .home-numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-32) var(--space-48); }
 .home .home-numbers { margin: var(--space-32) 0; }
 .home-numbers li { padding-top: var(--space-16); border-top: var(--ring) solid var(--ink); }
-.home-numbers strong { display: block; margin-bottom: var(--space-10); font: 700 var(--fs-number)/1 var(--din); font-variant-numeric: tabular-nums; }
+.home-numbers strong { display: block; margin-bottom: var(--space-10); font: 700 var(--fs-number)/1 var(--serif); font-variant-numeric: tabular-nums; }
 .home-numbers small { font-size: .46em; }
 
 @media (max-width: 900px) {
