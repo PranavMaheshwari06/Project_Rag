@@ -31,9 +31,6 @@ index:
 extract:
 	$(PY) scripts/extract.py $(ARGS)
 
-questions:  # write the blind test set in the browser, http://127.0.0.1:8002
-	$(PY) -m uvicorn evaluation.question_page:app --port 8002
-
 review:
 	$(PY) -m uvicorn extraction.review:app --port 8001
 
@@ -115,4 +112,4 @@ fmt:
 up:
 	docker compose up --build
 
-.PHONY: venv install crawl ingest index extract review questions eval ablation funnel compare-agent eval-llm-refusal eval-parse eval-eligibility eligibility parse-profile validate-rule-inventory openapi transcripts ui-contract gate check test run fmt up
+.PHONY: venv install crawl ingest index extract review eval ablation funnel compare-agent eval-llm-refusal eval-parse eval-eligibility eligibility parse-profile validate-rule-inventory openapi transcripts ui-contract gate check test run fmt up
