@@ -392,3 +392,15 @@ Four evaluation rounds with the model kept landing on the same answer: the model
 - **Six evidence passages instead of four.** 17 items had the fact in the reranker's top 15 but not in the top 4. Gain: +14, none lost, at no extra call (longer prompts only).
 
 Not done: query rewriting and per-part splitting (+1 when measured in PR C), a multilingual embedder for German-only pages (a deploy-size decision).
+
+## 2026-12-26 — DRAFT: the 3D becomes a stage behind the page, driven by scrolling
+
+The first 3D home page showed one detailed model town in a box, and scrolling did nothing to it. It is replaced, one pull request at a time, by a fixed stage of plain blocks that rebuilds for each section, with one long scene that checks a stored example application requirement by requirement. The results shown are calculated beforehand by the rules engine; the browser never decides anything. The page stays complete without 3D.
+
+What it costs: the town, merged one day earlier, is deleted.
+
+## 2026-12-27 — DRAFT: one accent colour, and it never means a result
+
+The look is dark ink on a cool white page with gold as the only accent, Playfair Display for headings and Lato for text, all self-hosted. Gold marks what can be pressed or is chosen, and the sentence quoted from an official page. Green, red, blue and grey belong to the four results and always come with a word and an icon. I chose it from three colour sets and three font pairs on a clickable mock.
+
+Gold on white is too pale for text (1.8 to 1), so it is only a fill with dark letters there; focus rings use a darker shade. `tokens.test.ts` checks every pair by day and by night.

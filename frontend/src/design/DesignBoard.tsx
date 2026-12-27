@@ -17,7 +17,8 @@ const SWATCHES = [
   ['--fill', 'Fill', 'A second area', '--ink'],
   ['--ink', 'Ink', 'Text', '--paper'],
   ['--muted', 'Muted', 'Secondary text, outlines', '--paper'],
-  ['--sky', 'Sky', 'Header, footer, scene', '--on-sky'],
+  ['--deep', 'Deep', 'Header, footer', '--on-deep'],
+  ['--sky', 'Sky', 'The scene', '--on-sky'],
   ['--sign', 'Sign', 'The main action', '--on-sign'],
   ['--mark', 'Mark', 'A sentence from an official page', '--on-mark'],
   ['--ok', 'Meets', 'Status', '--paper'],
@@ -179,11 +180,11 @@ export default function DesignBoard() {
         </h2>
         <div className="board-grid board-grid-320">
           <div className="board-stack">
-            <Eyebrow>Headings and signs: Road Sign</Eyebrow>
+            <Eyebrow>Headings and large numbers: Playfair Display</Eyebrow>
             <span className="serif type-display">Can you apply?</span>
           </div>
           <div className="board-stack">
-            <Eyebrow>Everything else: Atkinson Hyperlegible Next</Eyebrow>
+            <Eyebrow>Everything else: Lato</Eyebrow>
             <span className="type-body">
               Add your degree, grades and test scores. One idea per sentence, about 20 words at most.
             </span>

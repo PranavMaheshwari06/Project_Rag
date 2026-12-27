@@ -27,6 +27,7 @@ describe('style lint', () => {
     ['src/a.css', '@media (max-width: 640px) {'],
     ['src/design/tokens.css', ':root { --bg: #0B0B0D; --space-12: 12px; }'],
     ['src/scene/config.ts', "  water: '#0b7288',"],
+    ['src/stage/config.ts', "  brick: '#bd7452',"],
     ['src/a.tsx', '<a href="#main">Skip to content</a>'],
   ])('allows %s: %s', (file, line) => {
     expect(problems(file, line)).toEqual([])

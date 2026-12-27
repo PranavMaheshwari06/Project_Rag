@@ -37,7 +37,7 @@ export const WALK = {
 }
 
 /** the family name in src/design/fonts.css, for the town signs */
-export const SIGN_FONT = "'Road Sign', sans-serif"
+export const SIGN_FONT = 'Lato, sans-serif'
 
 /** pictures averaged into the final one when nothing moves: more means softer light and more work */
 export const SAMPLES = 56
