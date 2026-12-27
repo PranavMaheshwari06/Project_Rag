@@ -413,6 +413,7 @@ test('Ask extras: the checked details, a pasted page and a note work, accessibly
   await turn.getByRole('button', { name: 'Report a problem' }).click()
   await turn.getByLabel('What is wrong with this answer?').fill('The fee is not 85 EUR')
   await turn.getByRole('checkbox', { name: /may be stored/ }).check()
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })) // nothing half under the fixed header
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   expect(axe.violations).toEqual([])
