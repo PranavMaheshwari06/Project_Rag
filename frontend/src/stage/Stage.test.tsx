@@ -62,8 +62,9 @@ it('loads after the page, draws the section on screen with what the page says, a
   expect(stage()).toBe('on')
   expect(onStage).toHaveBeenLastCalledWith('on')
   nextFrame()
-  expect(made[0].frames[0].a).toMatchObject({ scene: { name: 'long', state: {} }, dark: true, mark: -1 }) // jsdom has no layout: every box is 0 high, so the last one counts
+  expect(made[0].frames[0].a).toMatchObject({ scene: { name: 'ask', state: {} }, dark: true, mark: -1 }) // the page has said nothing about 'long' yet; jsdom has no layout: every box is 0 high, so the last one counts
   expect(onScroll).toHaveBeenCalledWith('long', expect.any(Number))
+  expect(onScroll).toHaveBeenCalledOnce()
   nextFrame()
   const drawn = made[0].frames.length
   nextFrame()
@@ -71,8 +72,24 @@ it('loads after the page, draws the section on screen with what the page says, a
   rerender(<Page scenes={{ long: { kinds: ['meets'] } }} mark={0} />)
   nextFrame()
   expect(made[0].frames[made[0].frames.length - 1].a).toMatchObject({ scene: { state: { kinds: ['meets'] } }, mark: 0 })
+  expect(onScroll).toHaveBeenCalledOnce() // a page that keeps the value in its state does not go round in circles
+  queue = []
   act(() => void window.dispatchEvent(new Event('scroll')))
   expect(queue).toHaveLength(1)
+})
+
+it('draws again when the places move without a scroll: a font arrives, a question opens', async () => {
+  let moved = () => {}
+  const disconnect = vi.fn()
+  vi.stubGlobal('ResizeObserver', class { constructor(f: () => void) { moved = f } observe() {} disconnect = disconnect })
+  const { unmount } = render(<Page scenes={{}} />)
+  await loaded()
+  for (let i = 0; i < 3; i++) nextFrame()
+  expect(queue).toHaveLength(0)
+  moved()
+  expect(queue).toHaveLength(1)
+  unmount()
+  expect(disconnect).toHaveBeenCalledOnce()
 })
 
 it('keeps drawing while blocks move', async () => {
@@ -110,4 +127,13 @@ it('frees everything on leaving, also when it leaves before the 3D has loaded', 
   expect(made[0].world.dispose).toHaveBeenCalledOnce()
   window.dispatchEvent(new Event('scroll'))
   expect(queue).toHaveLength(0)
+})
+
+// three.js is large: a page reaches it only through the late import of world.ts in Stage.tsx
+it('three.js is loaded only through Stage.tsx, after the page', () => {
+  const files = import.meta.glob<string>(['../**/*.{ts,tsx}', '!../**/*.test.{ts,tsx}', '!../scene/**'], { query: '?raw', import: 'default', eager: true })
+  const naming = (what: RegExp) => Object.keys(files).filter((file) => what.test(files[file]))
+  expect(naming(/['"]three(\/|['"])/)).toEqual(['./world.ts'])
+  expect(naming(/^(import|export)\s+(?!type\s)[^\n]*\/world['"]/m)).toEqual([])
+  expect(naming(/import\([^)]*\/world['"]\)/)).toEqual(['./Stage.tsx'])
 })

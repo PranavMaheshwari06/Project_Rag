@@ -202,7 +202,7 @@ export function createWorld(canvas: HTMLCanvasElement, { still }: { still: boole
   const M = mesh.instanceMatrix.array, colours = mesh.instanceColor.array
 
   function resize() {
-    w = innerWidth
+    w = canvas.clientWidth || innerWidth
     h = canvas.clientHeight || innerHeight
     renderer.setPixelRatio(dpr)
     renderer.setSize(w, h, false)
@@ -300,7 +300,7 @@ export function createWorld(canvas: HTMLCanvasElement, { still }: { still: boole
     moving = far > 0.004
     mesh.instanceMatrix.needsUpdate = mesh.instanceColor!.needsUpdate = true
     renderer.render(scene, camera)
-    return moving || props || alive
+    return true // the next frame finds out whether anything still moves
   }
 
   resize()
