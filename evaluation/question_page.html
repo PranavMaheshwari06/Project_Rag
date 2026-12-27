@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Blind test questions</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #1c1c1c; background: #fff }
+  header, #write { padding: 12px 20px; border-bottom: 1px solid #ccc }
+  h1 { font-size: 20px; margin: 0 }
+  h2 { font-size: 16px; margin: 0 0 6px }
+  main { display: grid; grid-template-columns: 300px 300px 1fr; height: 62vh }
+  main > section { overflow: auto; padding: 12px; border-right: 1px solid #ccc }
+  textarea { width: 100%; box-sizing: border-box; font: inherit }
+  input { font: inherit; padding: 4px; box-sizing: border-box; width: 100% }
+  button { font: inherit; padding: 6px 12px; cursor: pointer }
+  .row { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 5px 6px }
+  .row[aria-current=true] { background: #dde8f5; font-weight: 600 }
+  .group { font-weight: 600; margin-top: 10px }
+  #text { white-space: pre-wrap }
+  #answer { padding: 12px 20px; border-top: 2px solid #1c1c1c; display: flex; gap: 12px; align-items: end; flex-wrap: wrap }
+  #answer label { flex: 1 1 260px }
+  #quotes { flex: 1 1 100%; margin: 0; padding-left: 20px }
+  #msg { font-weight: 600; flex: 1 1 100%; min-height: 1.5em }
+</style>
+<header><h1>Blind test questions</h1><span id="count"></span></header>
+<section id="write">
+  <h2>Step 1. Type your questions, one per line</h2>
+  <textarea id="new" rows="4" aria-label="Questions, one per line"></textarea>
+  <button id="add">Save questions</button>
+</section>
+<main>
+  <section><h2>Step 2. Pick a question</h2><div id="items"></div></section>
+  <section><h2>Step 3. Open a page</h2><input id="q" placeholder="Search a word, e.g. deadline" aria-label="Search pages"><div id="pages"></div></section>
+  <section><h2>Step 4. Select the answer with the mouse</h2><div id="text">Open a page on the left.</div></section>
+</main>
+<form id="answer">
+  <ul id="quotes"></ul>
+  <button type="button" id="use">Use selected text</button>
+  <label>Key fact inside it (more than one: separate with ;)<input id="facts"></label>
+  <button>Save answer</button>
+  <button type="button" id="none">No page answers this</button>
+  <div id="msg" role="status"></div>
+</form>
+<script>
+  const $ = id => document.getElementById(id)
+  let state = { pages: [], items: [] }, qid = null, doc = null, quotes = []
+  const call = async (url, body) => {
+    const r = await fetch(url, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    const out = await r.json()
+    if (!r.ok) throw new Error(typeof out.detail === 'string' ? out.detail : 'Could not save.')
+    return out
+  }
+  const row = (label, on, click) => {
+    const b = document.createElement('button')
+    b.className = 'row'; b.type = 'button'; b.textContent = label; b.setAttribute('aria-current', on); b.onclick = click
+    return b
+  }
+  const say = t => { $('msg').textContent = t }
+  function draw() {
+    $('count').textContent = `${state.items.filter(i => i.done).length} of ${state.items.length} questions answered`
+    $('items').replaceChildren(...state.items.map(i => row(`${i.done ? '✓ done' : '○ open'}  ${i.question}`, i.qid === qid, () => pick(i.qid))))
+    $('quotes').replaceChildren(...quotes.map((q, n) => {
+      const li = document.createElement('li'), b = document.createElement('button')
+      b.type = 'button'; b.textContent = 'Remove'; b.onclick = () => { quotes.splice(n, 1); draw() }
+      li.append(`${q.quote}  (${q.doc_id}) `, b)
+      return li
+    }))
+  }
+  function pick(id) {
+    const i = state.items.find(x => x.qid === id)
+    qid = id; quotes = i ? [...i.evidence] : []; $('facts').value = i ? i.facts.join('; ') : ''; say(''); draw()
+  }
+  function list(found) {
+    const out = []; let group = ''
+    for (const p of found) {
+      if (p.group !== group) { group = p.group; out.push(Object.assign(document.createElement('div'), { className: 'group', textContent: group })) }
+      out.push(row(p.title, p.id === doc, () => open(p.id, found)))
+    }
+    $('pages').replaceChildren(...(out.length ? out : ['No page has all these words.']))
+  }
+  async function open(id, found) {
+    doc = id; $('text').textContent = (await call('/page?doc_id=' + encodeURIComponent(id))).text
+    $('text').parentElement.scrollTop = 0; list(found)
+  }
+  const sorted = found => state.pages.filter(p => found.some(f => f.id === p.id))
+  $('q').oninput = async e => {
+    const q = e.target.value.trim()
+    const found = q ? sorted(await call('/find?q=' + encodeURIComponent(q))) : state.pages
+    if (q === $('q').value.trim()) list(found)
+  }
+  $('add').onclick = async () => {
+    try { state = await call('/questions', { text: $('new').value }); $('new').value = ''; if (!qid) next(); draw() } catch (e) { say(e.message) }
+  }
+  $('use').onclick = () => {
+    const s = getSelection(), quote = s.toString().trim()
+    if (!qid) return say('Pick a question first.')
+    if (!quote || !$('text').contains(s.anchorNode)) return say('Select the answer in the page text first.')
+    quotes.push({ doc_id: doc, quote }); say('Added. Now type the key fact, or add text from a second page.'); draw()
+  }
+  const next = () => pick((state.items.find(i => !i.done) || {}).qid ?? null)
+  async function save(refuse) {
+    if (!qid) return say('Pick a question first.')
+    try {
+      state = await call('/answer', { qid, evidence: quotes, facts: $('facts').value.split(';'), refuse })
+      next(); say('Saved.')
+    } catch (e) { say(e.message) }
+  }
+  $('answer').onsubmit = e => { e.preventDefault(); save(false) }
+  $('none').onclick = () => save(true)
+  call('/data').then(d => { state = d; list(d.pages); next(); draw() })
+</script>
+</html>
