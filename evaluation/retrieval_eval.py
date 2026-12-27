@@ -1,4 +1,4 @@
-"""Retrieval metrics against the hand-labeled gold set. Relevance is judged at
+"""Retrieval metrics against the gold set. Relevance is judged at
 doc level, optionally narrowed by section-path substrings, so the labels
 survive re-chunking — labeling individual chunk_ids would rot every time the
 chunker config changes."""
@@ -58,25 +58,21 @@ def chunk_is_relevant(chunk: Chunk, gold: GoldItem) -> bool:
     return any(s.lower() in path for s in gold.relevant_sections)
 
 
-def count_relevant_chunks(corpus: list[Chunk], gold: GoldItem) -> int:
-    return sum(1 for c in corpus if chunk_is_relevant(c, gold))
-
-
-def evaluate_ranking(ranked: list[Chunk], gold: GoldItem, ks: list[int],
-                     total_relevant: int) -> dict:
-    """Recall@k over relevant *docs* found, MRR and binary nDCG@k over the
-    chunk ranking."""
+def evaluate_ranking(ranked: list[Chunk], gold: GoldItem, ks: list[int]) -> dict:
+    """Recall@k, MRR and binary nDCG@k over the chunk ranking. The labels are per page, so nDCG counts a
+    page once, at its first relevant chunk: counting every chunk would punish the cap on chunks per page."""
     rels = [chunk_is_relevant(c, gold) for c in ranked]
+    first_rank: dict[str, int] = {}  # relevant page -> position of its first relevant chunk
+    for i, (c, rel) in enumerate(zip(ranked, rels)):
+        if rel:
+            first_rank.setdefault(c.doc_id, i)
 
     out: dict = {"recall": {}, "ndcg": {}}
     for k in ks:
-        found_docs = {c.doc_id for c, rel in zip(ranked[:k], rels[:k]) if rel}
-        out["recall"][f"@{k}"] = len(found_docs) / len(gold.relevant_doc_ids)
-
-        dcg = sum(1.0 / math.log2(i + 2) for i, rel in enumerate(rels[:k]) if rel)
-        ideal_hits = min(total_relevant, k)
-        idcg = sum(1.0 / math.log2(i + 2) for i in range(ideal_hits))
-        out["ndcg"][f"@{k}"] = dcg / idcg if idcg > 0 else 0.0
+        hits = [i for i in first_rank.values() if i < k]
+        out["recall"][f"@{k}"] = len(hits) / len(gold.relevant_doc_ids)
+        ideal = range(min(len(gold.relevant_doc_ids), k))
+        out["ndcg"][f"@{k}"] = sum(1.0 / math.log2(i + 2) for i in hits) / sum(1.0 / math.log2(i + 2) for i in ideal)
 
     out["rr"] = 0.0
     for i, rel in enumerate(rels):

@@ -56,7 +56,7 @@ generation:
   max_sentences_per_chunk: 3
 
 evaluation:
-  gold_path: evaluation/datasets/gold_qa.jsonl   # model-authored; reviewed_by per item
+  gold_path: evaluation/datasets/gold_qa.jsonl   # development set; see evaluation/datasets/README.md
   k_values: [5, 10]
   benchmark_out: frontend/public/benchmark.json
   readme_path: README.md

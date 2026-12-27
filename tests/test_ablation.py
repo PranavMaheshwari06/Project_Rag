@@ -51,7 +51,8 @@ def test_run_ablation_gains_and_refusals(tmp_path, monkeypatch):
     assert everyone["baseline"]["mrr"] == 0.5 and everyone["oracle_filter"]["mrr"] == 1.0
     assert everyone["oracle_filter"]["mrr_gain"]["mean"] == 0.5 and everyone["oracle_filter"]["wins"]
     assert "mrr_gain" not in everyone["baseline"]
-    assert result["summary"]["human_reviewed"]["baseline"]["query_count"] == 3
+    assert set(result["summary"]) == {"all", "requirement"}
+    assert result["reviewer_counts"] == {"human": 3, "model": 2}
     assert result["refusal"]["baseline"] == {"probes": 1, "probes_refused": 1, "answerable": 4, "answerable_refused": 0}
     table = ablation.render_markdown(result)
     assert "**win**" in table and "| baseline | 1/1 | 0/4 |" in table

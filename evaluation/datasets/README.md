@@ -16,7 +16,7 @@ fixture for the test corpus only; the tests never read this file.
 | `kind` | no | `requirement` | one of the kinds below |
 | `university` | no | `null` | university name as in the registry (e.g. `TUM`), for per-university splits |
 | `programme` | no | `null` | programme name as in the registry (e.g. `M.Sc. Informatics`), for per-programme splits |
-| `author` | no | `model` | who wrote the question: `model` or `human` |
+| `author` | no | `model` | who drafted the question; see Labels |
 | `reviewed_by` | no | `model` | who last checked the label: `model` or `human` |
 | `expect_refusal` | no | `false` | `true` when the system should decline (refusal and coverage items) |
 | `evidence` | no | `[]` | `[{"doc_id", "quote"}]`: verbatim support for the hint; each quote must appear in its doc (whitespace-normalised) |
@@ -37,35 +37,15 @@ file with only the first five fields still loads.
 
 ## Labels
 
-- `author` and `reviewed_by` record who wrote each item and who last checked
-  its label, so the split between model and human work is visible per item
-  and metrics can be reported on the human-reviewed subset.
-- Current state (2026-10-27): all 104 items are `author: model` and
-  `reviewed_by: human`. The maintainer accepted the model review and explicitly
-  approved the four audit-related updates (b09, c19, b10, c05). This is human
-  acceptance of assisted review, not a blinded, independently written gold set.
-- Added 2026-11-12: 18 `multi_hop` items (qids mh02-mh24, with gaps), drafted
-  by a model from the cached pages, each with an `evidence` quote per doc that
-  `scripts/validate_gold.py` checks. A second-model review dropped six first
-  drafts that another doc answered just as well or that one doc answered alone,
-  and fixed three. The maintainer accepted all 18 on 2026-11-13
-  (`reviewed_by: human`).
+- The questions were drafted with model assistance from the official pages and
+  reviewed by the maintainer. This is a **development set**: retrieval settings
+  were chosen on it, so its scores are not a held-out test.
 - `expect_refusal: true` marks the 14 refusal and coverage items. They have
   `relevant_doc_ids: []`, so the retrieval metrics (Recall@k, MRR, nDCG) skip
   them; they are used to calibrate the refusal threshold.
-
-## How it was built
-
-Questions were drafted by a model in student voice from the verified pages, in
-four groups, and merged (107 items). A separate model review pass then checked
-every item against its doc: 81 unchanged, 23 fixed, 3 dropped, leaving 104.
-The per-item record of that pass is `gold_review.md`.
-
-For future reviews: skim `gold_review.md`; for each item, check that the listed
-docs really answer it and include alternative supporting sources, that the hint is
-supported, that the question does not copy the page's wording and that the
-kind is right; accept, edit or drop; set `reviewed_by: human` on accepted
-items. Items written by hand get `author: human`.
+- To add or change an item: check that the listed docs really answer it, that no
+  other doc answers it too, that the hint is supported and that the question does
+  not copy the page's wording.
 
 ## Validator
 

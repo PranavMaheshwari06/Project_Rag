@@ -11,7 +11,8 @@ A cited eligibility and gap report for international students applying to Englis
 | What is measured | Result | Source |
 |---|---|---|
 | Eligibility engine vs 43 frozen cases | 43/43 headlines, 234/234 criteria, 0 false "meets" | [eligibility_baseline.json](evaluation/results/eligibility_baseline.json) |
-| Retrieval, hybrid + rerank, 108 answerable questions | Recall@5 0.904 [0.853, 0.946], MRR 0.875 [0.824, 0.922] | [benchmark.json](frontend/public/benchmark.json) |
+| Retrieval, hybrid + rerank, 108 answerable development questions | Recall@5 0.904 [0.853, 0.946], MRR 0.875 [0.824, 0.922] | [benchmark.json](frontend/public/benchmark.json) |
+| Answers written by the model (`auto`): reviewed fact in the answer, 108 development questions | 73/108 (68%), recorded 2026-12-14, before the current retrieval settings | [answer_usefulness.json](evaluation/results/answer_usefulness.json) |
 | Extraction, hand-verified tier (102 fields) | 79.4% of LLM-drafted fields unchanged after review | [benchmark.json](frontend/public/benchmark.json) |
 | Agent vs one-shot RAG, 28 multi-hop questions | cited-page recall 0.786 vs 0.125, +0.661 [+0.482, +0.821] | [agent_comparison.json](evaluation/results/agent_comparison.json) |
 | `auto` mode (one-shot, then the agent), 80 answerable questions | 0 refused as the script counts, from 14 for one-shot (see [Limitations](#limitations)) | [auto_refusal.json](evaluation/results/auto_refusal.json) |
@@ -105,12 +106,12 @@ The full event contract is in [docs/production-layer-spec.md](docs/production-la
 <!-- BENCHMARK:START -->
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 108 | 0.793 [0.724, 0.856] | 0.889 [0.833, 0.935] | 0.755 [0.684, 0.822] | 0.541 | 0.539 | 22 | 29 |
-| bm25 | 108 | 0.824 [0.764, 0.880] | 0.894 [0.843, 0.940] | 0.780 [0.716, 0.840] | 0.531 | 0.505 | 2 | 3 |
-| hybrid | 108 | 0.824 [0.759, 0.884] | 0.917 [0.870, 0.958] | 0.811 [0.747, 0.871] | 0.586 | 0.555 | 24 | 34 |
-| hybrid_rerank | 108 | 0.904 [0.853, 0.946] | 0.963 [0.931, 0.986] | 0.875 [0.824, 0.922] | 0.527 | 0.499 | 4574 | 5624 |
+| vector | 108 | 0.793 [0.724, 0.856] | 0.889 [0.833, 0.935] | 0.755 [0.684, 0.822] | 0.724 | 0.759 | 24 | 32 |
+| bm25 | 108 | 0.824 [0.764, 0.880] | 0.894 [0.843, 0.940] | 0.780 [0.716, 0.840] | 0.753 | 0.778 | 1 | 2 |
+| hybrid | 108 | 0.824 [0.759, 0.884] | 0.917 [0.870, 0.958] | 0.811 [0.747, 0.871] | 0.777 | 0.811 | 25 | 32 |
+| hybrid_rerank | 108 | 0.904 [0.853, 0.946] | 0.963 [0.931, 0.986] | 0.875 [0.824, 0.922] | 0.852 | 0.874 | 7661 | 8120 |
 
-_108 answerable questions; 122 total items; 680 chunks. Generated 2026-12-21T14:06:49+00:00._
+_108 answerable development questions; 122 total items; 680 chunks. Generated 2026-12-27T11:39:52+00:00._
 
 _Brackets: 95% percentile bootstrap interval over queries (2000 resamples, seed 0). Small kinds have wide intervals; read them before comparing configs._
 
@@ -118,37 +119,37 @@ _Brackets: 95% percentile bootstrap interval over queries (2000 resamples, seed 
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 11 | 0.818 [0.545, 1.000] | 0.909 [0.727, 1.000] | 0.771 [0.524, 1.000] | 0.613 | 0.577 | 20 | 24 |
-| bm25 | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.727 [0.500, 0.955] | 0.638 | 0.577 | 1 | 2 |
-| hybrid | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.682 [0.455, 0.909] | 0.565 | 0.583 | 23 | 63 |
-| hybrid_rerank | 11 | 0.909 [0.727, 1.000] | 0.909 [0.727, 1.000] | 0.864 [0.636, 1.000] | 0.609 | 0.612 | 4324 | 5824 |
+| vector | 11 | 0.818 [0.545, 1.000] | 0.909 [0.727, 1.000] | 0.771 [0.524, 1.000] | 0.773 | 0.803 | 22 | 25 |
+| bm25 | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.727 [0.500, 0.955] | 0.751 | 0.751 | 1 | 1 |
+| hybrid | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.682 [0.455, 0.909] | 0.718 | 0.718 | 24 | 28 |
+| hybrid_rerank | 11 | 0.909 [0.727, 1.000] | 0.909 [0.727, 1.000] | 0.864 [0.636, 1.000] | 0.876 | 0.876 | 7534 | 7909 |
 
 **country_rules**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.807 [0.679, 0.918] | 0.636 | 0.656 | 20 | 33 |
-| bm25 | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.889 [0.764, 0.979] | 0.621 | 0.637 | 2 | 2 |
-| hybrid | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.906 [0.781, 1.000] | 0.702 | 0.690 | 25 | 28 |
-| hybrid_rerank | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.965 [0.896, 1.000] | 0.582 | 0.602 | 4741 | 5910 |
+| vector | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.807 [0.679, 0.918] | 0.823 | 0.838 | 24 | 32 |
+| bm25 | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.889 [0.764, 0.979] | 0.899 | 0.899 | 1 | 1 |
+| hybrid | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.906 [0.781, 1.000] | 0.903 | 0.903 | 24 | 28 |
+| hybrid_rerank | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.965 [0.896, 1.000] | 0.942 | 0.957 | 7652 | 7811 |
 
 **multi_hop**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 28 | 0.542 [0.429, 0.661] | 0.732 [0.607, 0.857] | 0.683 [0.532, 0.825] | 0.488 | 0.463 | 25 | 29 |
-| bm25 | 28 | 0.661 [0.571, 0.768] | 0.786 [0.679, 0.893] | 0.774 [0.652, 0.884] | 0.497 | 0.458 | 2 | 4 |
-| hybrid | 28 | 0.696 [0.571, 0.821] | 0.875 [0.804, 0.946] | 0.780 [0.655, 0.893] | 0.549 | 0.491 | 28 | 34 |
-| hybrid_rerank | 28 | 0.792 [0.690, 0.893] | 0.911 [0.839, 0.982] | 0.774 [0.667, 0.881] | 0.509 | 0.433 | 4488 | 4766 |
+| vector | 28 | 0.542 [0.429, 0.661] | 0.732 [0.607, 0.857] | 0.683 [0.532, 0.825] | 0.523 | 0.597 | 27 | 34 |
+| bm25 | 28 | 0.661 [0.571, 0.768] | 0.786 [0.679, 0.893] | 0.774 [0.652, 0.884] | 0.622 | 0.671 | 2 | 2 |
+| hybrid | 28 | 0.696 [0.571, 0.821] | 0.875 [0.804, 0.946] | 0.780 [0.655, 0.893] | 0.645 | 0.718 | 29 | 35 |
+| hybrid_rerank | 28 | 0.792 [0.690, 0.893] | 0.911 [0.839, 0.982] | 0.774 [0.667, 0.881] | 0.683 | 0.733 | 7670 | 8103 |
 
 **requirement**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 45 | 0.867 [0.756, 0.956] | 0.933 [0.844, 1.000] | 0.768 [0.659, 0.863] | 0.506 | 0.514 | 22 | 29 |
-| bm25 | 45 | 0.867 [0.756, 0.956] | 0.956 [0.889, 1.000] | 0.738 [0.626, 0.840] | 0.479 | 0.447 | 2 | 2 |
-| hybrid | 45 | 0.844 [0.733, 0.933] | 0.956 [0.889, 1.000] | 0.810 [0.704, 0.902] | 0.552 | 0.516 | 23 | 30 |
-| hybrid_rerank | 45 | 0.956 [0.889, 1.000] | 1.000 [1.000, 1.000] | 0.892 [0.813, 0.963] | 0.489 | 0.459 | 4597 | 5552 |
+| vector | 45 | 0.867 [0.756, 0.956] | 0.933 [0.844, 1.000] | 0.768 [0.659, 0.863] | 0.785 | 0.806 | 24 | 29 |
+| bm25 | 45 | 0.867 [0.756, 0.956] | 0.956 [0.889, 1.000] | 0.738 [0.626, 0.840] | 0.758 | 0.787 | 1 | 2 |
+| hybrid | 45 | 0.844 [0.733, 0.933] | 0.956 [0.889, 1.000] | 0.810 [0.704, 0.902] | 0.807 | 0.842 | 24 | 29 |
+| hybrid_rerank | 45 | 0.956 [0.889, 1.000] | 1.000 [1.000, 1.000] | 0.892 [0.813, 0.963] | 0.903 | 0.918 | 7676 | 8197 |
 
 | extraction records | programmes | fields | draft unchanged | checker precision | checker recall |
 |---|---|---|---|---|---|
@@ -164,10 +165,10 @@ _Refusal calibration: threshold 0.294853735; 7/14 probes refused; 3/108 answerab
 | refusal | 9 | 5 | 4 |
 | coverage | 5 | 2 | 3 |
 
-_Answer quality (hybrid+rerank, extractive): groundedness 1.000, unsupported-claim rate 0.000, refusal rate 0.123 — token-overlap heuristic (not an LLM judge)._
+_Answer quality (hybrid+rerank, extractive): groundedness 1.000, unsupported-claim rate 0.000, refusal rate 0.123 (token-overlap heuristic (not an LLM judge)). Quoted answers are copied from their source, so the first two hold by construction and say nothing about answers a model writes._
 <!-- BENCHMARK:END -->
 
-`make eval` validates the gold set, benchmarks four retrieval modes on the extractive answer path (no API key involved), calibrates the refusal score gate (at most 5% false refusals) and rewrites the block above. Gold set: 122 items, model-drafted from the verified pages and accepted by the maintainer (assisted, not blinded): requirement 45, country rules 24, confusable programmes 11, multi-hop 28, refusal 9, coverage 5.
+`make eval` validates the gold set, benchmarks four retrieval modes on the extractive answer path (no API key involved), calibrates the refusal score gate (at most 5% false refusals) and rewrites the block above. Gold set: 122 items, drafted with model assistance from the official pages and reviewed by the maintainer. It is a development set: the retrieval settings were chosen on it, so these scores are not a held-out test. nDCG counts each page once, because the labels are per page. The latencies are from one CPU run on a shared laptop and vary with its load (rerank p50 4.6 s on 2026-12-21, 7.7 s on 2026-12-27, same settings). By kind: requirement 45, country rules 24, confusable programmes 11, multi-hop 28, refusal 9, coverage 5.
 
 <details>
 <summary>Retrieval ablation: metadata filters stay off</summary>
@@ -177,24 +178,21 @@ _Answer quality (hybrid+rerank, extractive): groundedness 1.000, unsupported-cla
 <!-- ABLATION:START -->
 | questions | arm | n | MRR [95% CI] | MRR gain vs baseline [95% CI] | Recall@5 | p50 ms |
 |---|---|---|---|---|---|---|
-| all | baseline | 108 | 0.875 [0.824, 0.922] | — | 0.904 | 3860 |
-| all | oracle_filter | 108 | 0.900 [0.853, 0.943] | +0.026 [+0.004, +0.051] **win** | 0.909 | 3872 |
-| all | detected_filter | 108 | 0.899 [0.852, 0.941] | +0.024 [+0.002, +0.050] **win** | 0.914 | 3860 |
-| human_reviewed | baseline | 108 | 0.875 [0.824, 0.922] | — | 0.904 | 3860 |
-| human_reviewed | oracle_filter | 108 | 0.900 [0.853, 0.943] | +0.026 [+0.004, +0.051] **win** | 0.909 | 3872 |
-| human_reviewed | detected_filter | 108 | 0.899 [0.852, 0.941] | +0.024 [+0.002, +0.050] **win** | 0.914 | 3860 |
-| confusable | baseline | 11 | 0.864 [0.636, 1.000] | — | 0.909 | 3839 |
-| confusable | oracle_filter | 11 | 0.909 [0.727, 1.000] | +0.045 [+0.000, +0.136] | 0.909 | 3895 |
-| confusable | detected_filter | 11 | 0.909 [0.727, 1.000] | +0.045 [+0.000, +0.136] | 0.909 | 3933 |
-| country_rules | baseline | 24 | 0.965 [0.896, 1.000] | — | 0.938 | 3779 |
-| country_rules | oracle_filter | 24 | 0.965 [0.896, 1.000] | +0.000 [+0.000, +0.000] | 0.938 | 3788 |
-| country_rules | detected_filter | 24 | 0.965 [0.896, 1.000] | +0.000 [+0.000, +0.000] | 0.938 | 3756 |
-| multi_hop | baseline | 28 | 0.774 [0.667, 0.881] | — | 0.792 | 3888 |
-| multi_hop | oracle_filter | 28 | 0.789 [0.679, 0.893] | +0.015 [-0.018, +0.060] | 0.810 | 3901 |
-| multi_hop | detected_filter | 28 | 0.783 [0.667, 0.893] | +0.009 [-0.030, +0.057] | 0.827 | 3881 |
-| requirement | baseline | 45 | 0.892 [0.813, 0.963] | — | 0.956 | 3884 |
-| requirement | oracle_filter | 45 | 0.933 [0.863, 0.985] | +0.041 [+0.001, +0.091] **win** | 0.956 | 3896 |
-| requirement | detected_filter | 45 | 0.933 [0.863, 0.985] | +0.041 [+0.001, +0.091] **win** | 0.956 | 3890 |
+| all | baseline | 108 | 0.875 [0.824, 0.922] | — | 0.904 | 7602 |
+| all | oracle_filter | 108 | 0.900 [0.853, 0.943] | +0.026 [+0.004, +0.051] **win** | 0.909 | 7653 |
+| all | detected_filter | 108 | 0.899 [0.852, 0.941] | +0.024 [+0.002, +0.050] **win** | 0.914 | 7558 |
+| confusable | baseline | 11 | 0.864 [0.636, 1.000] | — | 0.909 | 7509 |
+| confusable | oracle_filter | 11 | 0.909 [0.727, 1.000] | +0.045 [+0.000, +0.136] | 0.909 | 8387 |
+| confusable | detected_filter | 11 | 0.909 [0.727, 1.000] | +0.045 [+0.000, +0.136] | 0.909 | 7878 |
+| country_rules | baseline | 24 | 0.965 [0.896, 1.000] | — | 0.938 | 7937 |
+| country_rules | oracle_filter | 24 | 0.965 [0.896, 1.000] | +0.000 [+0.000, +0.000] | 0.938 | 7846 |
+| country_rules | detected_filter | 24 | 0.965 [0.896, 1.000] | +0.000 [+0.000, +0.000] | 0.938 | 7658 |
+| multi_hop | baseline | 28 | 0.774 [0.667, 0.881] | — | 0.792 | 7557 |
+| multi_hop | oracle_filter | 28 | 0.789 [0.679, 0.893] | +0.015 [-0.018, +0.060] | 0.810 | 7590 |
+| multi_hop | detected_filter | 28 | 0.783 [0.667, 0.893] | +0.009 [-0.030, +0.057] | 0.827 | 7440 |
+| requirement | baseline | 45 | 0.892 [0.813, 0.963] | — | 0.956 | 7612 |
+| requirement | oracle_filter | 45 | 0.933 [0.863, 0.985] | +0.041 [+0.001, +0.091] **win** | 0.956 | 7609 |
+| requirement | detected_filter | 45 | 0.933 [0.863, 0.985] | +0.041 [+0.001, +0.091] **win** | 0.956 | 7570 |
 
 | arm | refusal probes refused | answerable questions refused |
 |---|---|---|

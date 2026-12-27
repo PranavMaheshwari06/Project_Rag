@@ -11,7 +11,7 @@ from pathlib import Path
 
 from core.config import Settings
 from evaluation.bootstrap import bootstrap_ci
-from evaluation.retrieval_eval import GoldItem, count_relevant_chunks, evaluate_ranking, load_gold
+from evaluation.retrieval_eval import GoldItem, evaluate_ranking, load_gold
 from evaluation.runner import aggregate
 from retrieval.filters import detect_filters
 from retrieval.pipeline import build_pipeline
@@ -43,7 +43,6 @@ def run_ablation(settings: Settings) -> dict:
     pipeline.search(gold[0].question, mode=MODE, top_k=max(ks))  # warm models before timing
     rows = {arm: [] for arm in ARMS}
     for item in gold:
-        total = count_relevant_chunks(corpus, item) if item.relevant_doc_ids else 0
         for arm in ARMS:
             filters = arm_filters(arm, item)
             start = time.perf_counter()
@@ -52,12 +51,12 @@ def run_ablation(settings: Settings) -> dict:
                    "latency_ms": (time.perf_counter() - start) * 1000,
                    "refused": not ranked or (ranked[0].rerank_score or 0.0) < threshold}
             if item.relevant_doc_ids:
-                row["metrics"] = evaluate_ranking([r.chunk for r in ranked], item, ks, total)
+                row["metrics"] = evaluate_ranking([r.chunk for r in ranked], item, ks)
             rows[arm].append(row)
 
     boot = (settings.evaluation.bootstrap_resamples, settings.evaluation.bootstrap_seed)
     kinds = sorted({g.kind for g in gold if g.relevant_doc_ids})
-    groups = {"all": lambda r: True, "human_reviewed": lambda r: r["reviewed_by"] == "human"}
+    groups = {"all": lambda r: True}
     groups |= {k: (lambda r, k=k: r["kind"] == k) for k in kinds}
     summary = {}
     for group, keep in groups.items():
