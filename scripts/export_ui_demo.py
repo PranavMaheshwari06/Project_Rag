@@ -24,7 +24,8 @@ OUT = "frontend/src/generated/demo"
 PROFILE = "data/eligibility/examples/synthetic_india_cs.json"  # synthetic: a four-year B.Tech applicant from India
 REQUEST = {"profile_confirmed": True, "country": "Germany", "intake": "winter", "starting_year": 2027,
            "as_of": "2026-12-01",  # fixed: the deadline lines must not move with the build date
-           "targets": ["tum-m-sc-informatics", "saarland-university-m-sc-data-science-and-artificial-intelligence"]}
+           "targets": ["tum-m-sc-informatics", "saarland-university-m-sc-data-science-and-artificial-intelligence",
+                       "tu-berlin-m-sc-computer-science", "tu-dresden-m-sc-computer-science"]}  # the four cities of the home page
 
 
 def render() -> dict[str, str]:

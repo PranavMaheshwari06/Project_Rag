@@ -1,0 +1,356 @@
+{
+ "kit-m-sc-computational-and-data-science": {
+  "degree": [
+   "university_assessments.kit-m-sc-computational-and-data-science"
+  ],
+  "degree_ects": [
+   "credit_unit",
+   "total_credits"
+  ],
+  "credit_minimums": [
+   "subject_credits.basic_mathematics",
+   "subject_credits.bachelor_thesis",
+   "subject_credits.applied_mathematics",
+   "subject_credits.computer_science",
+   "subject_credits.science_engineering_economics"
+  ],
+  "credit_counting": [
+   "university_assessments.kit-m-sc-computational-and-data-science"
+  ],
+  "english": [
+   "english_instruction_share",
+   "language"
+  ],
+  "deadline_winter": [
+   "citizenships"
+  ],
+  "deadline_summer": [
+   "citizenships"
+  ],
+  "blocked_account_first_year": [
+   "visa_country",
+   "funds"
+  ]
+ },
+ "kit-m-sc-computer-science": {
+  "degree_ects": [
+   "credit_unit",
+   "total_credits"
+  ],
+  "selection_entry": [
+   "gate.paper",
+   "gate.qualified",
+   "subject_credits.theoretical_cs",
+   "subject_credits.practical_cs",
+   "subject_credits.computer_engineering",
+   "subject_credits.mathematics",
+   "grade.class_rank_percentile",
+   "interview_passed"
+  ],
+  "gre_or_gate": [
+   "degree_country",
+   "gre.verbal",
+   "gre.quant",
+   "gre.writing",
+   "gate.paper",
+   "gate.qualified"
+  ],
+  "english": [
+   "english_instruction_share",
+   "language"
+  ],
+  "blocked_account_first_year": [
+   "visa_country",
+   "funds"
+  ]
+ },
+ "rwth-aachen-m-sc-computer-science": {
+  "gre": [
+   "degree_country",
+   "gre.quant_percentile",
+   "gre.verbal_percentile",
+   "gre.writing"
+  ],
+  "english": [
+   "language",
+   "degree_country",
+   "school_country"
+  ],
+  "german": [
+   "german_level"
+  ],
+  "deadline_winter": [
+   "citizenships",
+   "degree_country"
+  ],
+  "deadline_summer": [
+   "citizenships",
+   "degree_country"
+  ],
+  "blocked_account_first_year": [
+   "visa_country",
+   "funds"
+  ]
+ },
+ "rwth-aachen-m-sc-data-science": {
+  "gre": [
+   "citizenships",
+   "school_country",
+   "gre.quant_percentile",
+   "gre.verbal_percentile",
+   "gre.writing"
+  ],
+  "english": [
+   "language",
+   "degree_country",
+   "school_country"
+  ],
+  "deadline_winter": [
+   "citizenships",
+   "degree_country"
+  ],
+  "deadline_summer": [
+   "citizenships",
+   "degree_country"
+  ],
+  "blocked_account_first_year": [
+   "visa_country",
+   "funds"
+  ]
+ },
+ "saarland-university-m-sc-computer-science": {
+  "degree_credits": [
+   "credit_unit",
+   "total_credits",
+   "degree_country"
+  ],
+  "grade_cgpa": [
+   "grade.best",
+   "grade.percent_of_best",
+   "grade.obtained"
+  ],
+  "class_rank": [
+   "grade.class_rank_percentile"
+  ],
+  "entrance_test": [
+   "degree_country",
+   "gre.quant",
+   "gate.qualified"
+  ],
+  "english": [
+   "language",
+   "degree_country",
+   "school_country",
+   "citizenships"
+  ],
+  "aps": [
+   "degree_country",
+   "documents.aps_certificate"
+  ],
+  "blocked_account_first_year": [
+   "visa_country",
+   "funds"
+  ]
+ },
+ "saarland-university-m-sc-data-science-and-artificial-intelligence": {
+  "degree_credits": [
+   "credit_unit",
+   "total_credits",
+   "degree_country"
+  ],
+  "grade_cgpa": [
+   "grade.best",
+   "grade.percent_of_best",
+   "grade.obtained"
+  ],
+  "class_rank": [
+   "grade.class_rank_percentile"
+  ],
+  "entrance_test": [
+   "degree_country",
+   "gre.quant",
+   "gate.qualified"
+  ],
+  "english": [
+   "language",
+   "degree_country",
+   "school_country",
+   "citizenships"
+  ],
+  "aps": [
+   "degree_country",
+   "documents.aps_certificate"
+  ],
+  "blocked_account_first_year": [
+   "visa_country",
+   "funds"
+  ]
+ },
+ "tu-berlin-m-sc-computer-science": {
+  "degree": [
+   "university_assessments.tu-berlin-m-sc-computer-science"
+  ],
+  "foundations_total": [
+   "subject_credits.foundations_total"
+  ],
+  "theoretical_cs": [
+   "subject_credits.theoretical_cs"
+  ],
+  "computer_engineering": [
+   "subject_credits.computer_engineering"
+  ],
+  "practical_cs": [
+   "subject_credits.practical_cs"
+  ],
+  "mathematics": [
+   "subject_credits.mathematics"
+  ],
+  "additional_cs": [
+   "subject_credits.additional_cs"
+  ],
+  "subject_allocation": [
+   "university_assessments.tu-berlin-m-sc-computer-science"
+  ],
+  "english": [
+   "language",
+   "degree_completed",
+   "degree_country"
+  ],
+  "vpd": [
+   "degree_country",
+   "documents.vpd"
+  ],
+  "suitability_form": [
+   "documents.suitability_assessment_form"
+  ],
+  "blocked_account_first_year": [
+   "visa_country",
+   "funds"
+  ]
+ },
+ "tu-darmstadt-m-sc-artificial-intelligence-and-machine-learning": {
+  "degree_ects": [
+   "credit_unit",
+   "total_credits"
+  ],
+  "core_courses": [
+   "subject_credits.core_courses"
+  ],
+  "entrance_exam": [
+   "gre.verbal",
+   "gre.quant",
+   "gre.writing"
+  ],
+  "english": [
+   "language",
+   "english_instruction_share"
+  ],
+  "blocked_account_first_year": [
+   "visa_country",
+   "funds"
+  ]
+ },
+ "tu-darmstadt-m-sc-computer-science": {
+  "degree_ects": [
+   "credit_unit",
+   "total_credits"
+  ],
+  "core_courses": [
+   "subject_credits.core_courses"
+  ],
+  "entrance_exam": [
+   "gre.verbal",
+   "gre.quant",
+   "gre.writing"
+  ],
+  "english": [
+   "language",
+   "english_instruction_share"
+  ],
+  "blocked_account_first_year": [
+   "visa_country",
+   "funds"
+  ]
+ },
+ "tu-dresden-m-sc-computer-science": {
+  "english": [
+   "language"
+  ],
+  "aps": [
+   "degree_country",
+   "documents.aps_certificate"
+  ],
+  "deadline_winter": [
+   "degree_country",
+   "citizenships"
+  ],
+  "deadline_summer": [
+   "degree_country",
+   "citizenships"
+  ],
+  "blocked_account_first_year": [
+   "visa_country",
+   "funds"
+  ]
+ },
+ "tum-m-sc-data-engineering-and-analytics": {
+  "gre_or_gate": [
+   "degree_country",
+   "gre.quant",
+   "gre.writing",
+   "gate.paper",
+   "gate.qualified"
+  ],
+  "english": [
+   "language",
+   "english_instruction_share"
+  ],
+  "aps": [
+   "degree_country",
+   "documents.aps_certificate"
+  ],
+  "vpd": [
+   "degree_country",
+   "documents.vpd"
+  ],
+  "blocked_account_first_year": [
+   "visa_country",
+   "funds"
+  ]
+ },
+ "tum-m-sc-informatics": {
+  "gre_or_gate": [
+   "degree_country",
+   "gre.quant",
+   "gre.writing",
+   "gate.paper",
+   "gate.qualified"
+  ],
+  "english": [
+   "language",
+   "english_instruction_share"
+  ],
+  "aps": [
+   "degree_country",
+   "documents.aps_certificate"
+  ],
+  "vpd": [
+   "degree_country",
+   "documents.vpd"
+  ],
+  "blocked_account_first_year": [
+   "visa_country",
+   "funds"
+  ]
+ },
+ "university-of-stuttgart-m-sc-computer-science": {
+  "english": [
+   "language",
+   "citizenships"
+  ],
+  "blocked_account_first_year": [
+   "visa_country",
+   "funds"
+  ]
+ }
+}

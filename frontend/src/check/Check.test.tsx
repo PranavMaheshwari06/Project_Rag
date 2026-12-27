@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { Link, MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Check from './Check'
-import { loadChecked, STORAGE_KEY } from './form'
+import { EMPTY, loadChecked, problems, STORAGE_KEY } from './form'
 import demo from '../generated/demo/india-cs.json'
 
 const PROGRAMMES = {
@@ -36,53 +36,61 @@ async function show(path = '/check') {
       <Search />
     </MemoryRouter>,
   )
-  await screen.findByRole('region', { name: /Programmes to check/ })
+  await screen.findByRole('region', { name: 'Programmes' })
   return view
 }
 
 const search = () => new URLSearchParams(screen.getByTestId('search').textContent ?? '')
+const programme = (name: RegExp) => screen.getByRole('checkbox', { name }) as HTMLInputElement
 const section = (name: string) => screen.getByRole('button', { name: new RegExp(`^\\d?\\s*${name}`) })
 
 describe('Check: programmes', () => {
   it('lists the programmes from /programmes and opens the picker when none is chosen', async () => {
     await show()
     expect(fetchMock.mock.calls[0][0]).toMatch(/\/programmes$/)
-    const picker = screen.getByRole('group', { name: 'All programmes' })
-    expect(within(picker).getAllByRole('button').map((b) => b.textContent)).toEqual([
-      '+Technical University of MunichM.Sc. Informatics',
-      '+Saarland UniversityM.Sc. Data Science and Artificial Intelligence',
+    const picker = screen.getByRole('group', { name: 'Programmes to choose' })
+    expect(within(picker).getAllByRole('checkbox').map((b) => [b.closest('label')!.textContent, (b as HTMLInputElement).checked])).toEqual([
+      ['Technical University of Munich: M.Sc. Informatics', false],
+      ['Saarland University: M.Sc. Data Science and Artificial Intelligence', false],
     ])
     expect(screen.getByText('Choose at least one programme.')).toBeTruthy()
   })
 
   it('choosing and removing a programme keeps the choice in the URL', async () => {
     await show()
-    fireEvent.click(screen.getByRole('button', { name: /M\.Sc\. Informatics/, pressed: false }))
+    fireEvent.click(programme(/M\.Sc\. Informatics/))
     expect(search().getAll('programme')).toEqual(['tum-m-sc-informatics'])
-    expect(screen.getByRole('region', { name: /Programmes to check/ }).textContent).toContain('1 selected')
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Technical University of Munich M.Sc. Informatics' }))
+    expect(screen.getByRole('region', { name: 'Programmes' }).textContent).toContain('1 chosen')
+    fireEvent.click(programme(/M\.Sc\. Informatics/))
     expect(search().getAll('programme')).toEqual([])
   })
 
   it('reads programmes, intake and year from the URL and drops unknown slugs', async () => {
     const later = String(new Date().getFullYear() + 2)
     await show(`/check?programme=tum-m-sc-informatics&programme=made-up&intake=summer&year=${later}`)
-    expect(screen.getByRole('button', { name: 'Remove Technical University of Munich M.Sc. Informatics' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /Remove .*made-up/ })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Summer', pressed: true })).toBeTruthy()
+    expect(screen.getAllByRole('checkbox')).toEqual([programme(/M\.Sc\. Informatics/)]) // only what the link chose
+    expect(programme(/M\.Sc\. Informatics/).checked).toBe(true)
+    expect((screen.getByRole('radio', { name: 'Summer' }) as HTMLInputElement).checked).toBe(true)
     expect((screen.getByLabelText('Starting year') as HTMLSelectElement).value).toBe(later)
   })
 
-  it('removing a programme keeps the keyboard in the picker, and drops unknown slugs from the URL', async () => {
+  it('taking a programme away shows the whole list, and drops unknown slugs from the URL', async () => {
     await show('/check?programme=made-up&programme=tum-m-sc-informatics')
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Technical University of Munich M.Sc. Informatics' }))
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: '+ Add a programme' }))
+    fireEvent.click(programme(/M\.Sc\. Informatics/))
+    expect(screen.getAllByRole('checkbox')).toHaveLength(2) // the box just used is still there
     expect(search().getAll('programme')).toEqual([])
+  })
+
+  it('"Show all" keeps the keyboard in the list', async () => {
+    await show('/check?programme=tum-m-sc-informatics')
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 2 programmes' }))
+    expect(screen.getAllByRole('checkbox')).toHaveLength(2)
+    expect(document.activeElement).toBe(screen.getAllByRole('checkbox')[0])
   })
 
   it('the intake and year go into the URL', async () => {
     await show()
-    fireEvent.click(screen.getByRole('button', { name: 'Summer' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Summer' }))
     fireEvent.change(screen.getByLabelText('Starting year'), { target: { value: String(new Date().getFullYear()) } })
     expect(search().get('intake')).toBe('summer')
     expect(search().get('year')).toBe(String(new Date().getFullYear()))
@@ -94,7 +102,7 @@ describe('Check: programmes', () => {
     expect(await screen.findByRole('alert')).toBeTruthy()
     expect(screen.getByLabelText('Country of your degree')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
-    expect(await screen.findByRole('region', { name: /Programmes to check/ })).toBeTruthy()
+    expect(await screen.findByRole('region', { name: 'Programmes' })).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
@@ -109,12 +117,12 @@ describe('Check: programmes', () => {
 })
 
 describe('Check: sections', () => {
-  it('one section is open at a time; Next section opens the next', async () => {
+  it('one part is open at a time; the button below opens the next', async () => {
     await show()
     expect(section('Your degree').getAttribute('aria-expanded')).toBe('true')
     expect(section('English').getAttribute('aria-expanded')).toBe('false')
     expect(screen.getByLabelText('Country of your degree')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Next section' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next: English' }))
     expect(document.activeElement).toBe(section('English'))
     expect(section('Your degree').getAttribute('aria-expanded')).toBe('false')
     expect(section('English').getAttribute('aria-expanded')).toBe('true')
@@ -125,30 +133,30 @@ describe('Check: sections', () => {
 
   it('every section says why it asks', async () => {
     await show()
-    expect(screen.getByText('Why we ask').parentElement?.textContent).toMatch(/German scale/)
+    expect(document.querySelector('.check-why')!.textContent).toMatch(/German scale/)
   })
 
   it('a choice can be taken back, and its follow-up boxes appear only when it applies', async () => {
     await show()
     fireEvent.click(section('Entrance tests'))
     expect(screen.queryByLabelText('GRE quantitative')).toBeNull()
-    const took = within(screen.getByRole('group', { name: 'GRE General Test' })).getByRole('button', { name: 'I took it' })
+    const took = within(screen.getByRole('group', { name: 'GRE General Test' })).getByRole('radio', { name: 'I took it' }) as HTMLInputElement
     fireEvent.click(took)
-    expect(took.getAttribute('aria-pressed')).toBe('true')
+    expect(took.checked).toBe(true)
     expect(screen.getByLabelText('GRE quantitative')).toBeTruthy()
-    fireEvent.click(took)
-    expect(took.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(screen.getByRole('button', { name: 'Clear answer' }))
+    expect(took.checked).toBe(false)
     expect(screen.queryByLabelText('GRE quantitative')).toBeNull()
   })
 
   it('counts the sections filled and summarises a closed one', async () => {
     await show()
-    expect(screen.getByText('0 of 4 sections filled')).toBeTruthy()
+    expect(screen.getByText(/^0 of 4 parts filled/)).toBeTruthy()
     for (const [label, value] of [['Country of your degree', 'India'], ['Degree title', 'B.Tech'], ['Your grade', '8.1'], ['Best possible grade', '10'], ['Lowest passing grade', '5']])
       fireEvent.change(screen.getByLabelText(label), { target: { value } })
-    expect(screen.getByText('1 of 4 sections filled')).toBeTruthy()
+    expect(screen.getByText(/^1 of 4 parts filled/)).toBeTruthy()
     fireEvent.click(section('English'))
-    expect(section('Your degree').textContent).toContain('India · B.Tech · 8.1 · 10 · 5')
+    expect(section('Your degree').textContent).toContain('India, B.Tech, 8.1, 10, 5')
     expect(section('Money and visa').textContent).toContain('Not filled yet')
   })
 
@@ -163,6 +171,18 @@ describe('Check: sections', () => {
     expect(message?.textContent).toMatch(/Enter a number/)
     fireEvent.change(box, { target: { value: '240' } })
     expect(box.getAttribute('aria-invalid')).toBeNull()
+  })
+})
+
+describe('Check: ranges', () => {
+  it.each([
+    ['gre_quant', '130', '170', ['129', '171', '150.5']], ['gre_verbal', '130', '170', ['129', '171']], ['gre_writing', '0', '6', ['6.5', '3.3']],
+    ['gre_quant_percentile', '0', '99', ['100', '50.5']], ['gre_verbal_percentile', '0', '99', ['100']], ['english_share', '0', '100', ['101']],
+  ] as const)('%s takes %s to %s', (key, min, max, wrong) => {
+    const say = (value: string) => problems({ ...EMPTY, gre: 'taken', [key]: value })[key]
+    expect([min, max].map(say)).toEqual([undefined, undefined])
+    for (const value of wrong) expect(say(value)).toMatch(/^Enter a (score|percentile|share) from/)
+    expect(say('lots')).toMatch(/^Enter a number/)
   })
 })
 
@@ -229,7 +249,7 @@ describe('Check: tab-lifetime state', () => {
     })
     await show()
     await act(async () => {})
-    expect(screen.getByText(/a reload will clear the form/).getAttribute('role')).toBe('status')
+    expect(screen.getByText(/a reload will clear it/).getAttribute('role')).toBe('status')
     set.mockRestore()
   })
 })
@@ -259,9 +279,9 @@ describe('Check: submitting', () => {
     await show()
     expect(checkButton().textContent).toBe('Choose a programme first')
     expect((checkButton() as HTMLButtonElement).disabled).toBe(true)
-    fireEvent.click(screen.getByRole('button', { name: /M\.Sc\. Informatics/ }))
+    fireEvent.click(programme(/M\.Sc\. Informatics/))
     expect(checkButton().textContent).toBe('Check 1 programme')
-    fireEvent.click(screen.getByRole('button', { name: 'Summer' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Summer' }))
     expect(checkButton().textContent).toBe('Check 1 programme for summer')
   })
 
@@ -280,9 +300,9 @@ describe('Check: submitting', () => {
       as_of: today(),
       targets: [TUM],
     })
-    expect(within(results).getByRole('region', { name: 'M.Sc. Informatics' })).toBeTruthy()
+    expect(within(results).getByRole('region', { name: 'Technical University of Munich' })).toBeTruthy()
     expect(within(results).getByText('Needs information or review')).toBeTruthy()
-    expect(within(results).getByText('4 of 8 requirements met.', { exact: false })).toBeTruthy()
+    expect(results.querySelector('.report-count')!.textContent).toBe('4 met1 not met1 not answered yet2 decided by the university')
     expect(within(results).getByText(/made-up is not covered yet/)).toBeTruthy()
     expect(document.activeElement).toBe(within(results).getByRole('heading', { name: 'Your result' }))
   })
@@ -351,7 +371,7 @@ describe('Check: submitting', () => {
     expect(screen.queryByRole('region', { name: 'Your result' })).toBeNull()
     fireEvent.click(checkButton())
     await screen.findByRole('region', { name: 'Your result' })
-    fireEvent.click(screen.getByRole('button', { name: 'Summer' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Summer' }))
     expect(screen.queryByRole('region', { name: 'Your result' })).toBeNull()
   })
 
@@ -381,14 +401,14 @@ describe('Check: submitting', () => {
     expect(JSON.parse(sessionStorage.getItem(STORAGE_KEY)!).degree_country).toBe('')
   })
 
-  it('"Go to field" opens the section of the missing fact and focuses its box', async () => {
+  it('"Answer" opens the part with the open question and focuses its box', async () => {
     serve(() => ok(RESULT))
     await show(`/check?programme=${TUM}`)
     fireEvent.click(checkButton())
     await screen.findByRole('region', { name: 'Your result' })
-    fireEvent.click(screen.getAllByRole('button', { name: 'Go to field' })[0]) // the money for the visa, the only open answer at TUM
+    fireEvent.click(screen.getByRole('button', { name: 'Answer Country where you apply for the visa' })) // the only open answer at TUM
     await act(async () => {})
-    expect(document.activeElement?.closest('fieldset')?.id).toBe('f-funds')
+    expect(document.activeElement?.id).toBe('f-visa_country')
   })
 
   it('a reload keeps the result in this tab while the details are the same, without moving focus to it', async () => {
@@ -400,7 +420,7 @@ describe('Check: submitting', () => {
     cleanup()
     await show(`/check?programme=${TUM}`)
     const results = screen.getByRole('region', { name: 'Your result' })
-    expect(within(results).getByRole('region', { name: 'M.Sc. Informatics' })).toBeTruthy()
+    expect(within(results).getByRole('region', { name: 'Technical University of Munich' })).toBeTruthy()
     expect(checkCalls()).toHaveLength(1)
     expect(document.activeElement).not.toBe(within(results).getByRole('heading', { name: 'Your result' }))
   })
@@ -446,7 +466,7 @@ describe('Check: submitting', () => {
         <Link to="/check">plain check</Link>
       </MemoryRouter>,
     )
-    await screen.findByRole('region', { name: /Programmes to check/ })
+    await screen.findByRole('region', { name: 'Programmes' })
     fireEvent.click(checkButton())
     await screen.findByRole('region', { name: 'Your result' })
     fireEvent.click(screen.getByRole('link', { name: 'plain check' }))
@@ -458,19 +478,7 @@ describe('Check: submitting', () => {
     await show(`/check?programme=${TUM}`)
     fireEvent.click(checkButton())
     await screen.findByRole('region', { name: 'Your result' })
-    fireEvent.click(screen.getByRole('button', { name: 'Winter' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Winter' }))
     expect(screen.getByRole('region', { name: 'Your result' })).toBeTruthy()
-  })
-
-  it('a kept result appears still on reload; only a fresh check animates', async () => {
-    serve(() => ok(RESULT))
-    await show(`/check?programme=${TUM}`)
-    fireEvent.click(checkButton())
-    await screen.findByRole('region', { name: 'Your result' })
-    expect(document.querySelectorAll('.st.m-pop').length).toBeGreaterThan(0)
-    cleanup()
-    await show(`/check?programme=${TUM}`)
-    expect(document.querySelectorAll('.st').length).toBeGreaterThan(0)
-    expect(document.querySelectorAll('.st.m-pop')).toHaveLength(0)
   })
 })

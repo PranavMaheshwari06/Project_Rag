@@ -592,6 +592,494 @@
         "starting_year": 2027,
         "tier": "human"
       }
+    },
+    {
+      "slug": "tu-berlin-m-sc-computer-science",
+      "status": "checked",
+      "headline": "needs_information_or_review",
+      "report": {
+        "schema_version": "report-v1",
+        "slug": "tu-berlin-m-sc-computer-science",
+        "headline": "needs_information_or_review",
+        "admission": {
+          "counts": {
+            "meets": 1,
+            "does_not_meet": 0,
+            "unknown": 8,
+            "not_published": 0
+          },
+          "headline": "needs_information_or_review"
+        },
+        "readiness": {
+          "counts": {
+            "meets": 1,
+            "does_not_meet": 1,
+            "unknown": 0,
+            "not_published": 0
+          },
+          "headline": "items_still_needed"
+        },
+        "finance": {
+          "counts": {
+            "meets": 0,
+            "does_not_meet": 0,
+            "unknown": 1,
+            "not_published": 0
+          },
+          "headline": "needs_information_or_review"
+        },
+        "criteria": [
+          {
+            "rule_id": "degree",
+            "label": "A first professionally qualifying degree in Computer Science (Informatik) or a related study programme",
+            "category": "admission",
+            "severity": "hard",
+            "verdict": "unknown",
+            "entered": null,
+            "required": "TU Berlin's examination board decides whether your first degree is Computer Science or a related programme and equivalent to a German degree (R01). A matching degree title does not settle it.",
+            "margin": null,
+            "reason": "university_review",
+            "action": "The university decides: TU Berlin's examination board decides whether your first degree is Computer Science or a related programme and equivalent to a German degree (R01). A matching degree title does not settle it.",
+            "citations": [
+              {
+                "doc_id": "de/tub/cs-msc/application",
+                "quote": "The specific admission requirement is a first professionally qualifying degree in the field of “Informatik” or Computer Science or in a related study program."
+              }
+            ]
+          },
+          {
+            "rule_id": "foundations_total",
+            "label": "At least 36 credits in the foundations of computer science (the three areas below together)",
+            "category": "admission",
+            "severity": "hard",
+            "verdict": "unknown",
+            "entered": null,
+            "required": ">= 36",
+            "margin": null,
+            "reason": "missing_fact",
+            "action": "Provide the missing fact for: At least 36 credits in the foundations of computer science (the three areas below together).",
+            "citations": [
+              {
+                "doc_id": "de/tub/cs-msc/application",
+                "quote": "36 CP in foundations of computer sciences, including 12 CP in the field of Theoretical Computer Science"
+              }
+            ]
+          },
+          {
+            "rule_id": "theoretical_cs",
+            "label": "At least 12 credits in Theoretical Computer Science (formal languages, automata, computability, complexity, logic)",
+            "category": "admission",
+            "severity": "hard",
+            "verdict": "unknown",
+            "entered": null,
+            "required": ">= 12",
+            "margin": null,
+            "reason": "missing_fact",
+            "action": "Provide the missing fact for: At least 12 credits in Theoretical Computer Science (formal languages, automata, computability, complexity, logic).",
+            "citations": [
+              {
+                "doc_id": "de/tub/cs-msc/application",
+                "quote": "12 CP in the field of Theoretical Computer Science"
+              },
+              {
+                "doc_id": "de/tub/cs-msc/application",
+                "quote": "Theoretical Computer Science includes courses i.e. on the topics formal languages, automata, computability, complexity, logic."
+              }
+            ]
+          },
+          {
+            "rule_id": "computer_engineering",
+            "label": "At least 12 credits in Computer Engineering or Information Technology",
+            "category": "admission",
+            "severity": "hard",
+            "verdict": "unknown",
+            "entered": null,
+            "required": ">= 12",
+            "margin": null,
+            "reason": "missing_fact",
+            "action": "Provide the missing fact for: At least 12 credits in Computer Engineering or Information Technology.",
+            "citations": [
+              {
+                "doc_id": "de/tub/cs-msc/application",
+                "quote": "12 CP in the field of Computer Engineering or Information Technology"
+              }
+            ]
+          },
+          {
+            "rule_id": "practical_cs",
+            "label": "At least 12 credits in Methodological and Practical Computer Science",
+            "category": "admission",
+            "severity": "hard",
+            "verdict": "unknown",
+            "entered": null,
+            "required": ">= 12",
+            "margin": null,
+            "reason": "missing_fact",
+            "action": "Provide the missing fact for: At least 12 credits in Methodological and Practical Computer Science.",
+            "citations": [
+              {
+                "doc_id": "de/tub/cs-msc/application",
+                "quote": "12 CP in the field of Methodological and Practical Computer Science"
+              }
+            ]
+          },
+          {
+            "rule_id": "mathematics",
+            "label": "At least 18 credits in Mathematics",
+            "category": "admission",
+            "severity": "hard",
+            "verdict": "unknown",
+            "entered": null,
+            "required": ">= 18",
+            "margin": null,
+            "reason": "missing_fact",
+            "action": "Provide the missing fact for: At least 18 credits in Mathematics.",
+            "citations": [
+              {
+                "doc_id": "de/tub/cs-msc/application",
+                "quote": "18 CP in the field of Mathematics"
+              }
+            ]
+          },
+          {
+            "rule_id": "additional_cs",
+            "label": "At least 30 further credits in computer science, not counting your thesis, on top of the credits above",
+            "category": "admission",
+            "severity": "hard",
+            "verdict": "unknown",
+            "entered": null,
+            "required": ">= 30",
+            "margin": null,
+            "reason": "missing_fact",
+            "action": "Provide the missing fact for: At least 30 further credits in computer science, not counting your thesis, on top of the credits above.",
+            "citations": [
+              {
+                "doc_id": "de/tub/cs-msc/application",
+                "quote": "at least 30 CP in the field of computer sciences, not including your thesis"
+              }
+            ]
+          },
+          {
+            "rule_id": "subject_allocation",
+            "label": "The examination board decides which of your modules count for each subject area",
+            "category": "admission",
+            "severity": "hard",
+            "verdict": "unknown",
+            "entered": null,
+            "required": "The examination board decides the equivalence and which modules fall in which area (R12). Discrete structures, discrete mathematics, algorithms, data structures, digital logic and design and analysis of algorithms do not count as Theoretical Computer Science. Foreign credits are converted to ECTS by the board if needed. The credits you entered are your own allocation.",
+            "margin": null,
+            "reason": "university_review",
+            "action": "The university decides: The examination board decides the equivalence and which modules fall in which area (R12). Discrete structures, discrete mathematics, algorithms, data structures, digital logic and design and analysis of algorithms do not count as Theoretical Computer Science. Foreign credits are converted to ECTS by the board if needed. The credits you entered are your own allocation.",
+            "citations": [
+              {
+                "doc_id": "de/tub/cs-msc/application",
+                "quote": "The responsible examination board decides on the equivalence and the subject-specific qualification."
+              },
+              {
+                "doc_id": "de/tub/cs-msc/application",
+                "quote": "Courses on discrete structures, discrete mathematics, algorithms, data structures, digital logic, design and analysis of algorithms are not recognized in the field of Theoretical Computer Science"
+              }
+            ]
+          },
+          {
+            "rule_id": "english",
+            "label": "Proof of English above B2: IELTS overall 6.5, or a completed degree from a native-English country",
+            "category": "admission",
+            "severity": "hard",
+            "verdict": "meets",
+            "entered": "7.0",
+            "required": ">= 6.5",
+            "margin": "0.5",
+            "reason": null,
+            "action": null,
+            "citations": [
+              {
+                "doc_id": "de/tub/eecs-application-faq",
+                "quote": "For the IELTS test, an overall band score of 6.5 is required, even if an overall band score of 5.5 confirms a B2 on the certificate."
+              },
+              {
+                "doc_id": "de/tub/eecs-application-faq",
+                "quote": "A successfully completed degree at a university will only be recognized as proof of English proficiency if it meets our definition of “native English.”"
+              },
+              {
+                "doc_id": "de/tub/eecs-application-faq",
+                "quote": "Please note that a higher B2 English level is required."
+              }
+            ]
+          },
+          {
+            "rule_id": "vpd",
+            "label": "VPD from uni-assist for a first degree from a foreign university (applications from summer semester 2026)",
+            "category": "readiness",
+            "severity": "hard",
+            "verdict": "meets",
+            "entered": "['vpd']",
+            "required": "one of vpd",
+            "margin": null,
+            "reason": null,
+            "action": null,
+            "citations": [
+              {
+                "doc_id": "de/tub/cs-msc/application",
+                "quote": "will need a preliminary review documentation (VPD) for their application to TU Berlin from the summer semester of 2026 onwards."
+              }
+            ]
+          },
+          {
+            "rule_id": "suitability_form",
+            "label": "Suitability Assessment Form (needed unless your bachelor's was in Computer Science at TU Berlin)",
+            "category": "readiness",
+            "severity": "hard",
+            "verdict": "does_not_meet",
+            "entered": "['vpd']",
+            "required": "one of suitability_assessment_form",
+            "margin": null,
+            "reason": null,
+            "action": "Still needed: Suitability Assessment Form (needed unless your bachelor's was in Computer Science at TU Berlin).",
+            "citations": [
+              {
+                "doc_id": "de/tub/cs-msc/application",
+                "quote": "you will need to add the Suitability Assessment Form to your application documents."
+              }
+            ]
+          },
+          {
+            "rule_id": "english_components",
+            "label": "IELTS section (component) scores: no minimum is published, only the overall band",
+            "category": "admission",
+            "severity": "info",
+            "verdict": "not_published",
+            "entered": null,
+            "required": "TU Berlin publishes an IELTS overall band of 6.5 and no minimum per section.",
+            "margin": null,
+            "reason": null,
+            "action": "No minimum is published: TU Berlin publishes an IELTS overall band of 6.5 and no minimum per section.",
+            "citations": [
+              {
+                "doc_id": "de/tub/eecs-application-faq",
+                "quote": "For the IELTS test, an overall band score of 6.5 is required, even if an overall band score of 5.5 confirms a B2 on the certificate."
+              }
+            ]
+          },
+          {
+            "rule_id": "blocked_account_first_year",
+            "label": "Student visa through the German Mission in India: a blocked account with at least 11,904 EUR for the first year of studies (the page also requires a blocking confirmation of no more than 992 EUR per month, which is not checked)",
+            "category": "finance",
+            "severity": "hard",
+            "verdict": "unknown",
+            "entered": null,
+            "required": "one of India",
+            "margin": null,
+            "reason": "missing_fact",
+            "action": "Provide the missing fact for: Student visa through the German Mission in India: a blocked account with at least 11,904 EUR for the first year of studies (the page also requires a blocking confirmation of no more than 992 EUR per month, which is not checked).",
+            "citations": [
+              {
+                "doc_id": "de/rules/embassy-india-studies-visa",
+                "quote": "Blocked bank account (“Sperrkonto”) in Germany with sufficient funds to cover the first year of studies, currently amounting to 11,904.—EUR and with a blocking confirmation stating that no more than 992.—EUR per month can be withdrawn."
+              },
+              {
+                "doc_id": "de/rules/foreign-office-blocked-account",
+                "quote": "The blocked account must have sufficient credit in order to cover the costs of daily life in Germany (unless other proof of financial support is presented in addition)."
+              }
+            ]
+          }
+        ],
+        "rules_stale": false,
+        "notices": [],
+        "rules_schema_version": "rules-v1",
+        "profile_schema_version": "profile-v5",
+        "ruleset_sha256": "f453c8fa447b4c2d24bd79773bf966509d110c89df1b9f73e0bf2e0aadc7efb3",
+        "finance_sha256": "b2234c55472df2766a7de89a617497b5298af894c2c5c2dfa5130a97263a08bc",
+        "record_sha256": "abf4441514dbbeb90cccbf878d66db024bcea1672e7d50cbb17ed826f452feb5",
+        "as_of": "2026-12-01",
+        "intake": "winter",
+        "starting_year": 2027,
+        "tier": "human"
+      }
+    },
+    {
+      "slug": "tu-dresden-m-sc-computer-science",
+      "status": "checked",
+      "headline": "needs_information_or_review",
+      "report": {
+        "schema_version": "report-v1",
+        "slug": "tu-dresden-m-sc-computer-science",
+        "headline": "needs_information_or_review",
+        "admission": {
+          "counts": {
+            "meets": 1,
+            "does_not_meet": 0,
+            "unknown": 2,
+            "not_published": 0
+          },
+          "headline": "needs_information_or_review"
+        },
+        "readiness": {
+          "counts": {
+            "meets": 1,
+            "does_not_meet": 1,
+            "unknown": 0,
+            "not_published": 0
+          },
+          "headline": "items_still_needed"
+        },
+        "finance": {
+          "counts": {
+            "meets": 0,
+            "does_not_meet": 0,
+            "unknown": 1,
+            "not_published": 0
+          },
+          "headline": "needs_information_or_review"
+        },
+        "criteria": [
+          {
+            "rule_id": "degree",
+            "label": "A first professionally qualifying university degree recognised in Germany, or a degree from a state-recognised vocational academy in computer science",
+            "category": "admission",
+            "severity": "hard",
+            "verdict": "unknown",
+            "entered": null,
+            "required": "TU Dresden decides whether your degree is recognised in Germany and fits computer science. A degree not yet awarded may be considered once 80% of its credits are achieved (certified by your university).",
+            "margin": null,
+            "reason": "university_review",
+            "action": "The university decides: TU Dresden decides whether your degree is recognised in Germany and fits computer science. A degree not yet awarded may be considered once 80% of its credits are achieved (certified by your university).",
+            "citations": [
+              {
+                "doc_id": "de/tud/cs-msc/programme",
+                "quote": "The prerequisite for admission to the course is a first professionally qualifying university degree recognized in Germany or a degree from a state or state-recognized vocational academy in computer science."
+              }
+            ]
+          },
+          {
+            "rule_id": "english",
+            "label": "English at CEFR C1: IELTS 7.0, TOEFL iBT 95 (or 5.0 on the new TOEFL scale), or another internationally offered C1 test",
+            "category": "admission",
+            "severity": "hard",
+            "verdict": "meets",
+            "entered": "7.0",
+            "required": ">= 7.0",
+            "margin": "0.0",
+            "reason": null,
+            "action": null,
+            "citations": [
+              {
+                "doc_id": "de/tud/cs-msc/aptitude-assessment",
+                "quote": "Proof of the required English language skills at level C 1 of the Common European Framework of Reference for Languages (CEFR) based on the result of an internationally offered test."
+              },
+              {
+                "doc_id": "de/tud/cs-msc/aptitude-assessment",
+                "quote": "Proof is deemed to have been provided if the “Test of English as a Foreign Language” TOEFL iBt (120-95) (New: 5.0 points) or the IELTS test was passed with at least level 7.0."
+              }
+            ]
+          },
+          {
+            "rule_id": "aptitude_assessment",
+            "label": "TU Dresden aptitude assessment procedure (special aptitude for the Master's programme)",
+            "category": "admission",
+            "severity": "hard",
+            "verdict": "unknown",
+            "entered": null,
+            "required": "Admission needs a pass in the faculty's aptitude assessment under its regulations; no scoring formula is published, so it cannot be computed.",
+            "margin": null,
+            "reason": "university_review",
+            "action": "The university decides: Admission needs a pass in the faculty's aptitude assessment under its regulations; no scoring formula is published, so it cannot be computed.",
+            "citations": [
+              {
+                "doc_id": "de/tud/cs-msc/programme",
+                "quote": "Proof of special aptitude is provided through aptitude assessment procedures in accordance with the Master Computer Science aptitude assessment regulations."
+              }
+            ]
+          },
+          {
+            "rule_id": "aps",
+            "label": "APS certificate, for Chinese, Vietnamese or Indian educational certificates",
+            "category": "readiness",
+            "severity": "hard",
+            "verdict": "does_not_meet",
+            "entered": "['vpd']",
+            "required": "one of aps_certificate",
+            "margin": null,
+            "reason": null,
+            "action": "Still needed: APS certificate, for Chinese, Vietnamese or Indian educational certificates.",
+            "citations": [
+              {
+                "doc_id": "de/tud/international-faq",
+                "quote": "Applicants with Chinese, Vietnamese or Indian educational certificates must submit a certificate from the Academic Evaluation Center (APS) with their application."
+              }
+            ]
+          },
+          {
+            "rule_id": "deadline_winter",
+            "label": "With a foreign degree: apply by 15 July (EU nationals) or 31 May (non-EU nationals) for the winter term",
+            "category": "readiness",
+            "severity": "hard",
+            "verdict": "meets",
+            "entered": "as of 2026-12-01; the window opens 2027-04-01",
+            "required": "apply by 2027-05-31",
+            "margin": "181",
+            "reason": null,
+            "action": null,
+            "citations": [
+              {
+                "doc_id": "de/tud/cs-msc/aptitude-assessment",
+                "quote": "Applicants with a foreign university degree\n\n- Application period: EU applicants: 1st April – 15th July , 1st October – 15th January Non-EU applicants: 1st April – 31st May , 1st October – 30th November"
+              }
+            ]
+          },
+          {
+            "rule_id": "deadline_summer",
+            "label": "With a foreign degree: apply by 15 January (EU nationals) or 30 November of the previous year (non-EU nationals) for the summer term",
+            "category": "readiness",
+            "severity": "hard",
+            "verdict": "not_applicable",
+            "entered": null,
+            "required": null,
+            "margin": null,
+            "reason": null,
+            "action": null,
+            "citations": [
+              {
+                "doc_id": "de/tud/cs-msc/aptitude-assessment",
+                "quote": "Applicants with a foreign university degree\n\n- Application period: EU applicants: 1st April – 15th July , 1st October – 15th January Non-EU applicants: 1st April – 31st May , 1st October – 30th November"
+              }
+            ]
+          },
+          {
+            "rule_id": "blocked_account_first_year",
+            "label": "Student visa through the German Mission in India: a blocked account with at least 11,904 EUR for the first year of studies (the page also requires a blocking confirmation of no more than 992 EUR per month, which is not checked)",
+            "category": "finance",
+            "severity": "hard",
+            "verdict": "unknown",
+            "entered": null,
+            "required": "one of India",
+            "margin": null,
+            "reason": "missing_fact",
+            "action": "Provide the missing fact for: Student visa through the German Mission in India: a blocked account with at least 11,904 EUR for the first year of studies (the page also requires a blocking confirmation of no more than 992 EUR per month, which is not checked).",
+            "citations": [
+              {
+                "doc_id": "de/rules/embassy-india-studies-visa",
+                "quote": "Blocked bank account (“Sperrkonto”) in Germany with sufficient funds to cover the first year of studies, currently amounting to 11,904.—EUR and with a blocking confirmation stating that no more than 992.—EUR per month can be withdrawn."
+              },
+              {
+                "doc_id": "de/rules/foreign-office-blocked-account",
+                "quote": "The blocked account must have sufficient credit in order to cover the costs of daily life in Germany (unless other proof of financial support is presented in addition)."
+              }
+            ]
+          }
+        ],
+        "rules_stale": false,
+        "notices": [],
+        "rules_schema_version": "rules-v1",
+        "profile_schema_version": "profile-v5",
+        "ruleset_sha256": "e110fb6e5c5c334c0c7c4b52ced8e9ae2164186a22e4c712cff99ab9c262ed25",
+        "finance_sha256": "b2234c55472df2766a7de89a617497b5298af894c2c5c2dfa5130a97263a08bc",
+        "record_sha256": "0b34c4eb22520384960fe819c7906870bca59becf62eb7a372fc2cceb578af9b",
+        "as_of": "2026-12-01",
+        "intake": "winter",
+        "starting_year": 2027,
+        "tier": "second_pass"
+      }
     }
   ],
   "notices": [],

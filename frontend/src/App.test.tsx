@@ -36,7 +36,7 @@ const current = () =>
 describe('routes', () => {
   it.each([
     ['/', HERO.title, 'MastersGapDE'],
-    ['/check', 'Am I eligible?', 'Check · MastersGapDE'],
+    ['/check', 'Check your profile', 'Check · MastersGapDE'],
     ['/ask', 'Ask about applying.', 'Ask · MastersGapDE'],
     // dropped screens lead home
     ['/tracker', HERO.title, 'MastersGapDE'],
@@ -133,7 +133,7 @@ describe('header and footer', () => {
     at('/')
     expect(document.activeElement).toBe(document.body)
     fireEvent.click(screen.getAllByRole('link', { name: 'Check' })[0])
-    expect((await within(main()).findByRole('heading', { level: 1 })).textContent).toBe('Am I eligible?')
+    expect((await within(main()).findByRole('heading', { level: 1 })).textContent).toBe('Check your profile')
     expect(document.activeElement).toBe(main())
   })
 })

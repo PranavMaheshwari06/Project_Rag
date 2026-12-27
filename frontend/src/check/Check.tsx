@@ -9,8 +9,12 @@ import type { components } from '../api/schema'
 import { checkResponse } from '../api/schemas'
 import { useCountdown } from '../api/useCountdown'
 import Report from '../report/Report'
-import { Button, Card, Eyebrow } from '../ui/primitives'
-import { COUNTRY_NAMES, EMPTY, fieldFor, loadForm, MAX_CHARS, problems, RESULT_KEY, saveForm, SECTIONS, shown, toProfile, type Field, type Form, type FieldKey } from './form'
+import { CITIES } from '../stage/cities'
+import Sight from '../stage/Sight'
+import { Icon } from '../ui/icons'
+import { Choices, Field } from '../ui/parts'
+import { Button } from '../ui/primitives'
+import { COUNTRY_NAMES, EMPTY, fieldFor, loadForm, MAX_CHARS, openFields, problems, RESULT_KEY, saveForm, SECTIONS, shown, toProfile, type Field as Question, type Form, type FieldKey } from './form'
 import './check.css'
 
 type Programme = components['schemas']['Programme']
@@ -97,9 +101,6 @@ export default function Check() {
   }, [attempt])
 
   const [picker, setPicker] = useState(slugs.length === 0)
-  // what is on screen at load is not animated in; motion answers the student's own actions only
-  const [acted, setActed] = useState(false)
-  const motion = (cls: string) => (acted ? ` ${cls}` : '')
   const [form, setForm] = useState(loadForm)
   const [stored, setStored] = useState(true)
   useEffect(() => setStored(saveForm(form)), [form])
@@ -167,19 +168,18 @@ export default function Check() {
   const n = chosen.length
   // rebuilt from the known programmes, so a stale slug in a shared link leaves the URL on the first change
   const toggle = (slug: string) => {
-    setActed(true)
     const now = chosen.map((p) => p.slug)
     setUrl((p) => {
       p.delete('programme')
       for (const s of now.includes(slug) ? now.filter((x) => x !== slug) : [...now, slug]) p.append('programme', s)
     })
   }
-  const openSection = (i: number) => (setActed(true), setOpen(i))
   // the control the keyboard was on goes away: keep the reader next to where they were
   const focus = (id: string) => document.getElementById(id)?.focus()
+  const focusIn = (id: string) => document.getElementById(id)?.querySelector('input')?.focus()
   const reveal = (errs: Errors) => {
     const key = KEYS.find((k) => errs[k])
-    if (key) (openSection(sectionOf(key)), setFocusKey(key))
+    if (key) (setOpen(sectionOf(key)), setFocusKey(key))
     return key
   }
 
@@ -228,182 +228,147 @@ export default function Check() {
     run.kind === 'checking' ? 'Checking…' :
     `Check ${n} ${n === 1 ? 'programme' : 'programmes'}${intake === 'summer' ? ' for summer' : ''}`
   const nameOf = (slug: string) => known.find((p) => p.slug === slug)
-  const goTo = (key: FieldKey) => (openSection(sectionOf(key)), setFocusKey(key))
+  const goTo = (key: FieldKey) => (setOpen(sectionOf(key)), setFocusKey(key))
+
+  const universities = [...new Set(known.map((p) => p.university))]
+  const listed = (university: string) => known.filter((p) => p.university === university && (picker || slugs.includes(p.slug)))
 
   return (
     <div className="check">
-      <div className="check-intro">
-        <Eyebrow>Step 1 of 2 · your details</Eyebrow>
-        <h1 id="screen-title" className="serif check-title">
-          Am I eligible?
-        </h1>
-        <p>Four short sections. Leave anything you don’t know empty: you get “We need your details” for it, never a fail.</p>
+      <div className="screen-head">
+        <h1 id="screen-title">Check your profile</h1>
+        <p>Choose your programmes and answer what you know. What you leave empty is listed as “not answered yet”, never as a fail.</p>
       </div>
 
       {/* the whole form appears with the list (nothing arrives later above it); a failed list keeps the form usable */}
       {list !== null && (
         <>
-          <Card as="section" aria-labelledby="prog-title" className="check-card">
-            <div className="check-row">
-              <h2 id="prog-title" className="check-h2">
-                Programmes to check <span className="mono check-count">{chosen.length} selected</span>
-              </h2>
-              <div className="check-when">
-                <div role="group" aria-label="Intake" className="check-seg">
-                  {(['winter', 'summer'] as const).map((i) => (
-                    <button key={i} type="button" aria-pressed={intake === i} onClick={() => intake !== i && setUrl((p) => p.set('intake', i))}>
-                      {i === 'winter' ? 'Winter' : 'Summer'}
-                    </button>
-                  ))}
-                </div>
-                <label className="check-year">
-                  <span>Starting year</span>
-                  <select className="input" value={year} onChange={(e) => setUrl((p) => p.set('year', e.target.value))}>
-                    {YEARS.map((y) => (
-                      <option key={y}>{y}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+          <section className="split" aria-labelledby="prog-title">
+            <div className="split-head">
+              <h2 id="prog-title">Programmes</h2>
+              <p role="status">{n === 0 ? 'Choose at least one programme.' : `${n} chosen`}</p>
             </div>
-            {list === 'error' && (
-              <div className="check-chips">
-                <p role="alert" className="check-alert">
-                  Could not load the list of programmes. Please try again.
-                </p>
-                <Button variant="ghost" small onClick={() => (setList(null), setAttempt((a) => a + 1))}>
-                  Try again
-                </Button>
+            {list === 'error' ? (
+              <div className="check-failed">
+                <p role="alert">Could not load the list of programmes. Please try again.</p>
+                <Button variant="ghost" small onClick={() => (setList(null), setAttempt((a) => a + 1))}>Try again</Button>
               </div>
-            )}
-            {list !== 'error' && <div className="check-chips">
-              {chosen.map((p) => (
-                <span key={p.slug} className={`check-chip${motion('m-pop')}`}>
-                  {p.university} · {p.programme}
-                  <button type="button" aria-label={`Remove ${p.university} ${p.programme}`} onClick={() => (toggle(p.slug), focus('picker-toggle'))}>
-                    ×
-                  </button>
-                </span>
-              ))}
-              {chosen.length === 0 && <span className="check-need">Choose at least one programme.</span>}
-              <Button id="picker-toggle" variant="ghost" small aria-expanded={picker} aria-controls={picker ? 'picker' : undefined}
-                onClick={() => (setActed(true), setPicker((v) => !v))}>
-                {picker ? 'Done' : '+ Add a programme'}
-              </Button>
-            </div>}
-            {picker && list !== 'error' && (
-              <div id="picker" role="group" aria-label="All programmes" className={`check-picker${motion('m-rise')}`}>
-                {known.map((p) => {
-                  const on = slugs.includes(p.slug)
-                  return (
-                    <button key={p.slug} type="button" aria-pressed={on} className="check-pick" onClick={() => toggle(p.slug)}>
-                      <span aria-hidden="true" className="check-tick">
-                        {on ? '✓' : '+'}
-                      </span>
-                      <span className="check-pick-text">
-                        <span className="check-pick-uni">{p.university}</span>
-                        <span>{p.programme}</span>
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-          </Card>
-
-          <div className="check-progress">
-            <div className="check-progress-row">
-              <span role="status">
-                {filledCount} of 4 sections filled
-                {!stored && '. This browser does not let the page keep the form, so a reload will clear the form.'}
-              </span>
-            </div>
-            <div className="check-bar">
-              <div style={{ transform: `scaleX(${filledCount / SECTIONS.length})` }} />
-            </div>
-          </div>
-
-          <div className="check-sections">
-            {SECTIONS.map((s, i) => {
-              const isOpen = open === i
-              const done = s.done(form)
-              const values = s.fields.filter((f) => shown(f, form) && form[f.key].trim()).map((f) => display(f, form[f.key]))
-              return (
-                <section key={s.title} className={`check-section${isOpen ? ' is-open' : ''}`}>
-                  <h2 className="check-section-h">
-                    <button id={`section-btn-${i}`} type="button" aria-expanded={isOpen} aria-controls={isOpen ? `section-${i}` : undefined}
-                      onClick={() => openSection(isOpen ? -1 : i)}>
-                      <span aria-hidden="true" className={`check-badge${isOpen ? ' is-open' : done ? ' is-done' : ''}`}>
-                        {done && !isOpen ? '✓' : i + 1}
-                      </span>
-                      <span className="check-section-text">
-                        <strong>{s.title}</strong>
-                        <span className="check-summary">{isOpen ? 'Open now' : values.length ? values.join(' · ') : 'Not filled yet'}</span>
-                      </span>
-                      <span aria-hidden="true" className="check-chev">
-                        ⌄
-                      </span>
-                    </button>
-                  </h2>
-                  {isOpen && (
-                    <div id={`section-${i}`} className={`check-body${motion('m-rise')}`}>
-                      <div className="check-fields">
-                        {s.fields.filter((f) => shown(f, form)).map((f) => (
-                          // a dropdown can only be wrong through a restored value, so that message does not wait for a blur
-                          <FieldBox key={f.key} field={f} value={form[f.key]} error={serverErrors[f.key] ?? (touched.has(f.key) || f.kind === 'country' ? errors[f.key] : undefined)}
-                            onChange={(v) => set(f.key, v)} onBlur={() => touch(f.key)} />
+            ) : (
+              <div>
+                <div id="picker" role="group" aria-label="Programmes to choose" className="check-unis">
+                  {universities.filter((u) => listed(u).length > 0).map((u) => (
+                    <div key={u} className="check-uni">
+                      <Sight blocks={CITIES.find((c) => c.uni === u)?.blocks ?? []} />
+                      <div>
+                        <h3>{u}</h3>
+                        {listed(u).map((p) => (
+                          <label key={p.slug}>
+                            <input type="checkbox" checked={slugs.includes(p.slug)} onChange={() => (toggle(p.slug), setPicker(true))} />
+                            <span className="sr-only">{u}: </span>{p.programme}
+                          </label>
                         ))}
                       </div>
-                      <div className="check-why">
-                        <strong>Why we ask</strong>
-                        <p>{s.why}</p>
-                      </div>
-                      {i < SECTIONS.length - 1 && (
-                        <div className="check-next">
-                          <Button variant="ghost" small onClick={() => (openSection(i + 1), focus(`section-btn-${i + 1}`))}>
-                            Next section
-                          </Button>
-                        </div>
-                      )}
                     </div>
-                  )}
-                </section>
-              )
-            })}
-          </div>
+                  ))}
+                </div>
+                {!picker && <Button variant="link" aria-controls="picker" onClick={() => (setPicker(true), focusIn('picker'))}>Show all {known.length} programmes</Button>}
+              </div>
+            )}
+          </section>
 
-          <Card id="check-actions" className="check-card check-actions">
-            <Button variant="ghost" small onClick={clear}>
-              Clear the form
-            </Button>
-            <Button onClick={submit} disabled={n === 0} aria-disabled={wait > 0 || undefined}>
-              {label}
-            </Button>
-          </Card>
+          <section className="split" aria-labelledby="start-title">
+            <div className="split-head">
+              <h2 id="start-title">Start</h2>
+              <p>Deadlines depend on the semester.</p>
+            </div>
+            <div className="check-start">
+              <fieldset className="q">
+                <legend>Semester</legend>
+                <div className="q-options">
+                  {(['winter', 'summer'] as const).map((i) => (
+                    <label key={i}>
+                      <input type="radio" name="intake" checked={intake === i} onChange={() => setUrl((p) => p.set('intake', i))} />
+                      <span>{i === 'winter' ? 'Winter' : 'Summer'}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <div className="q">
+                <label htmlFor="start-year">Starting year</label>
+                <select id="start-year" className="input" value={year} onChange={(e) => setUrl((p) => p.set('year', e.target.value))}>
+                  {YEARS.map((y) => <option key={y}>{y}</option>)}
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section className="split" aria-labelledby="details-title">
+            <div className="split-head">
+              <h2 id="details-title">Your details</h2>
+              <p role="status">
+                {filledCount} of 4 parts filled.
+                {!stored && ' This browser does not let the page keep the form, so a reload will clear it.'}
+              </p>
+              <p>They stay in this browser tab until you press “Check”. We do not store them on the server.</p>
+            </div>
+            <div>
+              {SECTIONS.map((s, i) => {
+                const isOpen = open === i
+                const values = s.fields.filter((f) => shown(f, form) && form[f.key].trim()).map((f) => display(f, form[f.key]))
+                return (
+                  <section key={s.title} className="check-part">
+                    <h3>
+                      <button id={`section-btn-${i}`} type="button" aria-expanded={isOpen} aria-controls={isOpen ? `section-${i}` : undefined}
+                        onClick={() => setOpen(isOpen ? -1 : i)}>
+                        <span>
+                          {s.title}
+                          {!isOpen && <small>{values.length ? values.join(', ') : 'Not filled yet'}</small>}
+                        </span>
+                        {s.done(form) && <span className="st st-meets"><Icon name="meets" />Filled</span>}
+                        <Icon name="down" />
+                      </button>
+                    </h3>
+                    {isOpen && (
+                      <div id={`section-${i}`} className="check-body">
+                        <p className="check-why">{s.why}</p>
+                        <div className="check-fields">
+                          {s.fields.filter((f) => shown(f, form)).map((f) => (
+                            // a dropdown can only be wrong through a restored value, so that message does not wait for a blur
+                            <FieldBox key={f.key} field={f} value={form[f.key]} error={serverErrors[f.key] ?? (touched.has(f.key) || f.kind === 'country' ? errors[f.key] : undefined)}
+                              onChange={(v) => set(f.key, v)} onBlur={() => touch(f.key)} />
+                          ))}
+                        </div>
+                        {i < SECTIONS.length - 1 && (
+                          <Button variant="ghost" small onClick={() => (setOpen(i + 1), focus(`section-btn-${i + 1}`))}>
+                            Next: {SECTIONS[i + 1].title}
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                )
+              })}
+              <div id="check-actions" className="check-actions">
+                <Button onClick={submit} disabled={n === 0} aria-disabled={wait > 0 || undefined}>{label}</Button>
+                <Button variant="link" onClick={clear}>Clear the form</Button>
+              </div>
+              {run.kind === 'error' && (
+                <p role="alert" className="q-error">
+                  {run.error.kind === 'validation'
+                    ? Object.keys(serverErrors).length
+                      ? 'Some details need a fix. See the marked boxes.'
+                      : 'Some details could not be used. Please check the form.'
+                    : run.error.message}
+                </p>
+              )}
+            </div>
+          </section>
 
           {result && (
-            <Card as="section" aria-labelledby="result-title" aria-busy={run.kind === 'checking'} className="check-card">
-              <h2 id="result-title" ref={resultTitle} tabIndex={-1} className="check-h2">
-                Your result
-              </h2>
-              {result.response.notices.map((notice, i) => (
-                <p key={i} className="check-notice">
-                  {notice}
-                </p>
-              ))}
-              <Report response={result.response} nameOf={nameOf} level={3} onGoTo={goTo} still={!result.fresh} />
-            </Card>
-          )}
-
-          {/* last on the page, so its arrival moves nothing below it */}
-          {run.kind === 'error' && (
-            <p role="alert" className="check-alert check-error-line">
-              {run.error.kind === 'validation'
-                ? Object.keys(serverErrors).length
-                  ? 'Some details need a fix. See the marked boxes.'
-                  : 'Some details could not be used. Please check the form.'
-                : run.error.message}
-            </p>
+            <section aria-labelledby="result-title" aria-busy={run.kind === 'checking'} className="check-result">
+              <h2 id="result-title" ref={resultTitle} tabIndex={-1}>Your result</h2>
+              <Report response={result.response} nameOf={nameOf} open={openFields(form)} level={3} onGoTo={goTo} />
+            </section>
           )}
         </>
       )}
@@ -412,67 +377,37 @@ export default function Check() {
 }
 
 /** A value as the closed section's summary shows it: the option's words, not its code. */
-function display(field: Field, value: string) {
+function display(field: Question, value: string) {
   if (field.kind === 'check') return field.label.replace(/^I have (an? |the )?/, '')
   return field.options?.find(([v]) => v === value)?.[1] ?? value.trim()
 }
 
-type BoxProps = { field: Field; value: string; error?: string; onChange: (v: string) => void; onBlur: () => void }
+type BoxProps = { field: Question; value: string; error?: string; onChange: (v: string) => void; onBlur: () => void }
 
 function FieldBox({ field, value, error, onChange, onBlur }: BoxProps) {
   const id = `f-${field.key}`
-  const errorId = `e-${field.key}`
-  const message = error && (
-    <span id={errorId} className="check-error">
-      {error}
-    </span>
-  )
-  const invalid = error ? { 'aria-invalid': true, 'aria-describedby': errorId } : {}
-
   if (field.kind === 'check')
     return (
-      <label className="check-tick-box">
+      <label className="check-have">
         <input id={id} type="checkbox" checked={value === 'yes'} onChange={(e) => onChange(e.target.checked ? 'yes' : '')} onBlur={onBlur} />
         <span>{field.label}</span>
       </label>
     )
-  if (field.kind === 'choice')
-    return (
-      <fieldset id={id} className="check-field check-choice" aria-describedby={error ? errorId : undefined}>
-        <legend>{field.label}</legend>
-        <div className="check-options">
-          {field.options!.map(([v, label]) => (
-            <Button key={v} variant="ghost" small aria-pressed={value === v} onClick={() => onChange(value === v ? '' : v)} onBlur={onBlur}>
-              {label}
-            </Button>
-          ))}
-        </div>
-        {message}
-      </fieldset>
-    )
-  if (field.kind === 'country')
-    return (
-      <div className="check-field">
-        <label htmlFor={id}>{field.label}</label>
-        <select id={id} className="input" value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} {...invalid}>
+  if (field.kind === 'choice') return <Choices id={id} label={field.label} options={field.options!} value={value} onChange={onChange} error={error} />
+  return (
+    <Field id={id} label={field.label} error={error}>
+      {(input) => field.kind === 'country' ? (
+        <select {...input} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur}>
           <option value="">Choose a country</option>
           {/* a value from before the list existed stays on screen beside its message, never silently replaced */}
           {value && !COUNTRY_NAMES.includes(value) && <option value={value}>{value}</option>}
-          {COUNTRY_NAMES.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
+          {COUNTRY_NAMES.map((c) => <option key={c}>{c}</option>)}
         </select>
-        {message}
-      </div>
-    )
-  return (
-    <div className="check-field">
-      <label htmlFor={id}>{field.label}</label>
-      <input id={id} className="input" type="text" autoComplete="off" spellCheck={false} maxLength={MAX_CHARS}
-        inputMode={field.kind === 'number' ? 'decimal' : field.kind === 'year' ? 'numeric' : undefined}
-        placeholder={field.placeholder} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} {...invalid} />
-      {message}
-    </div>
+      ) : (
+        <input {...input} type="text" autoComplete="off" spellCheck={false} maxLength={MAX_CHARS}
+          inputMode={field.kind === 'number' ? 'decimal' : field.kind === 'year' ? 'numeric' : undefined}
+          placeholder={field.placeholder} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} />
+      )}
+    </Field>
   )
 }
-
