@@ -59,7 +59,7 @@ test('/design: high contrast mode still shows buttons, the chosen answer and the
   const fill = (el: Element) => getComputedStyle(el.nextElementSibling!).backgroundColor
   const [taken, none] = [page.getByRole('radio', { name: 'I took it' }), page.getByRole('radio', { name: 'I have none' })]
   await taken.check()
-  expect(await taken.evaluate(fill)).not.toBe(await none.evaluate(fill))
+  await expect.poll(() => taken.evaluate(fill)).not.toBe(await none.evaluate(fill)) // the colour fades in
 })
 
 test('/design: without a fast graphics card the 3D stage goes away', async ({ page }) => {

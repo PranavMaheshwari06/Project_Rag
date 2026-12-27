@@ -9,7 +9,7 @@ body {
   overflow-x: clip;
 }
 a { color: inherit; text-underline-offset: var(--ring-offset); }
-h1, h2, h3, .serif {
+h1, h2, h3, h4, .serif {
   margin: 0;
   font-family: var(--serif);
   font-weight: 600;

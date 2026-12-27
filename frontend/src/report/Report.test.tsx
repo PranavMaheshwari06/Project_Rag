@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { components } from '../api/schema'
+import type { FieldKey } from '../check/form'
+import { OPEN } from '../example/Example'
 import demo from '../generated/demo/india-cs.json'
 import names from '../generated/demo/programmes.json'
 import Report from './Report'
@@ -9,183 +11,166 @@ import Report from './Report'
 type CheckResponse = components['schemas']['CheckResponse']
 const DEMO = demo as CheckResponse
 const nameOf = (slug: string) => (names as Record<string, { university: string; programme: string } | undefined>)[slug]
-const TUM = DEMO.results[0]
+const [TUM, SAAR] = DEMO.results
+const EVIL = '<img src=x onerror=alert(1)>'
 
 afterEach(cleanup)
 
-function show(response: CheckResponse = DEMO, onGoTo?: (key: string) => void) {
-  return render(<Report response={response} nameOf={nameOf} onGoTo={onGoTo} />, { wrapper: MemoryRouter })
-}
-const card = () => screen.getByRole('region', { name: /M\.Sc\./ })
-const only = (result: CheckResponse['results'][number]): CheckResponse => ({ ...DEMO, results: [result] })
-const withReport = (change: Partial<NonNullable<typeof TUM.report>>): CheckResponse =>
-  only({ ...TUM, report: { ...TUM.report!, ...change } })
+const show = (response: CheckResponse = DEMO, props: Partial<Parameters<typeof Report>[0]> = {}) =>
+  render(<Report response={response} nameOf={nameOf} open={OPEN} {...props} />, { wrapper: MemoryRouter })
+const only = (...results: CheckResponse['results']): CheckResponse => ({ ...DEMO, results })
+const withReport = (change: Partial<NonNullable<typeof TUM.report>>): CheckResponse => only({ ...TUM, report: { ...TUM.report!, ...change } })
+const part = (name: string) => screen.getByRole('region', { name })
+const entries = (name: string) => within(part(name)).getAllByRole('listitem').map((li) => li.querySelector('h3, b')!.textContent)
+const town = (name: RegExp) => within(screen.getByRole('group', { name: 'Programmes' })).getByRole('button', { name })
+const row = (name: string) => [...document.querySelectorAll('.report-row')].find((d) => d.querySelector('summary > b')!.textContent === name)!
+const sum = () => screen.getAllByRole('heading')[0].textContent
 
-describe('Report', () => {
-  it('switches between programmes; one report is shown at a time', () => {
-    show()
-    const switcher = screen.getByRole('group', { name: 'Programmes' })
-    expect(within(switcher).getAllByRole('button')).toHaveLength(2)
-    expect((within(switcher).getByRole('button', { pressed: true })).textContent).toContain('Informatics')
-    expect(screen.getByRole('region', { name: 'M.Sc. Informatics' })).toBe(card())
-    fireEvent.click(within(switcher).getByRole('button', { name: /Data Science/ }))
-    expect(screen.getByRole('region', { name: 'M.Sc. Data Science and Artificial Intelligence' })).toBe(card())
-  })
-
-  it('shows the German-grade estimate once, above the switch, with the student\'s own numbers and the caveat', () => {
+describe('the summary', () => {
+  it('counts what is left, and says who decides and that the page is not official', () => {
     const { container } = show()
-    const line = screen.getByText(/Your grade on the German scale/)
-    const seen = line.cloneNode(true) as HTMLElement
+    expect(sum()).toBe('2 things to do, 2 questions to answer and 2 points to check yourself')
+    expect(container.textContent).toContain('The university decides who is admitted.')
+    expect(container.textContent).toContain('This is not an admission decision.')
+    const trust = screen.getByText(/AI-assisted information, not official advice/)
+    expect(within(trust).getByRole('link', { name: 'Privacy' }).getAttribute('href')).toBe('/privacy')
+  })
+
+  it('shows the German grade as an estimate, with its numbers and the caveat', () => {
+    const { container } = show({ ...DEMO, grade_estimate: { ...DEMO.grade_estimate!, german: '2.1333' } })
+    expect(container.textContent).not.toContain('2.1333') // the rounded one only
+    const heard = part('German grade').querySelector('details p')!.cloneNode(true) as HTMLElement
+    const seen = heard.cloneNode(true) as HTMLElement
     seen.querySelectorAll('.sr-only').forEach((e) => e.remove())
-    expect(seen.textContent).toBe(
-      'Your grade on the German scale: about 2.14 (estimate: 1 + 3 × (10 − 8.1) / (10 − 5)). The university’s own conversion counts.',
-    )
-    const heard = line.cloneNode(true) as HTMLElement
-    heard.querySelectorAll('[aria-hidden="true"]').forEach((e) => e.remove())
-    expect(heard.textContent!.replace(/\s+/g, ' ')).toBe(
-      'Your grade on the German scale: about 2.14 (estimate: 1 plus 3 times the difference 10 minus 8.1, divided by the difference 10 minus 5). The university’s own conversion counts.',
-    )
-    // the UI writes the formula out itself; it must be the one the server computes with (eligibility/grade.py FORMULA)
+    heard.querySelectorAll('[aria-hidden]').forEach((e) => e.remove())
+    expect(seen.textContent).toBe('1 + 3 × (10 − 8.1) ÷ (10 − 5) = 2.14. Here 10 is the best grade and 5 the lowest pass. The university’s own conversion counts.')
+    expect(heard.textContent).toContain('1 plus 3 times the difference 10 minus 8.1, divided by the difference 10 minus 5, is 2.14')
+    // the page writes the formula out itself; it must be the one the server computes with (eligibility/grade.py FORMULA)
     expect(DEMO.grade_estimate!.formula).toBe('1 + 3 * (best - obtained) / (best - passing)')
-    expect(container.querySelectorAll('.report-estimate')).toHaveLength(1)
-    expect(line.compareDocumentPosition(screen.getByRole('group', { name: 'Programmes' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  })
-
-  it('shows the rounded estimate, never the unrounded one', () => {
-    show({ ...DEMO, grade_estimate: { ...DEMO.grade_estimate!, german: '2.1333', german_rounded: '2.14' } })
-    expect(screen.getByText(/German scale/).textContent).toContain('about 2.14 ')
-  })
-
-  it('has no estimate line without a grade', () => {
+    cleanup()
     show({ ...DEMO, grade_estimate: null })
     expect(screen.queryByText(/German scale/)).toBeNull()
   })
 
-  it('carries the trust line and the Privacy link, also for a programme not covered', () => {
-    for (const response of [DEMO, only({ ...TUM, status: 'not_covered', report: null })]) {
-      show(response)
-      const line = screen.getByText(/AI-assisted information, not official advice/)
-      expect(line.textContent).toBe('AI-assisted information, not official advice. Confirm with the university or embassy. Privacy')
-      expect(within(line).getByRole('link', { name: 'Privacy' }).getAttribute('href')).toBe('/privacy')
-      cleanup()
+  it('never says "nothing is left" when a deadline has passed or a programme was not checked', () => {
+    const c = TUM.report!.criteria.find((x) => x.rule_id === 'deadline_winter')!
+    show(withReport({ criteria: [c] }))
+    expect(sum()).toBe('Nothing is left to do on your side')
+    cleanup()
+    show(withReport({ criteria: [{ ...c, verdict: 'does_not_meet', reason: 'window_closed' }] }))
+    expect(sum()).toBe('Read this first')
+    expect(document.querySelector('.report-top')!.textContent).toContain('The deadline for this start has passed: TUM, Informatics.')
+    cleanup()
+    show(only({ ...TUM, status: 'not_covered', report: null }))
+    expect(sum()).toBe('Read this first')
+    expect(document.querySelector('.report-top')!.textContent).toContain('We have no current check for TUM, Informatics.')
+  })
+})
+
+describe('what is left', () => {
+  it('is listed in order, with who asks', () => {
+    show()
+    expect(entries('Do this first')).toEqual(['Get your APS certificate', 'Fill in the suitability assessment form'])
+    expect(part('Do this first').textContent).toContain('Asked by TUM, Saarland and TU Dresden.')
+    expect(entries('Not answered yet')).toEqual(['Credits of your degree', 'Country where you apply for the visa'])
+    expect(part('Not answered yet').textContent).toContain('Asked by all 4 programmes')
+    expect(entries('Check this yourself')).toEqual(['Your rank in your class', 'Credits in single subjects'])
+  })
+
+  it('names the programme when only one of a university asks', () => {
+    show(only(TUM, { ...TUM, slug: 'tum-m-sc-data-engineering-and-analytics', report: { ...TUM.report!, criteria: [] } }, SAAR))
+    expect(part('Do this first').textContent).toContain('Asked by TUM (Informatics) and Saarland.')
+  })
+
+  it('has no buttons without a form, and with one leads to an open question', () => {
+    show()
+    expect(screen.queryByRole('button', { name: /^Answer|I have it now/ })).toBeNull()
+    cleanup()
+    const onGoTo = vi.fn()
+    show(DEMO, { onGoTo })
+    for (const b of screen.getAllByRole('button', { name: /^Answer (?!this)/ })) fireEvent.click(b)
+    expect(onGoTo.mock.calls.map(([k]) => k)).toEqual(['total_credits', 'visa_country'] satisfies FieldKey[])
+    fireEvent.click(screen.getByRole('button', { name: 'I have it now APS certificate' }))
+    expect(onGoTo).toHaveBeenLastCalledWith('doc_aps')
+  })
+})
+
+describe('one programme at a time', () => {
+  it('shows the engine’s verdict and count for every programme, and every requirement that applies', () => {
+    const { container } = show()
+    for (const { slug, report } of DEMO.results) {
+      const n = nameOf(slug)!
+      fireEvent.click(town(new RegExp(`${n.programme.replace('M.Sc. ', '').replace('Artificial Intelligence', 'AI')} \\d`.replace(/^Computer/, slug.includes('berlin') ? 'TU Berlin Computer' : 'TU Dresden Computer'))))
+      const one = part(n.university)
+      expect(one.textContent).toContain(n.programme)
+      const apply = report!.criteria.filter((c) => c.verdict !== 'not_applicable'), met = apply.filter((c) => c.verdict === 'meets')
+      expect(one.querySelector('.report-count')!.textContent).toContain(`${met.length} met`)
+      expect(one.querySelectorAll('.report-row .st')).toHaveLength(apply.length)
+      expect(one.querySelectorAll('.report-row .st-meets')).toHaveLength(met.length)
+      const off = report!.criteria.length - apply.length
+      expect(one.textContent!.includes('Does not apply here')).toBe(off > 0)
+      expect(one.textContent).toContain(report!.tier === 'human' ? 'We checked these requirements by hand.' : 'had a second check, but not by hand')
+      expect(container.textContent).not.toMatch(/days? left|still open|chance|probab|likely/i)
     }
   })
 
-  it('has no switch for one programme', () => {
+  it('says which one is chosen, its next date and when it was checked', () => {
+    show()
+    expect(town(/^TUM/).getAttribute('aria-pressed')).toBe('true')
+    expect(town(/^TUM/).textContent).toBe('TUM Informatics 1 to do, 1 to answer')
+    expect(part('TUM').textContent).toContain('Apply by 31 May 2027')
+    expect(part('TUM').textContent).toContain('Checked as of 1 December 2026 for the winter semester 2027.')
+    fireEvent.click(town(/^Saarland/))
+    expect([town(/^TUM/), town(/^Saarland/)].map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true'])
+    cleanup()
     show(only(TUM))
     expect(screen.queryByRole('group', { name: 'Programmes' })).toBeNull()
   })
 
-  it('leads with the headline, the count from the criteria and the tier, never an admission promise', () => {
+  it('a requirement holds what is asked, the result, the sentence and its official page', () => {
     show(only(TUM))
-    const c = card()
-    expect((c).textContent).toContain('Needs information or review')
-    expect((c).textContent).toContain('4 of 8 requirements met.') // the summer deadline does not apply and is not counted
-    expect((c).textContent).toContain('2 are decided by the university or the embassy')
-    expect((c).textContent).toContain('This is not an admission decision.')
-    expect((c).textContent).toContain('Second-pass check (not hand-verified)')
-    expect((c).textContent).toContain('Checked as of 1 December 2026 for the winter semester 2027')
+    const aps = row('APS certificate')
+    expect(aps.hasAttribute('open')).toBe(false)
+    expect(aps.querySelector('.st')!.textContent).toBe('Not met')
+    expect(aps.textContent).toContain('They ask forAPS certificate, for degrees from China, India or Vietnam')
+    expect(aps.querySelector('mark')!.textContent).toContain('German Evaluation Center')
+    const link = aps.querySelector('a')!
+    expect(link.href).toMatch(/^https:\/\/www\.cit\.tum\.de\//)
+    expect([link.rel, link.target]).toEqual(['noopener noreferrer', '_blank'])
+    expect(row('English test').textContent).toContain('You have 7.0, 0.5 above the minimum.')
+    // the rule files' own reference stays out of the sentence
+    expect(row('Subject of your degree').textContent).toContain('TUM decides whether the degree is equivalent to its B.Sc. Informatics.')
   })
 
-  it('keeps the three blocks apart, each with its own headline, rows in the order the student can act', () => {
-    show(only(TUM))
-    const admitted = screen.getByRole('region', { name: 'To be admitted' })
-    expect((admitted).textContent).toContain('Needs information or review')
-    const labels = within(admitted).getAllByRole('article').map((a) => within(a).getByTestId('chip').textContent)
-    expect(labels).toEqual(['The university decides', 'The university decides', 'Meets', 'Meets'])
-    expect((screen.getByRole('region', { name: 'To apply' })).textContent).toContain('Items still needed')
-    expect((screen.getByRole('region', { name: 'Money for the visa' })).textContent).toContain('Needs your info')
-  })
-
-  it('filters by group, with the count of each', () => {
-    show(only(TUM))
-    const filters = screen.getByRole('group', { name: 'Show' })
-    fireEvent.click(within(filters).getByRole('button', { name: 'Not met 1' }))
-    expect(screen.getAllByRole('article')).toHaveLength(1)
-    expect((screen.getByRole('article')).textContent).toContain('APS certificate')
-    expect(screen.queryByRole('region', { name: 'To be admitted' })).toBeNull()
-    fireEvent.click(within(filters).getByRole('button', { name: 'All 8' }))
-    expect(screen.getAllByRole('article')).toHaveLength(8)
-  })
-
-  it('collapses what does not apply', () => {
-    show(only(TUM))
-    const na = screen.getByText('Does not apply (1)').closest('details')!
-    expect((na).hasAttribute('open')).toBe(false)
-    expect((na).textContent).toContain('summer term')
-  })
-
-  it('opens the quoted sentences on request and links the official page from the allow-list', () => {
-    show(only(TUM))
-    const aps = screen.getAllByRole('article').find((a) => a.textContent!.includes('APS certificate'))!
-    const toggle = within(aps).getByRole('button', { name: 'Show the sentence' })
-    expect((toggle).getAttribute('aria-expanded')).toEqual('false')
-    expect((aps).textContent).not.toContain('German Evaluation Center')
-    fireEvent.click(toggle)
-    expect((toggle).getAttribute('aria-expanded')).toEqual('true')
-    const quote = within(aps).getByText(/German Evaluation Center/)
-    expect(quote.tagName).toBe('MARK')
-    expect((within(aps).getByText('Quoted from the official page:')).classList.contains('sr-only')).toBe(true)
-    const link = within(aps).getByRole('link', { name: /www\.cit\.tum\.de/ })
-    expect((link).getAttribute('href')).toEqual(expect.stringMatching(/^https:\/\/www\.cit\.tum\.de\//))
-    expect((link).getAttribute('rel')).toEqual('noopener noreferrer')
-    expect((link).getAttribute('target')).toEqual('_blank')
-  })
-
-  it('shows a margin with its direction, and the next step', () => {
-    show(only(DEMO.results[1]))
-    const early = screen.getAllByRole('article').find((a) => a.textContent!.includes('Early deadline'))!
-    expect((within(early).getByTestId('chip')).textContent).toContain('Window closed')
-    expect((early).textContent).toContain('Margin -16 (against you)')
-    expect((early).textContent).toContain('preferred')
-    const winter = screen.getAllByRole('article').find((a) => a.textContent!.includes('Apply by 15 May'))!
-    expect((winter).textContent).toContain('Margin +165 (in your favour)')
-  })
-
-  it('offers "Go to field" only where the student can answer and the form has the box', () => {
+  it('a requirement with an open question leads to it; one without does not', () => {
     const onGoTo = vi.fn()
-    show(only(DEMO.results[1]), onGoTo)
-    const buttons = screen.getAllByRole('button', { name: 'Go to field' })
-    expect(buttons).toHaveLength(2) // credits, blocked account; class rank has no box
-    fireEvent.click(buttons[0])
+    show(only(SAAR), { onGoTo })
+    expect(row('Your rank in your class').querySelector('button')).toBeNull()
+    expect(row('Your rank in your class').querySelector('.st')!.textContent).toBe('Check this yourself')
+    fireEvent.click(row('Credits of your degree').querySelector('button')!)
     expect(onGoTo).toHaveBeenCalledWith('total_credits')
   })
 
-  it('offers no "Go to field" without a form (the example report)', () => {
-    show(only(TUM))
-    expect(screen.queryByRole('button', { name: 'Go to field' })).toBeNull()
+  it('warns when the source record changed, and lists each notice once', () => {
+    const notices = ['A notice from the engine.']
+    const stale = { ...TUM, status: 'rules_stale' as const, report: { ...TUM.report!, rules_stale: true, notices } }
+    show({ ...only(stale, { ...SAAR, report: { ...SAAR.report!, notices } }), notices: ['A notice about the check.'] })
+    for (const n of [...notices, 'A notice about the check.']) expect(screen.getAllByText(n)).toHaveLength(1)
+    expect(town(/^TUM/).textContent).toContain('Needs information or review')
+    expect(part('TUM').textContent).toContain('The source record changed after these rules were reviewed.')
   })
 
-  it('warns when the record changed after its rules were reviewed, and lists the report notices', () => {
-    show(withReport({ rules_stale: true, notices: ['A notice from the engine.'] }))
-    expect((card()).textContent).toContain('The source record changed after these rules were reviewed.')
-    expect((card()).textContent).toContain('A notice from the engine.')
+  it('a programme not covered yet has no requirements, but a link to the DAAD database', () => {
+    show(only({ slug: TUM.slug, status: 'not_covered', headline: 'not_covered', report: null }))
+    expect(part('TUM').textContent).toContain('Not covered yet')
+    expect(document.querySelectorAll('.report-row')).toHaveLength(0)
+    expect(screen.getByRole('link', { name: /DAAD/ }).getAttribute('href')).toMatch(/^https:\/\/www2\.daad\.de\//)
   })
 
   it('shows server text as text, never as markup', () => {
     const c = TUM.report!.criteria[0]
-    show(withReport({ criteria: [{ ...c, label: '<img src=x onerror=alert(1)>' }] }))
-    expect((card()).textContent).toContain('<img src=x onerror=alert(1)>')
-    expect(card().querySelector('img')).toBeNull()
-  })
-
-  it('a programme not covered yet gets no criteria, and a link to the DAAD database', () => {
-    show(only({ slug: 'tum-m-sc-informatics', status: 'not_covered', headline: 'not_covered', report: null }))
-    expect((card()).textContent).toContain('Not covered yet')
-    expect(screen.queryAllByRole('article')).toHaveLength(0)
-    expect((screen.getByRole('link', { name: /DAAD/ })).getAttribute('href')).toEqual(expect.stringMatching(/^https:\/\/www2\.daad\.de\//))
-  })
-
-  it('a programme where nothing applies has no ring and says so plainly', () => {
-    const c = TUM.report!.criteria[0]
-    show(withReport({ criteria: [{ ...c, verdict: 'not_applicable', reason: null }] }))
-    expect(card().textContent).toContain('0 of 0 requirements met.')
-    expect(screen.queryByRole('img')).toBeNull()
-  })
-
-  it('a report restored without the student acting shows its chips still', () => {
-    render(<Report response={only(TUM)} nameOf={nameOf} still />, { wrapper: MemoryRouter })
-    expect(document.querySelectorAll('.st').length).toBeGreaterThan(0)
-    expect(document.querySelectorAll('.st.m-pop')).toHaveLength(0)
+    show(withReport({ notices: [EVIL], criteria: [{ ...c, rule_id: 'made_up', label: EVIL, required: EVIL, citations: [{ ...c.citations[0], quote: EVIL }] }] }))
+    expect(document.body.textContent!.split(EVIL).length).toBeGreaterThanOrEqual(5)
+    expect(document.querySelector('img')).toBeNull()
   })
 })

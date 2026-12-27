@@ -179,8 +179,8 @@ export default function DesignBoard() {
       </Card>
 
       <Card as="section" aria-labelledby="qu" className="board-panel">
-        <h2 id="qu">Questions: open, answered, wrong</h2>
-        <Field id="demo-country" label="Country of your degree" answered={country !== ''} hint="It decides which rules apply to you.">
+        <h2 id="qu">Questions: empty, answered, wrong</h2>
+        <Field id="demo-country" label="Country of your degree" hint="It decides which rules apply to you.">
           {(input) => (
             <select {...input} value={country} onChange={(e) => setCountry(e.target.value)}>
               <option value="">Choose your country</option>
@@ -188,7 +188,7 @@ export default function DesignBoard() {
             </select>
           )}
         </Field>
-        <Field id="demo-grade" label="Your grade" answered error="Enter a number, like 8.1, or leave it empty.">
+        <Field id="demo-grade" label="Your grade" error="Enter a number, like 8.1, or leave it empty.">
           {(input) => <input {...input} defaultValue="eight" />}
         </Field>
         <Choices id="demo-gre" label="GRE General Test" options={[['taken', 'I took it'], ['none', 'I have none']]} value={gre} onChange={setGre} />

@@ -41,9 +41,9 @@ const PAIRS: [string, string, number][] = [
   ...['paper', 'tint', 'gold-tint', 'tile-blue', 'tile-gold', 'tile-green', 'card'].flatMap((s): [string, string, number][] => [['ink', s, 7], ['ink-2', s, 7], ['focus', s, 4.5]]),
   ['muted', 'tint', 4.5], ['you', 'tile-blue', 4.5], ['ok', 'tile-green', 4.5],
   // the old screens' names, until their screens are replaced
-  ...['fg', 'muted', 'faint', 'fg-soft', 'fg-body', 'need'].flatMap((c): [string, string, number][] =>
-    ['bg', 's1', 's2', 's3'].map((s) => [c, s, 4.5])),
-  ['hl-ink', 'hl', 7], ['line2', 'bg', 3], ['line2', 's1', 3],
+  ...['fg', 'muted', 'faint', 'fg-soft', 'fg-body'].flatMap((c): [string, string, number][] =>
+    ['bg', 's1', 's3'].map((s) => [c, s, 4.5])),
+  ['hl-ink', 'hl', 7],
 ]
 
 describe.each([['day', day], ['night', night]] as const)('contrast by %s', (_, tokens) => {

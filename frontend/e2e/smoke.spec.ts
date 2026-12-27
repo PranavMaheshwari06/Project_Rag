@@ -154,7 +154,7 @@ test('Home leads to Check with the programmes of a university chosen', async ({ 
   await page.getByRole('button', { name: /^Munich ?TUM/ }).click()
   await page.getByRole('link', { name: 'Check these 2 programmes' }).click()
   await expect(page).toHaveURL(/\/check\?programme=tum-.*&programme=tum-/)
-  await expect(page.getByRole('button', { name: 'Remove Technical University of Munich M.Sc. Informatics' })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Technical University of Munich: M.Sc. Informatics' })).toBeChecked()
 })
 
 test('Home without 3D is whole: flat pictures, every requirement in a list, nothing pinned', async ({ page }) => {
@@ -214,7 +214,7 @@ test('high contrast mode still marks the current screen in the header', async ({
 
 test('a footer link opens the next page at its top', async ({ page }) => {
   await page.goto('/example')
-  await expect(page.getByRole('region', { name: 'M.Sc. Informatics' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Every requirement' })).toBeVisible()
   await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy notice')
   await expect(page.getByRole('main')).toBeFocused()
@@ -230,15 +230,15 @@ test('a warm server never shows the Waking screen', async ({ page }) => {
     }).observe(document, { subtree: true, childList: true })
   })
   await page.goto('/check')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Am I eligible?')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check your profile')
   await page.waitForTimeout(1200)
   expect(await page.evaluate(() => (window as unknown as { sawWaking: boolean }).sawWaking)).toBe(false)
 })
 
 test('Check: a reload keeps the programmes (URL) and what was typed (tab storage), with no empty-then-filled frame', async ({ page }) => {
   await page.goto('/check')
-  await page.getByRole('button', { name: /M\.Sc\. Informatics/ }).click()
-  await page.getByRole('button', { name: 'Summer' }).click()
+  await page.getByRole('checkbox', { name: /M\.Sc\. Informatics/ }).check()
+  await page.getByRole('radio', { name: 'Summer' }).check() // fails if the tick lags behind the click
   await page.getByLabel('Country of your degree').selectOption('India')
   await page.getByLabel('Total credits').fill('about 240')
   await page.getByLabel('Your grade').focus()
@@ -256,8 +256,9 @@ test('Check: a reload keeps the programmes (URL) and what was typed (tab storage
   await page.reload()
   await expect(page.getByLabel('Country of your degree')).toHaveValue('India')
   expect(await page.evaluate(() => (window as unknown as { firstValue?: string }).firstValue)).toBe('India')
-  await expect(page.getByRole('button', { name: 'Remove Technical University of Munich M.Sc. Informatics' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Summer', pressed: true })).toBeVisible()
+  await expect(page.getByRole('checkbox')).toHaveCount(1) // only what is chosen, until one asks for all
+  await expect(page.getByRole('checkbox', { name: 'Technical University of Munich: M.Sc. Informatics' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Summer' })).toBeChecked()
 })
 
 test('Check: submitting shows the report, accessible, kept on reload, and sends no empty box', async ({ page }) => {
@@ -270,22 +271,30 @@ test('Check: submitting shows the report, accessible, kept on reload, and sends 
     sent = route.request().postDataJSON()
     return route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: demo })
   })
+  const said: string[] = []
+  page.on('console', (m) => said.push(m.text()))
   await page.goto('/check?programme=tum-m-sc-informatics')
+  await page.getByLabel('Degree title').fill('Zebra studies')
   await page.getByLabel('Country of your degree').selectOption('India')
+  expect(checks).toBe(0) // nothing is sent before the button is pressed
   await page.getByRole('button', { name: 'Check 1 programme' }).click()
   const result = page.getByRole('region', { name: 'Your result' })
   await expect(result).toContainText('M.Sc. Informatics')
   await expect(result.getByRole('heading', { name: 'Your result' })).toBeFocused()
-  expect(sent.profile).toEqual({ schema_version: 'profile-v5', degree_country: 'India' })
-  await expect(result).toContainText('Your grade on the German scale: about 2.14')
+  expect(sent.profile).toEqual({ schema_version: 'profile-v5', degree_country: 'India', degree_title: 'Zebra studies' })
+  await expect(result.getByRole('region', { name: 'German grade' })).toContainText('2.14')
+  // the answers stay in this tab: not in the address, the title, the console or the storage that outlives it
+  expect(await page.evaluate(() => JSON.stringify([location.href, document.title, history.state, { ...localStorage }]))).not.toMatch(/zebra/i)
+  expect(said.join()).not.toMatch(/zebra/i)
 
   // the report: a quoted sentence opens on request, its official page links out from the allow-list
-  const aps = result.getByRole('article').filter({ hasText: 'APS certificate' })
-  await aps.getByRole('button', { name: 'Show the sentence' }).click()
+  const aps = result.locator('details').filter({ hasText: 'APS certificate' })
+  await expect(aps.locator('mark')).toBeHidden()
+  await aps.locator('summary').click()
   await expect(aps.locator('mark')).toContainText('German Evaluation Center')
   await expect(aps.getByRole('link', { name: /www\.cit\.tum\.de/ })).toHaveAttribute('href', /^https:\/\/www\.cit\.tum\.de\//)
   await page.getByRole('button', { name: /Data Science/, pressed: false }).click()
-  await expect(result.getByRole('region', { name: 'M.Sc. Data Science and Artificial Intelligence' })).toContainText('Window closed')
+  await expect(result.getByRole('region', { name: 'Saarland University' })).toContainText('Deadline passed')
   // axe reads colours mid-animation; the chips and the sentence settle first
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
@@ -296,6 +305,26 @@ test('Check: submitting shows the report, accessible, kept on reload, and sends 
   await page.reload()
   await expect(page.getByRole('region', { name: 'Your result' })).toContainText('M.Sc. Informatics')
   expect(checks).toBe(1)
+})
+
+test('the example report: every requirement open is accessible, easy to touch, and works by keyboard', async ({ page }) => {
+  await page.goto('/example')
+  await page.getByRole('button', { name: /^Saarland/ }).focus()
+  await page.keyboard.press('Enter')
+  const rows = page.getByRole('region', { name: 'Saarland University' }).locator('details')
+  await rows.first().locator('summary').focus()
+  await page.keyboard.press('Enter')
+  await expect(rows.first().locator('blockquote').first()).toBeVisible()
+  await page.keyboard.press('Tab') // its official page
+  expect(await page.evaluate(() => (document.activeElement as HTMLAnchorElement).href)).toMatch(/^https:\/\/[^/]*uni-saarland\.de\//)
+  await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(axe.violations).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  const small = await page.locator('main :is(button, summary, .btn, .link-row a)').evaluateAll((all) =>
+    all.filter((e) => e.getBoundingClientRect().height < 44).map((e) => `${e.textContent} ${e.getBoundingClientRect().height}`))
+  expect(small).toEqual([])
 })
 
 test('Ask: a streamed answer with its source, accessible, kept on reload without asking again', async ({ page }) => {
@@ -421,7 +450,7 @@ test('a cold server: the start-up screen follows the real stages, is accessible,
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Good morning. Check opens now.', { timeout: 15_000 })
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Am I eligible?')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check your profile')
   await expect(page.getByRole('main')).toBeFocused()
 })
 
@@ -455,5 +484,5 @@ test('a failed start offers a retry, and the example report works without the se
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
   await page.getByRole('link', { name: 'See an example report' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Example report')
-  await expect(page.getByRole('region', { name: 'M.Sc. Informatics' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'TUM' })).toBeVisible()
 })

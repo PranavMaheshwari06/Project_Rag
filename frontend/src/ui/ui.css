@@ -147,31 +147,21 @@
   width: 100%;
   min-height: var(--btn-h);
   padding: var(--space-10) var(--space-14);
-  border: var(--ring) solid var(--muted);
-  border-radius: var(--r-8);
-  background: var(--paper);
+  border: var(--hairline) solid var(--muted);
+  border-radius: var(--r-12);
+  background: var(--card);
   color: var(--ink);
   font: 400 var(--fs-18) var(--sans);
 }
-.input::placeholder { color: var(--muted); opacity: 1; font-style: italic; }
+.input::placeholder { color: var(--muted); opacity: 1; }
 .input[aria-invalid='true'] { border-color: var(--no); }
 
-/* a question; while it is open it is dashed and says so */
+/* a question */
 .q { margin: 0; padding: 0; border: 0; min-width: 0; }
 .q > label,
-.q > legend { display: block; margin-bottom: var(--space-8); padding: 0; font-size: var(--fs-18); font-weight: 700; }
+.q > legend { display: block; margin-bottom: var(--space-8); padding: 0; font-size: var(--fs-16); font-weight: 700; }
 .q > small { display: block; margin-top: var(--space-6); font-size: var(--fs-16); color: var(--muted); }
 .q-error { margin: var(--space-8) 0 0; color: var(--no); font-weight: 650; }
-.tag {
-  display: inline-block;
-  margin-left: var(--space-10);
-  padding: var(--space-2) var(--space-10);
-  border-radius: var(--r-6);
-  background: var(--fill);
-  color: var(--muted);
-  font-size: var(--fs-15);
-  font-weight: 600;
-}
 .q-options { display: flex; flex-wrap: wrap; gap: var(--space-10); }
 .q-options label { position: relative; cursor: pointer; }
 /* the real radio button lies invisibly over its label, so mouse, touch and keyboard all reach it */
@@ -181,17 +171,14 @@
   align-items: center;
   min-height: var(--option-h);
   padding: var(--space-8) var(--space-18);
-  border: var(--ring) solid var(--muted);
-  border-radius: var(--r-8);
-  background: var(--paper);
+  border: var(--hairline) solid var(--muted);
+  border-radius: var(--r-12);
+  background: var(--card);
   font-weight: 600;
   transition: background-color var(--t-press);
 }
 .q-options input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .q-options input:focus-visible + span { outline: var(--focus-w) solid var(--focus); outline-offset: var(--ring-offset); }
-.q.is-open .q-options span { border-style: dashed; color: var(--muted); }
-.q.is-open .input:not([aria-invalid]) { border-style: dashed; }
-.q.is-open select.input { color: var(--muted); }
 
 /* the answer sheet: question, answer and sources are three visibly different areas */
 .sheet { overflow: hidden; border-radius: var(--r-14); background: var(--card); box-shadow: var(--sheet-shadow); }
@@ -209,3 +196,14 @@
   .btn[aria-pressed='true'],
   .q-options input:checked + span { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
 }
+
+/* a calm screen: a heading and one sentence on the left, what belongs to it on the right */
+.split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-24) var(--space-64); align-items: start; }
+.split-head { display: grid; gap: var(--space-8); align-content: start; }
+.split-head p { max-width: 40ch; margin: 0; color: var(--ink-2); }
+.split-head :is(h2, h3) { font-size: var(--fs-card); line-height: 1.12; }
+@media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); } }
+/* the head of a calm screen */
+.screen-head { display: grid; gap: var(--space-16); justify-items: center; max-width: 46rem; margin: 0 auto var(--space-64); text-align: center; }
+.screen-head p { max-width: 56ch; margin: 0; color: var(--ink-2); font-size: var(--fs-lead); line-height: 1.5; text-wrap: pretty; }
+@media (max-width: 900px) { .screen-head { justify-items: start; margin-bottom: var(--space-40); text-align: left; } }

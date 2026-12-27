@@ -12,21 +12,10 @@ const HOSTILE = '<img src=x onerror=alert(1)>'
 describe('Field', () => {
   const field = (props: Partial<Parameters<typeof Field>[0]> = {}) =>
     render(
-      <Field id="grade" label="Your grade" answered={false} {...props}>
+      <Field id="grade" label="Your grade" {...props}>
         {(input) => <input {...input} />}
       </Field>,
     )
-
-  it('an open question is dashed and says so; an answered one does not', () => {
-    const { container, unmount } = field()
-    expect(screen.getByLabelText(/Your grade/)).toBeTruthy()
-    expect(screen.getByText('Not answered yet')).toBeTruthy()
-    expect(container.querySelector('.q.is-open')).toBeTruthy()
-    unmount()
-    const again = field({ answered: true })
-    expect(screen.queryByText('Not answered yet')).toBeNull()
-    expect(again.container.querySelector('.q.is-open')).toBeNull()
-  })
 
   it('ties the hint and the error to the input', () => {
     field({ hint: 'As on your transcript.', error: 'Enter a number.' })
@@ -51,10 +40,10 @@ describe('Choices', () => {
   }
   const checked = () => screen.getAllByRole('radio').filter((r) => (r as HTMLInputElement).checked).map((r) => (r as HTMLInputElement).value)
 
-  it('starts with nothing chosen, and says so', () => {
+  it('starts with nothing chosen', () => {
     render(<Demo />)
     expect(checked()).toEqual([])
-    expect(screen.getByRole('group', { name: /GRE.*Not answered yet/ })).toBeTruthy()
+    expect(screen.getByRole('group', { name: 'GRE' })).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
   })
 
@@ -62,10 +51,8 @@ describe('Choices', () => {
     render(<Demo />)
     fireEvent.click(screen.getByRole('radio', { name: 'I have none' }))
     expect(checked()).toEqual(['none'])
-    expect(screen.queryByText('Not answered yet')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Clear answer' }))
     expect(checked()).toEqual([])
-    expect(screen.getByText('Not answered yet')).toBeTruthy()
     expect(document.activeElement).toBe(screen.getAllByRole('radio')[0])
   })
 })

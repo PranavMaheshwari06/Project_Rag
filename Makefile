@@ -83,6 +83,7 @@ ui-contract: openapi transcripts
 	$(PY) scripts/export_ui_hosts.py
 	$(PY) scripts/export_ui_sources.py
 	$(PY) scripts/export_ui_countries.py
+	$(PY) scripts/export_ui_rule_facts.py
 	$(PY) scripts/export_ui_privacy.py
 	cd frontend && npm run api-types
 

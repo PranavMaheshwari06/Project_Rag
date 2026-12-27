@@ -41,29 +41,17 @@
   /* the names the old screens still use; each goes when its last screen is replaced */
   --bg: var(--paper);
   --s1: var(--card);
-  --s2: var(--fill);
   --s3: var(--fill);
   --fg: var(--ink);
   --fg-soft: var(--ink);
   --fg-body: var(--ink);
   --faint: var(--muted);
   --line: var(--rule);
-  --line2: var(--muted);
-  --line3: var(--ink);
   --hl: var(--sign);
   --hl-ink: var(--on-sign);
-  --hl-soft: var(--fill);
-  --ok-bg: var(--fill);
-  --ok-line: var(--ok);
-  --no-bg: var(--fill);
-  --no-line: var(--no);
-  --need: var(--you);
   --need-line: var(--you);
-  --tint-why: var(--fill);
-  --why-line: var(--rule);
   --meter-track: var(--rule);
   --spin-track: var(--rule);
-  --bar: var(--ink);
 
   /* type */
   --serif: 'Playfair Display', 'Playfair Fallback', Georgia, serif; /* headings and large numbers */
@@ -146,20 +134,14 @@
   --header-h: 64px;
   --current-line: inset 0 -2px 0 var(--sign); /* under the current screen in the header */
   --col-held: 420px;
-  --col-field: 220px;
   --col-pick: 260px;
-  --col-why: 260px;
   --col-fields: 460px;
-  --badge: 36px;
-  --bar-thin: 4px;
-  --pick-h: 56px;
   --tick: 24px;
 
   /* radius */
   --r-3: 3px;
   --r-4: 4px;
   --r-6: 6px;
-  --r-8: 8px;
   --r-10: 10px;
   --r-12: 12px;
   --r-14: 14px;

@@ -115,6 +115,9 @@ const COUNTRY_KEYS = new Set(FIELDS.filter((f) => f.kind === 'country').map((f) 
 export const EMPTY = Object.fromEntries(FIELDS.map((f) => [f.key, ''])) as Form
 export const shown = (field: Field, f: Form) => !field.when || field.when(f)
 
+/** The questions on screen without an answer; the report sends the student to these only. */
+export const openFields = (f: Form): FieldKey[] => FIELDS.filter((field) => shown(field, f) && !filled(f[field.key])).map((field) => field.key)
+
 /** the longest real value (a degree title) is far below this; inputs carry the same cap */
 export const MAX_CHARS = 200
 
@@ -129,6 +132,15 @@ const NOT_A_NUMBER = 'Enter a number, like 8.1, or leave it empty.'
 const WHOLE: FieldKey[] = ['total_credits', 'funds_amount']
 const THOUSANDS = /^\d{1,3}([.,]\d{3})+$/
 
+const RANGES: Partial<Record<FieldKey, [min: number, max: number, step: number, message: string]>> = {
+  english_share: [0, 100, 0, 'Enter a share from 0 to 100.'],
+  gre_quant: [130, 170, 1, 'Enter a score from 130 to 170.'],
+  gre_verbal: [130, 170, 1, 'Enter a score from 130 to 170.'],
+  gre_writing: [0, 6, 0.5, 'Enter a score from 0 to 6 in half steps, like 3.5.'],
+  gre_quant_percentile: [0, 99, 1, 'Enter a percentile from 0 to 99.'],
+  gre_verbal_percentile: [0, 99, 1, 'Enter a percentile from 0 to 99.'],
+}
+
 /** Messages keyed by field, for the boxes in use; an empty object means the form can be sent. */
 export function problems(f: Form): Partial<Record<FieldKey, string>> {
   const out: Partial<Record<FieldKey, string>> = {}
@@ -136,11 +148,12 @@ export function problems(f: Form): Partial<Record<FieldKey, string>> {
     const v = f[field.key]
     if (!shown(field, f) || !filled(v)) continue
     if (field.kind === 'number' && decimal(v) === undefined) out[field.key] = NOT_A_NUMBER
+    const range = RANGES[field.key], x = Number(decimal(v))
+    if (range && (x < range[0] || x > range[1] || (range[2] && x % range[2] !== 0))) out[field.key] ??= range[3]
     if (WHOLE.includes(field.key) && THOUSANDS.test(v.trim())) out[field.key] = 'Enter digits only, without separators, like 11904.'
     if (field.kind === 'country' && !COUNTRY_NAMES.includes(v)) out[field.key] = 'Choose a country from the list.'
     if (field.kind === 'year' && !(/^\d{4}$/.test(v.trim()) && +v >= 1900 && +v <= 2100)) out[field.key] = 'Enter a year, like 2026.'
   }
-  if (!out.english_share && filled(f.english_share) && Number(decimal(f.english_share)) > 100) out.english_share = 'Enter a share from 0 to 100.'
   const grade = [f.grade_obtained, f.grade_best, f.grade_passing]
   if (!out.grade_obtained && grade.some(filled) && !grade.every(filled))
     out.grade_obtained = 'Fill all three grade boxes, or leave all three empty.'

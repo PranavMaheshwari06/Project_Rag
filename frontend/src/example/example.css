@@ -1,5 +1,0 @@
-/* The example report page; the report itself is styled in report/report.css. */
-.example { display: flex; flex-direction: column; gap: var(--space-32); }
-.example-intro { display: flex; flex-direction: column; gap: var(--space-12); max-width: var(--col-intro); }
-.example-intro p { margin: 0; color: var(--fg-body); }
-.example-title { margin: 0; font-size: var(--fs-display); line-height: 1.02; }
