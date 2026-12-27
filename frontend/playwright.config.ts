@@ -6,7 +6,7 @@ import { defineConfig, devices } from '@playwright/test'
 const phone = { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } }
 const scene = {
   name: 'scene',
-  testMatch: /(scene|stage)\.spec/,
+  testMatch: /stage\.spec/,
   use: {
     ...devices['Desktop Chrome'],
     baseURL: 'http://localhost:5174',
@@ -24,8 +24,8 @@ export default defineConfig({
     { command: 'npm run dev -- --port 5174 --strictPort', url: 'http://localhost:5174', reuseExistingServer: !process.env.CI },
   ],
   projects: [
-    { name: 'desktop', testIgnore: /(design|scene|stage)\.spec/, use: devices['Desktop Chrome'] },
-    { name: 'phone', testIgnore: /(design|scene|stage)\.spec/, use: phone },
+    { name: 'desktop', testIgnore: /(design|stage)\.spec/, use: devices['Desktop Chrome'] },
+    { name: 'phone', testIgnore: /(design|stage)\.spec/, use: phone },
     { name: 'design', testMatch: /design\.spec/, use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:5174' } },
     { name: 'design-phone', testMatch: /design\.spec/, use: { ...phone, baseURL: 'http://localhost:5174' } },
     ...(process.env.SCENE_GPU ? [scene] : []),

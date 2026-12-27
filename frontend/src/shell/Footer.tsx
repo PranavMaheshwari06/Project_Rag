@@ -22,6 +22,12 @@ export default function Footer() {
             <Link to="/ask">Ask a question</Link>
             <Link to="/example">Example report</Link>
           </nav>
+          <nav aria-labelledby="foot-about">
+            <h2 id="foot-about">Understand it</h2>
+            <Link to="/#how">How a check works</Link>
+            <Link to="/#tests">How we test it</Link>
+            <Link to="/privacy">Privacy</Link>
+          </nav>
           <nav aria-labelledby="foot-official">
             <h2 id="foot-official">Official pages</h2>
             {OFFICIAL.map(([label, url]) => {
@@ -32,10 +38,6 @@ export default function Footer() {
                 </a>
               )
             })}
-          </nav>
-          <nav aria-labelledby="foot-about">
-            <h2 id="foot-about">About</h2>
-            <Link to="/privacy">Privacy</Link>
           </nav>
           <div className="site-footer-legal">
             <p>

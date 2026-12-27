@@ -1,8 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
-import tokens from '../design/tokens.css?raw'
-import { Plank } from './icons'
 import { AnswerSheet, Choices, Field, LinkRow } from './parts'
 import { QuoteHighlight } from './primitives'
 
@@ -102,16 +100,4 @@ describe('LinkRow', () => {
     for (const url of bad) expect(screen.getByText(`${url} ${HOSTILE}`).tagName).toBe('SPAN')
     expect(container.querySelector('img')).toBeNull()
   })
-})
-
-it.each(['meets', 'not_met', 'you', 'others'] as const)('the %s plank is decorative and coloured from tokens only', (kind) => {
-  const { container } = render(<Plank kind={kind} />)
-  expect(container.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
-  const styles = [...container.querySelectorAll('path')].map((p) => p.getAttribute('style'))
-  expect(styles.length).toBeGreaterThan(2)
-  for (const s of styles) {
-    const names = [...s!.matchAll(/var\((--[\w-]+)\)/g)].map((m) => m[1])
-    expect(names.length).toBeGreaterThan(0)
-    for (const name of names) expect(tokens).toContain(`  ${name}: `)
-  }
 })

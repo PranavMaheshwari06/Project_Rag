@@ -55,7 +55,7 @@
 .trust-line { margin: 0; color: var(--muted); font-size: var(--fs-15); }
 .trust-line a { padding-block: var(--space-14); }
 
-.site-footer { overflow-x: clip; } /* on a phone the skyline is wider than the screen */
+.site-footer { overflow-x: clip; background: var(--paper); } /* on a phone the skyline is wider than the screen; the 3D stage of the home page ends behind it */
 .skyline { display: block; width: 100%; height: auto; margin-bottom: calc(-1 * var(--hairline)); fill: var(--deep); }
 .site-footer-ground { background: var(--deep); color: var(--on-deep); }
 .site-footer-row {

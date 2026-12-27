@@ -123,20 +123,21 @@ test('Home works while the server sleeps, and a question typed there reaches Ask
       : route.abort()
   })
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find the gaps before you apply')
-  await page.getByRole('button', { name: 'Does RWTH data science take the general training IELTS?' }).click()
-  await expect(page.locator('.sheet-body')).toContainText('academic IELTS')
-  const cite = page.getByRole('button', { name: 'Source 1' })
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Do you meet the requirements for a German master’s?')
+  await page.getByRole('button', { name: 'Does RWTH Data Science take the General Training IELTS?' }).click()
+  await expect(page.locator('.reply')).toContainText('academic IELTS')
+  const cite = page.locator('.reply').getByRole('button', { name: /^Source 1:/ })
   expect(await cite.evaluate((el) => parseFloat(getComputedStyle(el, '::after').height))).toBeGreaterThanOrEqual(44)
   await cite.click()
-  await expect(page.locator('.sources [aria-current="true"]')).toBeFocused()
+  await expect(page.locator('.source mark')).toBeInViewport()
+  await expect(page.locator('.source')).toContainText('RWTH Aachen University')
   const out = await page.locator('a[href^="http"]').evaluateAll((els) => els.map((el) => [el.getAttribute('rel'), el.getAttribute('target')].join()))
   expect(out.length).toBeGreaterThan(0)
   expect(new Set(out)).toEqual(new Set(['noopener noreferrer,_blank']))
-  const box = page.getByLabel('Your question')
+  const box = page.getByLabel('Your own question')
   await box.fill('Is my zebra diploma enough?')
-  await page.getByRole('heading', { name: 'How well it works' }).scrollIntoViewIfNeeded()
-  expect(calls).toEqual([])
+  await page.getByRole('heading', { name: 'How we test the checks and answers' }).scrollIntoViewIfNeeded()
+  expect(new Set(calls)).toEqual(new Set(['GET /ready'])) // only whether the server is awake, which also wakes it
 
   ready = true
   await box.press('Enter')
@@ -150,18 +151,31 @@ test('Home works while the server sleeps, and a question typed there reaches Ask
 
 test('Home leads to Check with the programmes of a university chosen', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: /^TUM/ }).click()
+  await page.getByRole('button', { name: /^Munich ?TUM/ }).click()
+  await page.getByRole('link', { name: 'Check these 2 programmes' }).click()
   await expect(page).toHaveURL(/\/check\?programme=tum-.*&programme=tum-/)
   await expect(page.getByRole('button', { name: 'Remove Technical University of Munich M.Sc. Informatics' })).toBeVisible()
 })
 
-test('Home without 3D: the still picture stays and the four steps need no scene', async ({ page }) => {
+test('Home without 3D is whole: flat pictures, every requirement in a list, nothing pinned', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.scene')).toHaveAttribute('data-stage', 'off')
-  await expect(page.locator('.home-path-scene')).toHaveCount(0)
-  await page.getByRole('heading', { name: 'How you reach the gate' }).scrollIntoViewIfNeeded()
-  await expect(page.getByText('You meet every requirement we can check.')).toBeVisible()
-  await expect(page.locator('.home-hero picture img')).toHaveCount(1)
+  await expect(page.locator('.stage')).toHaveAttribute('data-stage', 'off')
+  await expect(page.locator('.home.is-flat')).toHaveCount(1)
+  await expect(page.locator('.stage canvas, [data-track]')).toHaveCount(0)
+  await expect(page.locator('.strip')).toBeVisible()
+  for (const step of [1, 8]) await expect(page.getByText(`Requirement ${step} of 8`)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'The result: two things left to do' })).toBeVisible()
+})
+
+test('Home: the footer leads to a part of the page, below the header', async ({ page }) => {
+  await page.goto('/privacy')
+  await page.getByRole('contentinfo').getByRole('link', { name: 'How a check works' }).click()
+  await expect(page).toHaveURL('/#how')
+  const heading = page.getByRole('heading', { name: 'Where does a result come from?' })
+  await expect(heading).toBeFocused()
+  await expect(heading).toBeInViewport({ ratio: 1 })
+  const [top, header] = await Promise.all([heading.evaluate((el) => el.getBoundingClientRect().top), page.getByRole('banner').evaluate((el) => el.getBoundingClientRect().bottom)])
+  expect(top).toBeGreaterThanOrEqual(header)
 })
 
 test('the first scripts do not contain the 3D library', async ({ page, request }) => {

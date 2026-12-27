@@ -28,10 +28,18 @@ function Screen({ heading }: { heading: string }) {
 }
 
 export default function App() {
-  const { pathname } = useLocation()
+  const { pathname, hash, key } = useLocation()
   const how = useNavigationType()
   const main = useRef<HTMLElement>(null)
   const shown = useRef(pathname)
+
+  // a link to a part of a page (/#how) goes to that part; Back does not, it keeps the position the browser restores
+  useEffect(() => {
+    const part = hash && (how !== 'POP' || key === 'default') && document.getElementById(hash.slice(1))
+    if (!part) return
+    part.scrollIntoView?.()
+    part.focus({ preventScroll: true })
+  }, [pathname, hash, key, how])
 
   // a route change opens the new page at its top and moves focus to its content, so screen readers and keyboards start
   // there; the first load does neither, and Back keeps the position the browser restores.
@@ -39,9 +47,10 @@ export default function App() {
   useEffect(() => {
     if (shown.current === pathname) return
     shown.current = pathname
+    if (hash) return
     if (how !== 'POP') window.scrollTo(0, 0)
     main.current?.focus({ preventScroll: true })
-  }, [pathname, how])
+  }, [pathname, hash, how])
 
   return (
     <>

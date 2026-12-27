@@ -5,9 +5,17 @@
   --paper: #f7f9ff;
   --card: #ffffff;
   --ink: #212239;
+  --ink-2: #43445c;
   --muted: #51526a;
   --rule: #d8dcea;
   --fill: #edf1fb;
+  --tint: #edf1fb; /* the ground of the Ask part of the home page */
+  --gold-tint: #fbf2dc; /* what is chosen */
+  /* the three steps of the home page */
+  --tile-blue: #dfe8fc;
+  --tile-gold: #fbefd2;
+  --tile-green: #dcf1e6;
+  --ground: var(--paper); /* the page colour as :root sees it, so a dark section can fade back into it */
   /* header and footer, which frame every page */
   --deep: #212239;
   --on-deep: #f7f9ff;
@@ -25,33 +33,10 @@
   --no: #b3261e;
   --you: #1f4fa3;
   --uni: #43445c;
-  /* the sky of the 3D town on the home page; it goes with the town */
-  --sky: #8fd0ee;
-  --on-sky: #0b2530;
-  --on-sky-2: #153845;
-
-  --round-shadow: 0 3px 10px #04202c40;
-  --town-shadow: inset 0 0 0 1px var(--sign-hi);
-  --town-post: linear-gradient(90deg, #9aa4a9, #5d676c);
   --sheet-shadow: 0 0 0 1px var(--rule);
 
-  /* the planks, the same by day and by night: top, light line, front, side */
-  --wood: #dca468;
-  --wood-line: #b77d44;
-  --wood-front: #a76f3b;
-  --wood-side: #7f5227;
+  /* a second colour of the design board */
   --blue: #4d8dff;
-  --blue-line: #8bb5ff;
-  --blue-front: #0a4cc0;
-  --blue-side: #083a94;
-  --red: #e2341f;
-  --red-line: #a81c0b;
-  --red-side: #8c1607;
-  --rope: #a98d5e;
-  --frame: #f3f6f7;
-  --frame-line: #5b6a72;
-  --frame-front: #b9c4c9;
-  --frame-side: #8d9aa1;
 
   /* the names the old screens still use; each goes when its last screen is replaced */
   --bg: var(--paper);
@@ -100,16 +85,14 @@
   --fs-21: 21px;
   --fs-22: 22px;
   --fs-24: 24px;
-  --fs-25: 25px;
   --fs-26: 26px;
   --fs-30: 30px;
   --fs-56: 56px;
   --fs-display: clamp(38px, calc(3vw + 16px), 64px);
+  --fs-lead: clamp(18px, calc(.4vw + 16px), 22px);
+  --fs-title: clamp(20px, calc(.5vw + 17px), 24px);
+  --fs-card: clamp(26px, calc(1.5vw + 16px), 40px);
   --fs-h2: clamp(32px, calc(2.7vw + 16px), 56px);
-  --fs-quote: clamp(24px, 2.6vw, 37px);
-  --fs-town: clamp(22px, 2.1vw, 30px);
-  --fs-number: clamp(46px, 4.6vw, 66px);
-  --fs-step: 38px;
 
   /* space */
   --space-2: 2px;
@@ -126,10 +109,11 @@
   --space-26: 26px;
   --space-28: 28px;
   --space-32: 32px;
+  --space-40: 40px;
   --space-48: 48px;
-  --space-56: 56px;
   --space-64: 64px;
-  --band: clamp(56px, 7vw, 104px); /* above and below a part of the home page */
+  --space-96: 96px;
+  --space-144: 144px;
 
   /* size */
   --hairline: 1px;
@@ -152,15 +136,9 @@
   --btn-h: 50px;
   --btn-sm-h: 46px;
   --option-h: 50px;
-  --plank-w: 60px;
-  --plank-lg: 120px;
-  --hero-h: min(860px, calc(100svh - 64px));
-  --hero-min: 640px;
-  --hero-scene-h: min(118vw, 520px); /* on narrow screens the scene stands below the text */
-  --path-h: 460px;
-  --path-h-narrow: min(96vw, 420px);
-  --step-n: 44px;
-  --post-w: 6px;
+  --hero-h: clamp(640px, calc(100svh - 64px), 940px);
+  --trip-h: 210px;
+  --town-h: 60px;
   --pill-h: 32px;
   --chip-h: 30px;
   --meter-h: 26px;
@@ -197,7 +175,9 @@
   --r-6: 6px;
   --r-8: 8px;
   --r-10: 10px;
+  --r-12: 12px;
   --r-14: 14px;
+  --r-28: 28px;
   --r-pill: 999px;
 
   /* motion */
@@ -210,6 +190,9 @@
   --t-zero: 0ms;
   /* the motion library (src/design/motion.css): durations, stagger steps and distances */
   --t-stage: 420ms;
+  --t-word: 45ms;
+  --t-answer: 2.5s; /* a stored answer takes this long at most */
+  --t-fact: 260ms;
   --t-slide: 450ms;
   --t-pop: 500ms;
   --t-grow-y: 800ms;
@@ -242,9 +225,15 @@
     --paper: #0d0e11;
     --card: #18191e;
     --ink: #f1f1f4;
+    --ink-2: #d0d0d8;
     --muted: #a5a5b2;
     --rule: #383945;
     --fill: #212229;
+    --tint: #15161b;
+    --gold-tint: #2a2519;
+    --tile-blue: #141d33;
+    --tile-gold: #29210f;
+    --tile-green: #10261c;
     --deep: #1a1b2a;
     --sign-hi: #efcc85;
     --focus: #e2b968;
@@ -252,8 +241,23 @@
     --no: #ff9d8f;
     --you: #a9c6ff;
     --uni: #d0d0d8;
-    --sky: #0d2733;
-    --on-sky: #eef7fa;
-    --on-sky-2: #c3d6dd;
   }
+}
+/* a part of a page that is dark by day as well: the same values (tokens.test.ts compares them) */
+.night {
+  color-scheme: dark;
+  --paper: #0d0e11;
+  --card: #18191e;
+  --ink: #f1f1f4;
+  --ink-2: #d0d0d8;
+  --muted: #a5a5b2;
+  --rule: #383945;
+  --fill: #212229;
+  --gold-tint: #2a2519;
+  --focus: #e2b968;
+  --ok: #7fd3a2;
+  --no: #ff9d8f;
+  --you: #a9c6ff;
+  --uni: #d0d0d8;
+  --sign-hi: #efcc85;
 }
