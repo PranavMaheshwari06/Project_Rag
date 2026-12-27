@@ -1,5 +1,6 @@
 // The whole example check for TUM, one requirement at a time while the section is pinned, all in a list otherwise. Every
 // result, margin and quoted sentence is the engine's (generated/home.json); the words around them are in content/home.ts.
+import { useRef } from 'react'
 import { FULL, REQUIREMENTS, RESULTS } from '../content/home'
 import home from '../generated/home.json'
 import { Icon } from '../ui/icons'
@@ -7,6 +8,7 @@ import { OutLink } from '../ui/parts'
 import { Button } from '../ui/primitives'
 import { fill } from './numbers'
 import { count, kindOf, ORDER } from './results'
+import { goAlong } from './track'
 
 const RULES = home.requirements.map((r) => ({ ...r, ...REQUIREMENTS[r.id], kind: kindOf(r) }))
 export const KINDS = RULES.map((r) => r.kind)
@@ -18,9 +20,12 @@ export const stepAt = (half: number) => ({ now: Math.min(RULES.length, half >> 1
 
 export default function FullCheck({ pinned, half }: { pinned: boolean; half: number }) {
   const { now, laid } = pinned ? stepAt(half) : { now: -1, laid: RULES.length }
+  const track = useRef<HTMLDivElement>(null)
+  /** the keyboard moves on to another requirement: the page follows it */
+  const follow = (i: number) => (pinned && i !== now ? () => goAlong(track.current!, (i + 0.7) / STEPS, 'auto') : undefined)
   const on = (i: number) => (i === now ? 'is-on' : undefined)
   return (
-    <div className="track" data-track={pinned || undefined}>
+    <div className="track" ref={track} data-track={pinned || undefined}>
       <div className="pin">
         <div className="wrap desk">
           <ol className="names" aria-label={FULL.names}>
@@ -33,7 +38,7 @@ export default function FullCheck({ pinned, half }: { pinned: boolean; half: num
           </ol>
           <ol className="rules">
             {RULES.map((r, i) => (
-              <li key={r.id} className={on(i)}>
+              <li key={r.id} className={on(i)} onFocus={follow(i)}>
                 <div className="what">
                   <p className="step">{FULL.step(i + 1, RULES.length)}</p>
                   <h3>{r.title}</h3>
@@ -51,7 +56,7 @@ export default function FullCheck({ pinned, half }: { pinned: boolean; half: num
                 </div>
               </li>
             ))}
-            <li className={on(RULES.length)}>
+            <li className={on(RULES.length)} onFocus={follow(RULES.length)}>
               <div className="what">
                 <h3>{FULL.sum.title}</h3>
                 <p>{FULL.sum.text}</p>

@@ -191,7 +191,7 @@ export const FAQ = {
   items: [
     ['Which universities are covered?', 'TUM, KIT, RWTH Aachen, Saarland University, TU Darmstadt, TU Berlin, TU Dresden and the University of Stuttgart, with {programmes} programmes in computer science, data science and AI.'],
     ['Does it show my chance of admission?', 'No. It compares you with the published rules. The university alone decides who gets in.'],
-    ['What happens to my answers?', 'The check runs on fixed rules, not on an AI model. Your answers are sent only when you run a check, and your browser forgets them when you close the tab.'],
+    ['What happens to my answers?', 'The check runs on fixed rules, not on an AI model. Your answers are sent when you run a check, and with a question only if you tick “Use the details I checked”. Your browser forgets them when you close the tab.'],
     ['How current are the rules?', 'Every result links to its official page, so confirm it there before you apply. The rules of {human} programmes were checked by hand. The other {second} had a second check, but not by hand.'],
     ['What does it not do?', 'It does not apply for you, and it does not replace advice from the university or the embassy. It covers Germany only.'],
   ],

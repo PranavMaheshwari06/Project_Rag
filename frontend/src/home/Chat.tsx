@@ -82,6 +82,7 @@ function useTyping(open: number) {
 
 export default function Chat() {
   const go = useNavigate()
+  const still = useReducedMotion()
   const narrow = useMedia('(max-width: 1120px)')
   const [question, setQuestion] = useState('')
   const [open, setOpen] = useState(0)
@@ -135,7 +136,7 @@ export default function Chat() {
             <h3>{CHAT.titles[answers[open].question]}</h3>
             <AnswerText key={open} text={text} pages={pages} at={source} onSource={(n) => {
               show(n)
-              proof.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }) // on a phone the source stands below the answer
+              proof.current?.scrollIntoView?.({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }) // on a phone the source stands below the answer
             }} />
           </div>
           {!narrow && box}

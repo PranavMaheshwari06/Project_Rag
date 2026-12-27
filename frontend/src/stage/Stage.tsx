@@ -72,6 +72,7 @@ export default function Stage({ page, scenes, mark = -1, onStage, onScroll }: St
       if (!sections.length) return
       for (const { name, track } of sections) {
         const done = track && through(track, innerHeight, header)
+        if (done === undefined) told.delete(name) // no longer pinned; if it is again, the page needs to hear where it stands
         if (done === undefined || done === told.get(name)) continue
         told.set(name, done)
         onScroll?.(name, done)

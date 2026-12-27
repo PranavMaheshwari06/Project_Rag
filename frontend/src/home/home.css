@@ -74,7 +74,7 @@
   .do p:first-child { color: var(--muted); }
   .do h3 { margin-block: var(--space-2) var(--space-4); }
   .do a { display: inline-block; padding-block: var(--space-12); margin-top: calc(-1 * var(--space-8)); }
-  .is-busy .do { opacity: 0; }
+  .is-busy .do { visibility: hidden; opacity: 0; }
 
   /* ---------- ask: one card holds the list, the conversation and the source ---------- */
   .ask { padding-block: var(--space-144); }
@@ -100,7 +100,7 @@
   .is-typing .w { animation: say var(--t-none) linear calc(var(--i) * min(var(--t-word), var(--t-answer) / var(--len))) backwards; }
   /* the number of a source: 24 px to see, 44 px to touch */
   .cite { position: relative; min-width: var(--space-24); height: var(--space-24); margin-inline: var(--space-2); padding: 0 var(--space-4); border: var(--hairline) solid var(--focus); border-radius: var(--r-4); background: none; color: var(--focus); font: 700 var(--fs-14)/1 var(--sans); vertical-align: .1em; cursor: pointer; }
-  .cite::after { content: ''; position: absolute; inset: calc((var(--space-24) - var(--tap)) / 2) calc(-1 * var(--space-2)); }
+  .cite::after { content: ''; position: absolute; inset: calc((var(--space-24) - var(--tap)) / 2 - var(--hairline)) calc(-1 * var(--space-2)); }
   .cite:hover { background: var(--gold-tint); }
   .cite[aria-pressed='true'], .proof li button[aria-pressed='true'] { border-color: var(--sign); background: var(--sign); color: var(--on-sign); }
   .own { display: grid; gap: var(--space-8); }
@@ -212,9 +212,10 @@
   &.is-pinned .long .pin { position: sticky; top: var(--header-h); height: calc(100svh - var(--header-h)); grid-template-rows: auto minmax(0, 1fr); gap: 0; padding-top: var(--space-24); }
   &.is-pinned .long .slot { min-height: 0; }
   &.is-pinned .rules { gap: 0; }
-  /* one requirement goes, the next one comes, and its facts follow in the order they are read */
-  &.is-pinned .rules > li { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity var(--t-ui), visibility var(--t-zero) var(--t-ui); }
-  &.is-pinned .rules > .is-on { visibility: visible; opacity: 1; transition-delay: var(--t-press), var(--t-zero); }
+  /* one requirement goes, the next one comes, and its facts follow in the order they are read. The others are only seen
+     through, not hidden: a screen reader reads all eight, and the keyboard reaches their links */
+  &.is-pinned .rules > li { grid-area: 1 / 1; opacity: 0; pointer-events: none; transition: opacity var(--t-ui); }
+  &.is-pinned .rules > .is-on { opacity: 1; pointer-events: auto; transition-delay: var(--t-press); }
   &.is-pinned .facts dl > div, &.is-pinned .said, &.is-pinned .facts blockquote { opacity: 0; }
   &.is-pinned .is-on .facts :is(dl > div, .said, blockquote) { opacity: 1; transition: opacity var(--t-stage) calc(var(--t-fact) * var(--nth, 1)); }
   .facts dl > :nth-child(2) { --nth: 2; }

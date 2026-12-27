@@ -15,6 +15,7 @@ import { count, kindOf, ORDER } from './results'
 
 const PLANK_MS = 500
 const PAUSE_MS = 900 // at the gap
+const PATIENCE_MS = 5000 // the 3D does not come: the numbers count without it
 
 export const TRIPS = home.trips.map((t) => ({
   ...t,
@@ -39,7 +40,11 @@ export function useTrip(stage: StageState) {
 
   // the student sets off once the way is on the screen: on a phone that is after a short scroll
   useEffect(() => {
-    if (stage !== 'on' || seen) return
+    if (seen || stage === 'off') return
+    if (stage === 'waiting') {
+      const id = setTimeout(() => setSeen(true), PATIENCE_MS)
+      return () => clearTimeout(id)
+    }
     if (typeof IntersectionObserver === 'undefined') return setSeen(true)
     const watch = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setSeen(true), { threshold: 0.4 })
     watch.observe(place.current!)
@@ -57,10 +62,10 @@ export function useTrip(stage: StageState) {
     setSeen(true)
     setChosen(true)
   }
-  return { trips, at, trip, shown, go, place, chosen, scene: { city: trip.build, kinds: trip.kinds, shown } }
+  return { trips, at, trip, shown, counts: seen || shown === all, go, place, chosen, scene: { city: trip.build, kinds: trip.kinds, shown } }
 }
 
-export default function Journey({ trips, at, trip, shown, go, place, chosen, flat }: ReturnType<typeof useTrip> & { flat: boolean }) {
+export default function Journey({ trips, at, trip, shown, counts, go, place, chosen, flat }: ReturnType<typeof useTrip> & { flat: boolean }) {
   const { city, university, programme, kinds, missing, rule, early_deadline: early } = trip
   const done = shown === kinds.length, first = TRIP.steps[missing]
   return (
@@ -89,7 +94,7 @@ export default function Journey({ trips, at, trip, shown, go, place, chosen, fla
             <li key={k} className={`res ${k}`}>
               <Icon name={k} />
               <span className="sr-only">{count(kinds, k)}</span>
-              <b aria-hidden="true">{count(kinds.slice(0, shown), k)}</b> {RESULTS[k]}
+              <b aria-hidden="true">{counts ? count(kinds.slice(0, shown), k) : '–'}</b> {RESULTS[k]}
             </li>
           ))}
         </ul>

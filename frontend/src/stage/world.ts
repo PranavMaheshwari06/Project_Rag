@@ -35,10 +35,20 @@ interface Built { view: View & { floor: number }; P: Float32Array; Q: Float32Arr
 export const BLOCKS = { big: 1260, small: 860 }
 const WIDE = 768
 
+/** Chrome draws in software when there is no graphics card, even when asked not to: correct, but far too slow. */
+export function inSoftware(context: Pick<WebGL2RenderingContext, 'getExtension' | 'getParameter' | 'RENDERER'>): boolean {
+  const info = context.getExtension('WEBGL_debug_renderer_info')
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(context.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : context.RENDERER)))
+}
+
 export function createWorld(canvas: HTMLCanvasElement, { still }: { still: boolean }): World {
   // a slow graphics card gets the plain page instead
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })
   if (!context) throw new Error('no fast WebGL 2')
+  if (inSoftware(context)) {
+    context.getExtension('WEBGL_lose_context')?.loseContext()
+    throw new Error('no graphics card')
+  }
   const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true, alpha: true })
   const big = innerWidth >= WIDE, N = big ? BLOCKS.big : BLOCKS.small
   renderer.setClearColor(0, 0)

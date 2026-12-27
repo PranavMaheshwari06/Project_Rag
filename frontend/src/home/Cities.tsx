@@ -1,28 +1,29 @@
 // The eight cities on the railway line. While the section is pinned the train runs with the scroll; a city can always be chosen.
 import { useEffect, useRef } from 'react'
 import { LINE } from '../content/home'
+import { useReducedMotion } from '../design/motion'
 import programmes from '../generated/demo/programmes.json'
 import { CITIES } from '../stage/cities'
 import Sight from '../stage/Sight'
 import { OutLink } from '../ui/parts'
 import { Button } from '../ui/primitives'
 import { fill } from './numbers'
+import { goAlong } from './track'
 
 const all = Object.entries(programmes).map(([slug, p]) => ({ slug, ...p }))
 export const STOPS = CITIES.map((c) => ({ ...c, programmes: all.filter((p) => p.university === c.uni) }))
 
 export default function Cities({ at, onChoose, pinned }: { at: number; onChoose: (city: number) => void; pinned: boolean }) {
   const track = useRef<HTMLDivElement>(null), list = useRef<HTMLOListElement>(null)
+  const still = useReducedMotion()
   const { uni, city, sight, programmes: here } = STOPS[at]
   useEffect(() => { // on a phone the row of cities is wider than the screen
     const row = list.current!, stop = row.children[at] as HTMLElement
-    if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: stop.offsetLeft - (row.clientWidth - stop.offsetWidth) / 2, behavior: 'smooth' })
-  }, [at])
+    if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: stop.offsetLeft - (row.clientWidth - stop.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' })
+  }, [at, still])
   const choose = (i: number) => {
     if (!pinned) return onChoose(i)
-    // the page scrolls to the stop, so the train and the scroll never disagree
-    const { top, height } = track.current!.getBoundingClientRect(), header = track.current!.closest('.home')!.getBoundingClientRect().top + scrollY
-    scrollTo({ top: scrollY + top - header + ((i + 0.5) / STOPS.length) * (height - innerHeight + header), behavior: 'smooth' })
+    goAlong(track.current!, (i + 0.5) / STOPS.length, 'smooth')
   }
   return (
     <div className="track" ref={track} data-track={pinned || undefined}>

@@ -38,6 +38,7 @@ beforeEach(() => {
     disconnect() { this.me.targets = [] }
   })
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: media.some((m) => query.includes(m)), addEventListener() {}, removeEventListener() {} }))
+  vi.stubGlobal('innerHeight', 0) // jsdom has no layout: everything stands at 0, so this puts the sections below the screen
   vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {}))) // a server that sleeps
   vi.spyOn(Math, 'random').mockReturnValue(0.9) // the cities in their own order
 })
@@ -133,6 +134,7 @@ describe('the way to a city', () => {
     const laid = () => stage.scenes.hero!.shown
     act(() => vi.advanceTimersByTime(5000))
     expect(laid()).toBe(0) // not on the screen yet
+    expect(document.querySelector('.found .res b')!.textContent).toBe('–') // and no number that is not true
     come(document.querySelector('.trip .slot')!)
     act(() => vi.advanceTimersByTime(500))
     expect(laid()).toBe(1)
@@ -218,6 +220,19 @@ describe('the example check for TUM', () => {
     expect(day('2026-12-01', true)).toBe('1 December 2026')
   })
 
+  it('the keyboard reaches every requirement while the section is pinned, and the page scrolls to it', () => {
+    vi.stubGlobal('scrollTo', vi.fn())
+    show()
+    turn('on')
+    const links = [...document.querySelectorAll<HTMLElement>('.rules > li a')]
+    expect(links).toHaveLength(home.requirements.length + 1) // the last one opens the example report
+    act(() => links[0].focus())
+    expect(scrollTo).not.toHaveBeenCalled()
+    act(() => links[5].focus())
+    expect(scrollTo).toHaveBeenCalledOnce()
+    expect(stepAt(halfStep(5.7 / (home.requirements.length + 1.4))).now).toBe(5)
+  })
+
   it('goes through the requirements one by one while the section is pinned, and ends at the result', () => {
     show()
     turn('on')
@@ -246,6 +261,21 @@ describe('without the scroll effects', () => {
     expect(document.querySelector('.is-pinned, [data-track], .is-on')).toBeNull()
     expect(stage.scenes.long!.kinds).toEqual(KINDS)
     expect(screen.getByText(fill(LINE.still))).toBeTruthy()
+  })
+
+  it('a reader who is already there when the 3D arrives keeps the lists', () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ top: -500, bottom: 500, height: 1000, width: 0 } as DOMRect)
+    show()
+    turn('off') // forgets a visit before
+    turn('on')
+    expect(document.querySelector('.is-pinned')).toBeNull()
+  })
+
+  it('counts without the 3D when that does not come', () => {
+    vi.useFakeTimers()
+    show()
+    for (let i = 0; i < 30; i++) act(() => vi.advanceTimersByTime(900))
+    expect(document.querySelector('.is-busy')).toBeNull()
   })
 
   it('without 3D the way is drawn flat, one bar for each requirement', () => {

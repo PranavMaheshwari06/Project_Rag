@@ -18,7 +18,7 @@ import './home.css'
 
 const ENGLISH = home.requirements.find((r) => r.id === 'english')!
 const GAP = KINDS.indexOf('not_met')
-let ran = false // the 3D has run in this tab: Back finds the page as long as it was
+let ran = false // the sections were held in this tab: Back finds the page as long as it was
 
 const Head = ({ id, title, text, children }: { id: string; title: string; text: string; children?: ReactNode }) => (
   <div className="wrap head">
@@ -53,7 +53,8 @@ export default function Home() {
   const still = useReducedMotion(), tall = useMedia('(min-height: 660px)')
   const [stage, setStage] = useState<StageState>('waiting')
   // two sections hold still while the reader scrolls through them; on low screens and with less motion they are plain lists
-  const pinned = (stage === 'on' || (stage === 'waiting' && ran)) && !still && tall
+  const [holds, setHolds] = useState(ran)
+  const pinned = holds && !still && tall
   const [city, setCity] = useState(0)
   const [half, setHalf] = useState(0)
   const trip = useTrip(stage)
@@ -61,8 +62,11 @@ export default function Home() {
   const { now, laid } = stepAt(half)
 
   const onStage = useCallback((state: StageState) => {
-    if (state !== 'waiting') ran = state === 'on'
     setStage(state)
+    if (state === 'waiting') return
+    // the 3D comes after the page: a reader who has already reached these sections keeps the lists they are reading
+    ran = state === 'on' && (ran || page.current!.querySelector('.cities')!.getBoundingClientRect().top >= innerHeight)
+    setHolds(ran)
   }, [])
   const onScroll = (name: SceneName, done: number) => {
     if (name === 'cities') setCity(Math.min(STOPS.length - 1, Math.floor(done * STOPS.length)))
