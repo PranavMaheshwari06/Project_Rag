@@ -145,8 +145,33 @@ describe('NeedsServer', () => {
     await act(() => vi.advanceTimersByTimeAsync(1000 - GRACE_MS))
     expect(screen.getByRole('heading').textContent).toContain('Good morning.')
     expect(screen.queryByRole('button')).toBeNull()
-    await act(() => vi.advanceTimersByTimeAsync(OPEN_MS))
+    await act(() => vi.advanceTimersByTimeAsync(OPEN_MS - 1))
+    expect(screen.getByRole('heading').textContent).toContain('Good morning.')
+    await act(() => vi.advanceTimersByTimeAsync(1))
     expect(screen.getByRole('heading').textContent).toBe('The form')
+    expect(document.activeElement).toBe(screen.getByRole('main'))
+  })
+
+  it('does not open while the reader is typing: the time starts again with each key', async () => {
+    await cold('Ask')
+    await act(() => vi.advanceTimersByTimeAsync(1000 - GRACE_MS))
+    for (const value of ['Do', 'Do I', 'Do I need']) {
+      await act(() => vi.advanceTimersByTimeAsync(OPEN_MS - 100))
+      fireEvent.change(screen.getByRole('textbox'), { target: { value } })
+    }
+    await act(() => vi.advanceTimersByTimeAsync(OPEN_MS - 1))
+    expect(screen.getByRole('heading').textContent).toContain('Good morning.')
+    await act(() => vi.advanceTimersByTimeAsync(1))
+    expect(screen.getByRole('heading').textContent).toBe('The form')
+    expect(carried.question).toBe('Do I need')
+  })
+
+  it('a retry keeps the keyboard on the page', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('fetch', vi.fn(async () => ok('failed')))
+    gate()
+    await act(() => vi.advanceTimersByTimeAsync(GRACE_MS))
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(document.activeElement).toBe(screen.getByRole('main'))
   })
 

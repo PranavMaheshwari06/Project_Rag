@@ -17,9 +17,9 @@ export const DREAMS = ['Munich', 'Berlin', 'Stuttgart', 'Dresden', 'Aachen'].map
 const DREAM_MS = 3000
 export const OPEN_MS = 2000 // time to read "Good morning"
 
-type Props = { stage: Stage; to: string; since: number; onRetry: () => void }
+type Props = { stage: Stage; to: string; since: number; onRetry: () => void; onType?: () => void }
 
-export default function Waking({ stage, to, since, onRetry }: Props) {
+export default function Waking({ stage, to, since, onRetry, onType }: Props) {
   const page = useRef<HTMLDivElement>(null)
   const still = useReducedMotion()
   const state = stage === 'ready' || stage === 'failed' ? stage : 'waiting'
@@ -56,7 +56,7 @@ export default function Waking({ stage, to, since, onRetry }: Props) {
       <div className="waking-in" data-scene="wake" data-night={state === 'ready' ? undefined : ''}>
         <div className="waking-text">
           <h1 id="screen-title">{title}</h1>
-          <p className="waking-lead" role={state === 'failed' ? 'alert' : undefined}>{WAKING.text[state]}</p>
+          <p key={state} className="waking-lead" role={state === 'failed' ? 'alert' : undefined}>{WAKING.text[state]}</p>
           <ol aria-label="Start-up progress" className="waking-steps">
             {WAKING.steps.map(([name, note], i) => {
               const is = i < at || state === 'ready' ? 'done' : i > at ? undefined : state === 'failed' ? 'stop' : 'now'
@@ -77,10 +77,11 @@ export default function Waking({ stage, to, since, onRetry }: Props) {
           {to === 'Ask' && (
             <div className="waking-held">
               <label htmlFor="waking-q">{held}</label>
-              <textarea id="waking-q" className="input" rows={2} autoComplete="off" maxLength={MAX_QUERY} value={question}
+              <textarea id="waking-q" className="input" rows={2} autoComplete="off" maxLength={MAX_QUERY} value={question} onFocus={onType}
                 onChange={(e) => {
                   setQuestion(e.target.value)
                   carried.question = e.target.value // in memory only; Ask puts it into its own box, unsent
+                  onType?.()
                 }} />
             </div>
           )}
@@ -100,12 +101,16 @@ export default function Waking({ stage, to, since, onRetry }: Props) {
 export function NeedsServer({ to, children }: { to: string; children: ReactNode }) {
   const { stage, show, since, retry } = useServerReady()
   const [go, setGo] = useState(false)
+  const [typed, setTyped] = useState(0)
   const awake = stage === 'ready' && show
-  useEffect(() => {
+  useEffect(() => { // not under the hands of someone who is typing: the time starts again with each key
     if (!awake) return
     const id = setTimeout(() => setGo(true), OPEN_MS)
     return () => clearTimeout(id)
-  }, [awake])
+  }, [awake, typed])
+  useEffect(() => {
+    if (show && to === 'Ask') import('../ask/Ask').catch(() => {}) // there before the page opens, so no key is lost in between
+  }, [show, to])
   // the start-up screen goes away: start the reader at the new one, once it (and the h1 that labels main) is rendered
   useEffect(() => {
     if (!go) return
@@ -114,5 +119,9 @@ export function NeedsServer({ to, children }: { to: string; children: ReactNode 
   }, [go])
   if (stage === 'ready' && (!show || go)) return children
   if (!show) return null
-  return <Waking stage={stage} to={to} since={since} onRetry={retry} />
+  const again = () => {
+    retry()
+    document.getElementById('main')?.focus({ preventScroll: true }) // the button goes away
+  }
+  return <Waking stage={stage} to={to} since={since} onRetry={again} onType={() => setTyped((n) => n + 1)} />
 }
