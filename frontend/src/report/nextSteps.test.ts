@@ -18,7 +18,7 @@ const passed = (severity: 'hard' | 'soft') => c('deadline_winter', 'does_not_mee
 describe('every requirement is in exactly one list', () => {
   // the engine's own words: a new verdict or reason there is tested here without an edit
   const verdicts: string[] = openapi.components.schemas.Criterion.properties.verdict.enum
-  const reasons = [...new Set([...engine.matchAll(/reason\s*(?:=|or)\s*"(\w+)"/g)].map((m) => m[1]))]
+  const reasons = [...new Set([...engine.matchAll(/(?:reason\s*(?:=|or)|else)\s*"(\w+)"/g)].map((m) => m[1]))]
   const ids = [...new Set(Object.values(facts).flatMap((rules) => Object.keys(rules)))]
 
   it('for every verdict, reason and rule id, with all questions open and with none; unknown words need review', () => {
@@ -94,6 +94,9 @@ describe('order and words', () => {
     const note = (x: Criterion) => read(TUM, [x]).rows[0].note
     expect(note(c('english', 'does_not_meet', { entered: '5.5', required: '>= 6.5', margin: '-1.0' }))).toBe('you have 5.5, 1 below the minimum')
     expect(note(c('english', 'meets', { entered: '6.5', required: '>= 6.5', margin: '0.0' }))).toBe('you have 6.5, exactly the minimum')
+    // met by the country of the degree, not by a paper: only the three document rules may say "document"
+    expect(note(c('english', 'meets', { category: 'readiness', entered: 'Canada', required: 'one of Australia, Canada' }))).toBe('')
+    expect(note(c('vpd', 'meets', { category: 'readiness', entered: 'vpd', required: 'one of vpd' }))).toBe('you have this document')
     expect(note(c('gre', 'does_not_meet', { entered: 'not reported' }))).toBe('you said you do not have it')
     expect(note(c('selection_entry', 'does_not_meet'))).toBe('')
     expect(note(money)).toBe('still needed for the visa')

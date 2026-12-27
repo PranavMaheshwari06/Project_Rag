@@ -1,7 +1,7 @@
 // The report: what is left to do across all chosen programmes, then one programme at a time with every requirement, its
 // sentence and its official page. It shows the engine's results and never makes one (nextSteps.ts only sorts and words
 // them). Every string from the server is a text node; links come from the allow-list only (verdict.ts).
-import { useId, useMemo, useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import type { components } from '../api/schema'
 import type { FieldKey } from '../check/form'
 import TrustLine from '../shell/TrustLine'
@@ -35,11 +35,9 @@ const sentence = (s: string) => s && `${s[0].toUpperCase()}${s.slice(1)}${/[.!?]
 const tidy = (s: string) => s.replace(/>=/g, '≥').replace(/<=/g, '≤')
 
 export default function Report({ response, nameOf, open, level = 2, onGoTo }: Props) {
-  const programmes = useMemo(() => {
-    const asked = new Set(open)
-    return response.results.map((r) => ({ ...readProgramme(r, asked), report: r.report }))
-  }, [response, open])
-  const { todo, answer, self } = useMemo(() => nextSteps(programmes), [programmes])
+  const asked = new Set(open)
+  const programmes = response.results.map((r) => ({ ...readProgramme(r, asked), report: r.report }))
+  const { todo, answer, self } = nextSteps(programmes)
   const [pick, setPick] = useState<string>()
   const at = programmes.find((p) => p.slug === pick) ?? programmes[0]
   if (!at) return null
@@ -52,7 +50,10 @@ export default function Report({ response, nameOf, open, level = 2, onGoTo }: Pr
   }
   const askedBy = (e: Entry) => {
     const slugs = new Set(e.items.map((i) => i.slug))
-    return programmes.length > 1 && slugs.size === programmes.length ? `all ${slugs.size} programmes` : joined([...new Set([...slugs].map(uni))])
+    // the university alone would be unclear when only one of its programmes asks
+    const asker = (slug: string) =>
+      programmes.every((p) => slugs.has(p.slug) || uni(p.slug) !== uni(slug)) ? uni(slug) : `${uni(slug)} (${shortProgramme(nameOf(slug)?.programme ?? slug)})`
+    return programmes.length > 1 && slugs.size === programmes.length ? `all ${slugs.size} programmes` : joined([...new Set([...slugs].map(asker))])
   }
   const left = [
     todo.length && `${plural(todo.length, 'thing')} to do`,
@@ -246,7 +247,7 @@ function Requirement({ row: { c, at, name, note, field }, onGoTo }: { row: Row; 
           {(name !== c.label || c.severity !== 'hard') && <div><dt>They ask for</dt><dd>{tidy(c.label)}{SEVERITY[c.severity]}</dd></div>}
           {note && <div><dt>Result</dt><dd>{sentence(note)}</dd></div>}
         </dl>
-        {field && onGoTo && <Button variant="ghost" small onClick={() => onGoTo(field)}>Answer this now</Button>}
+        {field && onGoTo && <Button variant="ghost" small onClick={() => onGoTo(field)}>Answer this now<span className="sr-only">: {name}</span></Button>}
         {c.citations.length > 0 && <p className="report-small">{c.citations.length > 1 ? 'The official sentences' : 'The official sentence'}</p>}
         {c.citations.map((q, i) => <blockquote key={i}><QuoteHighlight>{q.quote}</QuoteHighlight></blockquote>)}
         <LinkRow links={pages} />

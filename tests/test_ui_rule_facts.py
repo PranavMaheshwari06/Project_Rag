@@ -1,5 +1,6 @@
 """frontend/src/generated/rule-facts.json tells the report which open question is behind a "missing" result. If a fact is
-absent from it, the report cannot name the question; so every `missing_fact` of the real engine must be explained."""
+absent from it, the report cannot name the question; so for each `missing_fact` of the real engine, on the profiles
+below, at least one listed fact must still be open."""
 
 import itertools
 from datetime import date

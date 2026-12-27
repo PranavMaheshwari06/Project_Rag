@@ -100,7 +100,8 @@ export default function Check() {
     return () => ctl.abort()
   }, [attempt])
 
-  const [picker, setPicker] = useState(slugs.length === 0)
+  const [allShown, setPicker] = useState(slugs.length === 0)
+  const picker = allShown || slugs.length === 0 // a link to plain /check empties the choice without a new mount
   const [form, setForm] = useState(loadForm)
   const [stored, setStored] = useState(true)
   useEffect(() => setStored(saveForm(form)), [form])

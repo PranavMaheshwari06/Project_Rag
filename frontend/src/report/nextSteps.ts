@@ -127,7 +127,7 @@ function noteOf(c: Criterion, list: List, day: string | undefined): string {
       const from = c.entered?.match(FIRST_DAY)?.[1]
       return from ? `apply from ${longDate(from)} to ${longDate(day)}` : `apply by ${longDate(day)}`
     }
-    return funds ? 'your account holds the amount' : c.category === 'readiness' && c.required?.startsWith('one of') ? 'you have this document' : compared(c)
+    return funds ? 'your account holds the amount' : /^(aps|vpd|suitability_form)$/.test(c.rule_id) ? 'you have this document' : compared(c)
   }
   if (list === 'todo') {
     if (funds) return short ? `${short} EUR below the amount` : 'still needed for the visa'

@@ -77,6 +77,11 @@ describe('what is left', () => {
     expect(entries('Check this yourself')).toEqual(['Your rank in your class', 'Credits in single subjects'])
   })
 
+  it('names the programme when only one of a university asks', () => {
+    show(only(TUM, { ...TUM, slug: 'tum-m-sc-data-engineering-and-analytics', report: { ...TUM.report!, criteria: [] } }, SAAR))
+    expect(part('Do this first').textContent).toContain('Asked by TUM (Informatics) and Saarland.')
+  })
+
   it('has no buttons without a form, and with one leads to an open question', () => {
     show()
     expect(screen.queryByRole('button', { name: /^Answer|I have it now/ })).toBeNull()

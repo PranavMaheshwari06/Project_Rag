@@ -154,7 +154,7 @@ test('Home leads to Check with the programmes of a university chosen', async ({ 
   await page.getByRole('button', { name: /^Munich ?TUM/ }).click()
   await page.getByRole('link', { name: 'Check these 2 programmes' }).click()
   await expect(page).toHaveURL(/\/check\?programme=tum-.*&programme=tum-/)
-  await expect(page.getByRole('button', { name: 'Remove Technical University of Munich M.Sc. Informatics' })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Technical University of Munich: M.Sc. Informatics' })).toBeChecked()
 })
 
 test('Home without 3D is whole: flat pictures, every requirement in a list, nothing pinned', async ({ page }) => {
@@ -214,7 +214,7 @@ test('high contrast mode still marks the current screen in the header', async ({
 
 test('a footer link opens the next page at its top', async ({ page }) => {
   await page.goto('/example')
-  await expect(page.getByRole('region', { name: 'M.Sc. Informatics' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Every requirement' })).toBeVisible()
   await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy notice')
   await expect(page.getByRole('main')).toBeFocused()
@@ -238,7 +238,8 @@ test('a warm server never shows the Waking screen', async ({ page }) => {
 test('Check: a reload keeps the programmes (URL) and what was typed (tab storage), with no empty-then-filled frame', async ({ page }) => {
   await page.goto('/check')
   await page.getByRole('checkbox', { name: /M\.Sc\. Informatics/ }).check()
-  await page.getByRole('radio', { name: 'Summer' }).check()
+  await page.getByRole('radio', { name: 'Summer' }).click() // the choice lives in the address, which follows a moment later
+  await expect(page.getByRole('radio', { name: 'Summer' })).toBeChecked()
   await page.getByLabel('Country of your degree').selectOption('India')
   await page.getByLabel('Total credits').fill('about 240')
   await page.getByLabel('Your grade').focus()

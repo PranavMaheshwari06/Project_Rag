@@ -1,6 +1,7 @@
 """Write frontend/src/generated/rule-facts.json: programme slug -> rule id -> the profile facts the rule reads, in the
 order it reads them. The report uses it to name the open question behind a "missing" result: the same rule id reads
-different facts at each university, so the page must not guess. No verdict and no value is in it.
+different facts at each university, so the page must not guess. No verdict and no value is in it. Left out: the credit
+unit a subject-credits rule also needs, because the form asks for no subject credits.
 tests/test_ui_rule_facts.py fails when stale.
 
 Usage: export_ui_rule_facts.py (or `make ui-contract`)."""
