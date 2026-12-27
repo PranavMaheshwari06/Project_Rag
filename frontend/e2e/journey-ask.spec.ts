@@ -9,6 +9,7 @@ import { expect, test, type Page } from '@playwright/test'
 test.skip(!process.env.REAL_API, 'needs the real API on :8000')
 
 async function accessible(page: Page) {
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })) // nothing half under the fixed header
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   expect(axe.violations).toEqual([])
