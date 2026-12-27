@@ -1,10 +1,6 @@
 // Dev-only /design: every shared part with the real tokens, so axe and the eye can check them in one place.
 // App mounts it only when import.meta.env.DEV, so it is not in the production bundle or route list.
 import { useEffect, useState, type CSSProperties } from 'react'
-import { bridge, EXAMPLE_BRIDGES } from '../content/home'
-import Scene, { type Bridge } from '../scene/Scene'
-import { VIEW, type ViewName } from '../scene/config'
-import { Plank, type Kind } from '../ui/icons'
 import { AnswerSheet, Choices, Field, LinkRow } from '../ui/parts'
 import { Button, Card, Eyebrow, Meter, Pill, QuoteHighlight, StatusChip, type Status } from '../ui/primitives'
 import { Toast, useToast } from '../ui/Toast'
@@ -19,7 +15,6 @@ const SWATCHES = [
   ['--ink', 'Ink', 'Text', '--paper'],
   ['--muted', 'Muted', 'Secondary text, outlines', '--paper'],
   ['--deep', 'Deep', 'Header, footer', '--on-deep'],
-  ['--sky', 'Sky', 'The scene', '--on-sky'],
   ['--sign', 'Sign', 'The main action', '--on-sign'],
   ['--mark', 'Mark', 'A sentence from an official page', '--on-mark'],
   ['--ok', 'Meets', 'Status', '--paper'],
@@ -28,73 +23,12 @@ const SWATCHES = [
   ['--uni', 'University decides', 'Status', '--paper'],
 ] as const
 
-const RESULTS: [Kind, Status, string, string][] = [
-  ['meets', 'meets', 'You meet this requirement.', 'meets'],
-  ['not_met', 'does_not_meet', 'Below the minimum, by the margin shown.', 'does_not_meet'],
-  ['you', 'need_details', 'One missing fact. Add it and check again.', 'unknown (missing input)'],
-  ['others', 'university_decides', 'No published rule to compute.', 'unknown (judgement) / not_published'],
+const RESULTS: [Status, string, string][] = [
+  ['meets', 'You meet this requirement.', 'meets'],
+  ['does_not_meet', 'Below the minimum, by the margin shown.', 'does_not_meet'],
+  ['need_details', 'One missing fact. Add it and check again.', 'unknown (missing input)'],
+  ['university_decides', 'No published rule to compute.', 'unknown (judgement) / not_published'],
 ]
-
-const BRIDGES: Record<string, Bridge[]> = {
-  'Five bridges': EXAMPLE_BRIDGES,
-  'One finished bridge': [bridge('KIT', ['KIT', 'Computer Science'], 'mmmmmm')],
-  'Two, one not checked yet': [EXAMPLE_BRIDGES[0], bridge('TU Dresden', ['TU Dresden', 'Computational Modeling'], '')],
-  'No bridge': [],
-}
-
-/** the 3D scene with its views and states, and what it costs on the device in your hand */
-function SceneDemo() {
-  const [set, setSet] = useState('Five bridges')
-  const [view, setView] = useState<ViewName>('home')
-  const [picked, setPicked] = useState<{ slug: string; plank?: string }>()
-  const [cost, setCost] = useState('')
-  const bridges = BRIDGES[set]
-  useEffect(() => {
-    // frame times while the page is open; the slowest are what a stutter feels like
-    let frame = 0, last = 0, times: number[] = []
-    const at = (name: string) => {
-      const [mark] = performance.getEntriesByName(name)
-      return mark ? `${(mark.startTime / 1000).toFixed(1)} s` : 'not yet'
-    }
-    const tick = (t: number) => {
-      if (last) times.push(t - last)
-      last = t
-      if (times.length >= 120) {
-        const sorted = [...times].sort((a, b) => a - b)
-        setCost(`Still picture: ${at('scene-picture')}. First 3D frame: ${at('scene-3d')}. Last 120 frames: middle ${sorted[60].toFixed(0)} ms, slowest ${sorted[119].toFixed(0)} ms.`)
-        times = []
-      }
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [])
-  return (
-    <section aria-labelledby="sc" className="board-section">
-      <h2 id="sc">The scene</h2>
-      <div className="board-scene">
-        <Scene bridges={bridges} selected={picked?.slug} plank={picked?.plank} view={view} onPick={(slug, plank) => setPicked({ slug, plank })} />
-      </div>
-      <p className="board-caption" data-testid="scene-cost">{cost || 'Measuring…'}</p>
-      <div className="board-row">
-        {Object.keys(BRIDGES).map((name) => (
-          <Button key={name} variant="ghost" small aria-pressed={set === name} onClick={() => { setSet(name); setPicked(undefined) }}>{name}</Button>
-        ))}
-      </div>
-      <div className="board-row">
-        {(Object.keys(VIEW) as (keyof typeof VIEW)[]).filter((v) => v !== 'plank').map((v) => (
-          <Button key={v} variant="ghost" small aria-pressed={view === v} onClick={() => setView(v as ViewName)}>{`View: ${v}`}</Button>
-        ))}
-      </div>
-      <div className="board-row">
-        <Button variant="ghost" small aria-pressed={!picked} onClick={() => setPicked(undefined)}>Visit all</Button>
-        {bridges.map((b) => (
-          <Button key={b.slug} variant="ghost" small aria-pressed={picked?.slug === b.slug} onClick={() => setPicked({ slug: b.slug })}>{`Go to ${b.sign[0]}`}</Button>
-        ))}
-      </div>
-    </section>
-  )
-}
 
 const box = (w: string, h: string, bg: string, radius = 'var(--r-6)'): CSSProperties => ({
   display: 'block',
@@ -149,7 +83,6 @@ export default function DesignBoard() {
         </p>
       </div>
 
-      <SceneDemo />
       <StageDemo />
 
       <section aria-labelledby="col" className="board-section">
@@ -196,7 +129,7 @@ export default function DesignBoard() {
 
       <section aria-labelledby="st" className="board-section">
         <h2 id="st">
-          Four results: plank, icon, word and colour together
+          Four results: icon, word and colour together
         </h2>
         <Card>
           <table className="board-table">
@@ -208,13 +141,10 @@ export default function DesignBoard() {
               </tr>
             </thead>
             <tbody>
-              {RESULTS.map(([kind, status, meaning, engine]) => (
+              {RESULTS.map(([status, meaning, engine]) => (
                 <tr key={status}>
                   <td>
-                    <span className="board-row">
-                      <Plank kind={kind} />
-                      <StatusChip status={status} />
-                    </span>
+                    <StatusChip status={status} />
                   </td>
                   <td>{meaning}</td>
                   <td className="mono">{engine}</td>

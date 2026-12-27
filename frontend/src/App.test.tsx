@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { MemoryRouter, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { HERO } from './content/home'
 import { forgetReady } from './waking/useServerReady'
 
 // a warm server: /check and /ask open after one /ready answer (the Waking cases are in waking/Waking.test.tsx)
@@ -34,13 +35,13 @@ const current = () =>
 
 describe('routes', () => {
   it.each([
-    ['/', 'Find the gaps before you apply', 'MastersGapDE'],
+    ['/', HERO.title, 'MastersGapDE'],
     ['/check', 'Am I eligible?', 'Check · MastersGapDE'],
     ['/ask', 'Ask about applying.', 'Ask · MastersGapDE'],
     // dropped screens lead home
-    ['/tracker', 'Find the gaps before you apply', 'MastersGapDE'],
-    ['/trust', 'Find the gaps before you apply', 'MastersGapDE'],
-    ['/technical', 'Find the gaps before you apply', 'MastersGapDE'],
+    ['/tracker', HERO.title, 'MastersGapDE'],
+    ['/trust', HERO.title, 'MastersGapDE'],
+    ['/technical', HERO.title, 'MastersGapDE'],
     ['/nope', 'Page not found', 'Page not found · MastersGapDE'],
     ['/example', 'Example report', 'Example report · MastersGapDE'],
     ['/privacy', 'Privacy notice', 'Privacy · MastersGapDE'],
@@ -115,7 +116,16 @@ describe('header and footer', () => {
     expect(scrollTo).toHaveBeenCalledWith(0, 0)
     vi.mocked(scrollTo).mockClear()
     fireEvent.click(screen.getByRole('button', { name: 'test back' }))
-    expect((await within(main()).findByRole('heading', { level: 1 })).textContent).toBe('Find the gaps before you apply')
+    expect((await within(main()).findByRole('heading', { level: 1 })).textContent).toBe(HERO.title)
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
+  it('goes to the named part of the home page from anywhere, and moves the focus there', async () => {
+    at('/privacy')
+    for (const [link, id] of [['How a check works', 'how'], ['How we test it', 'tests']]) {
+      fireEvent.click(within(screen.getByRole('contentinfo')).getByRole('link', { name: link }))
+      await waitFor(() => expect(document.activeElement?.id).toBe(id))
+    }
     expect(scrollTo).not.toHaveBeenCalled()
   })
 

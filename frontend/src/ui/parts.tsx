@@ -103,21 +103,23 @@ export function AnswerSheet({ question, children, sources }: { question: string;
   )
 }
 
-/** Links to official pages. An address outside the source registry shows its text only. */
+/** A link to an official page. An address outside the source registry shows its text only. */
+export function OutLink({ url, className, children }: { url: string; className?: string; children: ReactNode }) {
+  const href = safeLink(url)?.href
+  return href ? (
+    <a className={className} href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  ) : (
+    <span>{children}</span>
+  )
+}
+
 export function LinkRow({ links }: { links: readonly { url: string; text: string }[] }) {
   return (
     <div className="link-row">
-      {links.map(({ url, text }) => {
-        const href = safeLink(url)?.href
-        return href ? (
-          <a key={url} href={href} target="_blank" rel="noopener noreferrer">
-            {text}
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        ) : (
-          <span key={url}>{text}</span>
-        )
-      })}
+      {links.map(({ url, text }) => <OutLink key={url} url={url}>{text}</OutLink>)}
     </div>
   )
 }

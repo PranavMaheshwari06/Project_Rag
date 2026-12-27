@@ -1,5 +1,4 @@
-// The four results as a small icon and as a plank, drawn as in the design mock. Decorative: a word always stands beside them.
-import type { CSSProperties } from 'react'
+// The four results as a small icon. Decorative: a word always stands beside them.
 
 export type Kind = 'meets' | 'not_met' | 'you' | 'others'
 
@@ -16,44 +15,5 @@ const ICONS: Record<Kind | 'down' | 'left' | 'right', string> = {
 export const Icon = ({ name }: { name: keyof typeof ICONS }) => (
   <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
     <path d={ICONS[name]} />
-  </svg>
-)
-
-// [path, fill token, line token, line width]
-type Shape = [d: string, fill: string | null, line?: string, width?: number]
-const PLANKS: Record<Kind, Shape[]> = {
-  meets: [
-    ['M14 8h44L46 28H2z', 'wood'],
-    ['M11 13h44M8 18h44M5 23h44', null, 'wood-line', 1.6],
-    ['M2 28h44v7H2z', 'wood-front'],
-    ['M46 28 58 8v7L46 35z', 'wood-side'],
-  ],
-  you: [
-    ['M14 8h44L46 28H2z', 'blue'],
-    ['M16 11h36L43 25H8z', 'blue-line'],
-    ['M2 28h44v7H2z', 'blue-front'],
-    ['M46 28 58 8v7L46 35z', 'blue-side'],
-  ],
-  // hangs from its rope
-  not_met: [
-    ['M2 6h56', null, 'rope', 2.4],
-    ['M13 7h37l-5 30H8z', 'red'],
-    ['M20 8 15 36M29 8l-4 28M39 8l-4 28', null, 'red-line', 1.6],
-    ['m50 7 5 3-5 29-5-2z', 'red-side'],
-  ],
-  // an empty frame
-  others: [
-    ['M14 8h44L46 28H2zM18.5 12.5 11 23.5h32.5l7-11z', 'frame', 'frame-line', 1.4],
-    ['M2 28h44v5H2z', 'frame-front', 'frame-line', 1.4],
-    ['M46 28 58 8v5L46 33z', 'frame-side', 'frame-line', 1.4],
-  ],
-}
-
-export const Plank = ({ kind }: { kind: Kind }) => (
-  <svg className="plank" viewBox="0 0 60 40" aria-hidden="true">
-    {PLANKS[kind].map(([d, fill, line, width]) => (
-      <path key={d} d={d} fillRule="evenodd" strokeWidth={width} strokeLinejoin="round"
-        style={{ fill: fill ? `var(--${fill})` : 'none', stroke: line && `var(--${line})` } as CSSProperties} />
-    ))}
   </svg>
 )

@@ -1,243 +1,206 @@
-// The home page: what the project does, a stored answer, the four steps and the measured numbers. It makes no request, so
-// it works while the server sleeps, and every part of it says in words what the 3D scene shows.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { Link, useNavigate } from 'react-router'
-import { EXAMPLE_BRIDGES, HERO, NUMBERS, PATH, PLANKS, PROOF, TOWNS } from '../content/home'
-import { useReducedMotion } from '../design/motion'
-import proof from '../generated/demo/proof.json'
-import programmes from '../generated/demo/programmes.json'
-import Scene, { StillPicture, type Bridge, type Stage } from '../scene/Scene'
-import { Plank } from '../ui/icons'
-import { LinkRow } from '../ui/parts'
-import { Button, QuoteHighlight, StatusChip } from '../ui/primitives'
+// The home page: what the check does, shown on one example student from the first screen to the last. Everything on it comes
+// from files in the build, so it works while the server sleeps, and all of it is in words: the 3D behind it only shows it.
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { getReady } from '../api/client'
+import { CLOSE, FAQ, FULL, HERO, HOW, CHAT, NUMBERS } from '../content/home'
+import { useMedia, useReducedMotion } from '../design/motion'
+import home from '../generated/home.json'
+import type { SceneName, Scenes } from '../stage/layouts'
+import Stage, { type StageState } from '../stage/Stage'
+import { OutLink } from '../ui/parts'
+import { Button, QuoteHighlight } from '../ui/primitives'
 import Chat from './Chat'
-import { fill, NUM } from './numbers'
+import Cities, { STOPS } from './Cities'
+import FullCheck, { halfStep, KINDS, stepAt } from './FullCheck'
+import Journey, { useTrip } from './Journey'
+import { fill } from './numbers'
 import './home.css'
 
-export const STEP_MS = 4500
-const COUNT_MS = 1600
-/** the part of a place that must be on screen before the scene moves there */
-const IN_VIEW = 0.3
+const ENGLISH = home.requirements.find((r) => r.id === 'english')!
+const GAP = KINDS.indexOf('not_met')
+let ran = false // the sections were held in this tab: Back finds the page as long as it was
 
-const STEP_BRIDGES: Bridge[][] = PATH.steps.map(({ planks }) => [
-  { slug: 'path', university: 'TUM', sign: PATH.sign, planks: planks.map((kind, i) => ({ id: String(i), kind })) },
-])
+const Head = ({ id, title, text, children }: { id: string; title: string; text: string; children?: ReactNode }) => (
+  <div className="wrap head">
+    {children}
+    <h2 id={id} tabIndex={-1}>{title}</h2>
+    <p className="lead">{fill(text)}</p>
+  </div>
+)
+const Actions = () => (
+  <div className="actions">
+    <Button to="/check">Check my profile</Button>
+    <Button to="/ask" variant="ghost">Ask a question</Button>
+  </div>
+)
 
-const SHORT: Record<string, string> = { 'Saarland University': 'Saarland', 'University of Stuttgart': 'Stuttgart' }
-const byUniversity = new Map<string, string[]>()
-for (const [slug, { university }] of Object.entries(programmes)) byUniversity.set(university, [...(byUniversity.get(university) ?? []), slug])
-const towns = [...byUniversity].map(([university, slugs]) => ({
-  name: SHORT[university] ?? university,
-  count: slugs.length,
-  to: `/check?${new URLSearchParams(slugs.map((s) => ['programme', s]))}`,
-}))
-
-/** A number that counts up once, when it first comes into view. Screen readers get the final value at any time. */
-export function CountUp({ to }: { to: number }) {
-  const el = useRef<HTMLSpanElement>(null)
-  const still = useReducedMotion()
-  const [shown, setShown] = useState(to)
-  useLayoutEffect(() => {
-    if (still || typeof IntersectionObserver === 'undefined') return setShown(to)
-    setShown(0)
-    let frame = 0
-    const seen = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return
-      seen.disconnect()
-      const from = performance.now()
-      const tick = (now: number) => {
-        const part = Math.min(1, Math.max(0, now - from) / COUNT_MS)
-        setShown(Math.round(to * (1 - (1 - part) ** 3)))
-        if (part < 1) frame = requestAnimationFrame(tick)
-      }
-      frame = requestAnimationFrame(tick)
-    })
-    seen.observe(el.current!)
-    return () => {
-      seen.disconnect()
-      cancelAnimationFrame(frame)
-    }
-  }, [to, still])
-  return (
-    <>
-      <span className="sr-only">{to}</span>
-      <span ref={el} aria-hidden="true">{shown}</span>
-    </>
-  )
+/** which of the numbers stands at the middle of the screen */
+function useMiddle() {
+  const list = useRef<HTMLUListElement>(null)
+  const [at, setAt] = useState(0)
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+    const items = [...list.current!.children]
+    const watch = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && setAt(items.indexOf(e.target))), { rootMargin: '-50% 0px' })
+    items.forEach((li) => watch.observe(li))
+    return () => watch.disconnect()
+  }, [])
+  return { list, at }
 }
 
 export default function Home() {
-  const go = useNavigate()
-  const still = useReducedMotion()
-  const hero = useRef<HTMLDivElement>(null), path = useRef<HTMLDivElement>(null)
-  // One scene for the page, because building a second one takes seconds: it lives in an element of its own that moves
-  // between the first picture and the four steps, whichever the reader is at.
-  const [holder] = useState(() => Object.assign(document.createElement('div'), { className: 'home-scene' }))
-  const [at, setAt] = useState<'hero' | 'path'>('hero')
-  const [stepsInView, setStepsInView] = useState(false)
-  const [stage, setStage] = useState<Stage>('waiting')
-  const off = stage === 'off', acting = at === 'path' && !off
-  useLayoutEffect(() => {
-    const focused = holder.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null
-    ;(acting ? path : hero).current!.append(holder)
-    focused?.focus({ preventScroll: true }) // moving an element drops the focus inside it
-  }, [acting, holder])
-  useEffect(() => {
-    if (off || typeof IntersectionObserver === 'undefined') return
-    const seen = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        const inView = e.intersectionRatio >= IN_VIEW, steps = e.target === path.current // isIntersecting can mean any overlap
-        if (steps) setStepsInView(inView)
-        if (inView) setAt(steps ? 'path' : 'hero')
-      }
-    }, { threshold: IN_VIEW })
-    seen.observe(hero.current!)
-    seen.observe(path.current!)
-    return () => seen.disconnect()
-  }, [off])
+  const page = useRef<HTMLDivElement>(null)
+  const still = useReducedMotion(), tall = useMedia('(min-height: 660px)')
+  const [stage, setStage] = useState<StageState>('waiting')
+  // two sections hold still while the reader scrolls through them; on low screens and with less motion they are plain lists
+  const [holds, setHolds] = useState(ran)
+  const pinned = holds && !still && tall
+  const [city, setCity] = useState(0)
+  const [half, setHalf] = useState(0)
+  const trip = useTrip(stage)
+  const numbers = useMiddle()
+  const { now, laid } = stepAt(half)
 
-  // the four steps are acted out once, while they can be seen, until the reader chooses one or gets there by keyboard
-  const [step, setStep] = useState(0)
-  const [chosen, setChosen] = useState(false)
-  useEffect(() => {
-    if (!acting || !stepsInView || stage !== 'on' || still || chosen || step === PATH.steps.length - 1) return
-    const next = setTimeout(() => setStep(step + 1), STEP_MS)
-    return () => clearTimeout(next)
-  }, [acting, stepsInView, stage, still, chosen, step])
-
-  const openExample = useCallback(() => void go('/example'), [go])
+  const onStage = useCallback((state: StageState) => {
+    setStage(state)
+    if (state === 'waiting') return
+    // the 3D comes after the page: a reader who has already reached these sections keeps the lists they are reading
+    ran = state === 'on' && (ran || page.current!.querySelector('.cities')!.getBoundingClientRect().top >= innerHeight)
+    setHolds(ran)
+  }, [])
+  const onScroll = (name: SceneName, done: number) => {
+    if (name === 'cities') setCity(Math.min(STOPS.length - 1, Math.floor(done * STOPS.length)))
+    if (name === 'long') setHalf(halfStep(done))
+  }
   useEffect(() => {
     document.title = 'MastersGapDE'
+    // wakes a sleeping server early, for whoever goes on to Check or Ask. Nothing here waits for the answer
+    const leave = new AbortController()
+    getReady({ signal: leave.signal }).catch(() => {})
+    return () => leave.abort()
   }, [])
 
+  const scenes: Partial<Scenes> = {
+    hero: trip.scene,
+    cities: { lit: city },
+    long: { kinds: pinned ? KINDS.map((k, i) => (i < laid ? k : 'open')) : KINDS },
+    digits: { text: fill(NUMBERS.items[numbers.at].built) },
+  }
+  // at the end the marker goes back to the requirement that is not met: that is the thing to do first
+  const mark = !pinned ? -1 : now < KINDS.length ? now : GAP
+  const { collect, sentence, compare } = HOW
+
   return (
-    <div className="home">
-      {createPortal(<Scene {...(acting ? { bridges: STEP_BRIDGES[step], selected: 'path', view: 'lane' } : { bridges: EXAMPLE_BRIDGES, onPick: openExample })} onStage={setStage} />, holder)}
+    <div className={`home${stage === 'off' ? ' is-flat' : ''}${pinned ? ' is-pinned' : ''}`} ref={page}>
+      <Stage page={page} scenes={scenes} mark={mark} onStage={onStage} onScroll={onScroll} />
 
-      <section className="home-hero" aria-labelledby="screen-title">
-        <div className="home-row">
-          <h1 id="screen-title">{HERO.title}</h1>
-          <p>{fill(HERO.text)}</p>
-          <div className="home-actions">
-            <Button to="/check">Check my profile</Button>
-            <Button to="/ask" variant="ghost">Ask a question</Button>
-            <Button to="/example" variant="link">See an example report</Button>
+      <section className="band hero" data-scene="hero" aria-labelledby="screen-title">
+        <div className="wrap">
+          <div>
+            <h1 id="screen-title">{HERO.title}</h1>
+            <p className="lead">{fill(HERO.text)}</p>
+            <Actions />
+            <p className="fine">{HERO.fine}</p>
           </div>
-        </div>
-        <div className="home-hero-scene" ref={hero}>{acting && <StillPicture />}</div>
-      </section>
-
-      <section className="home-band is-filled" aria-labelledby="home-chat">
-        <Chat />
-      </section>
-
-      <section className="home-band" aria-labelledby="home-path">
-        <div className="home-row">
-          <h2 id="home-path">{PATH.title}</h2>
-          <p className="home-lead">{PATH.text}</p>
-          <div className={`home-path${off ? ' is-alone' : ''}`}>
-            {!off && <div className="home-path-scene" ref={path} />}
-            <ol onFocus={() => setChosen(true)}>
-              {PATH.steps.map((s, i) => {
-                const body = (
-                  <>
-                    <span className="home-step-n" aria-hidden="true">{i + 1}</span>
-                    <b>{s.title}</b>
-                    <span>{s.text}</span>
-                    <span className="home-strip" aria-hidden="true">{s.planks.map((kind, k) => <Plank key={k} kind={kind} />)}</span>
-                  </>
-                )
-                return (
-                  <li key={s.title}>
-                    {/* without the 3D there is nothing to choose */}
-                    {off ? <div className="home-step">{body}</div> : (
-                      <button type="button" className="home-step" aria-pressed={i === step} onClick={() => { setStep(i); setChosen(true) }}>{body}</button>
-                    )}
-                  </li>
-                )
-              })}
-            </ol>
-          </div>
-          <div className="home-actions">
-            <Button to="/check">Start my check</Button>
-          </div>
+          <Journey {...trip} flat={stage === 'off'} />
         </div>
       </section>
 
-      <section className="home-band is-filled" aria-labelledby="home-planks">
-        <div className="home-row">
-          <h2 id="home-planks">{PLANKS.title}</h2>
-          <ul className="home-key">
-            {PLANKS.items.map((p) => (
-              <li key={p.kind}>
-                <Plank kind={p.kind} />
-                <h3>{p.name}</h3>
-                <p>{p.text}</p>
-                <p className="home-example"><b>Example:</b> {p.example}</p>
-              </li>
+      <section className="band ask" data-scene="ask" aria-labelledby="home-ask">
+        <div className="wrap">
+          <Head id="home-ask" title={CHAT.title} text={CHAT.text}><div className="slot" data-slot aria-hidden="true" /></Head>
+          <Chat />
+        </div>
+      </section>
+
+      <section className="band cities" data-scene="cities" aria-labelledby="home-cities">
+        <Cities at={city} onChoose={setCity} pinned={pinned} />
+      </section>
+
+      <section className="band how-head" aria-labelledby="how">
+        <Head id="how" title={HOW.title} text={HOW.text} />
+      </section>
+      <section className="band close-up blue" data-scene="cloud" aria-labelledby="home-collect">
+        <div className="wrap">
+          <div className="slot" data-slot aria-hidden="true" />
+          <div className="copy">
+            <p className="step">{collect.step}</p>
+            <h3 id="home-collect">{collect.title}</h3>
+            <p>{collect.text.flatMap((part, i) => (i < home.tum_pages.length ? [part, <OutLink key={i} url={home.tum_pages[i]}>{collect.pages[i]}</OutLink>] : [part]))}</p>
+          </div>
+        </div>
+      </section>
+      <section className="band close-up gold is-turned" data-scene="sentence" aria-labelledby="home-sentence">
+        <div className="wrap">
+          <div className="slot" data-slot aria-hidden="true" />
+          <div className="copy">
+            <p className="step">{sentence.step}</p>
+            <h3 id="home-sentence">{sentence.title}</h3>
+            <blockquote>
+              <span className="sr-only">Quoted from the official page: </span>
+              <QuoteHighlight>{ENGLISH.quote}</QuoteHighlight>
+            </blockquote>
+            <p>{sentence.text}</p>
+            <p><OutLink url={ENGLISH.url}>{sentence.link}</OutLink></p>
+          </div>
+        </div>
+      </section>
+      <section className="band close-up green" data-scene="single" aria-labelledby="home-compare">
+        <div className="wrap">
+          <div className="slot" data-slot aria-hidden="true" />
+          <div className="copy">
+            <p className="step">{compare.step}</p>
+            <h3 id="home-compare">{compare.title}</h3>
+            <dl>{compare.rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{fill(value)}</dd></div>)}</dl>
+            <p>{fill(compare.text)}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="band night long" data-scene="long" data-night aria-labelledby="home-full">
+        <Head id="home-full" title={FULL.title} text={FULL.text} />
+        <FullCheck pinned={pinned} half={half} />
+      </section>
+
+      <section className="band numbers" data-scene="digits" aria-labelledby="tests">
+        <div className="wrap">
+          <div className="slot" data-slot aria-hidden="true" />
+          <div className="copy">
+            <h2 id="tests" tabIndex={-1}>{NUMBERS.title}</h2>
+            <p className="lead">{NUMBERS.text}</p>
+            <ul ref={numbers.list}>
+              {NUMBERS.items.map((n) => <li key={n.number}><b>{fill(n.number)}</b><p>{fill(n.text)}</p></li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="band faq" data-scene="calm" aria-labelledby="home-faq">
+        <div className="wrap">
+          <div>
+            <h2 id="home-faq">{FAQ.title}</h2>
+            <div className="slot" data-slot aria-hidden="true" />
+          </div>
+          <div>
+            {FAQ.items.map(([question, answer], i) => (
+              <details key={question} name="faq" open={i === 0}><summary>{question}</summary><p>{fill(answer)}</p></details>
             ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="home-band" aria-labelledby="home-proof">
-        <div className="home-row">
-          <h2 id="home-proof">{PROOF.title}</h2>
-          <p className="home-lead">{PROOF.text}</p>
-          <div className="home-proof">
-            <div>
-              <h3>{PROOF.quote}</h3>
-              <blockquote>
-                <span className="sr-only">Quoted from the official page: </span>
-                <QuoteHighlight>{proof.quote}</QuoteHighlight>
-              </blockquote>
-              <LinkRow links={[{ url: proof.url, text: proof.title ?? `Official page (${new URL(proof.url).hostname})` }]} />
-            </div>
-            <div>
-              <h3>{PROOF.means}</h3>
-              <dl>
-                <div><dt>{PROOF.asks}</dt><dd>{proof.label}</dd></div>
-                <div><dt>{PROOF.has[0]}</dt><dd>{PROOF.has[1]}</dd></div>
-                {/* the export script stops when the engine's result for this requirement is no longer "does not meet" */}
-                <div><dt>{PROOF.result[0]}</dt><dd><StatusChip status="does_not_meet" label={PROOF.result[1]} still /></dd></div>
-              </dl>
-            </div>
           </div>
         </div>
       </section>
 
-      <section className="home-band is-filled" aria-labelledby="home-towns">
-        <div className="home-row">
-          <h2 id="home-towns">{fill(TOWNS.title)}</h2>
-          <p className="home-lead">{TOWNS.text}</p>
-          <ul className="home-towns">
-            {towns.map((t) => (
-              <li key={t.name}>
-                <Link className="town" to={t.to}>
-                  <b>{t.name}</b>
-                  <span>{t.count} {t.count === 1 ? 'programme' : 'programmes'}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+      <section className="band closing" data-scene="close" aria-labelledby="home-close">
+        <div className="wrap">
+          <div>
+            <h2 id="home-close">{CLOSE.title}</h2>
+            <p className="lead">{CLOSE.text}</p>
+          </div>
+          <div>
+            <ol className="plan">{CLOSE.plan.map(([verb, rest]) => <li key={verb}><b>{verb}</b> {fill(rest)}</li>)}</ol>
+            <Actions />
+          </div>
         </div>
-      </section>
-
-      <section className="home-band" aria-labelledby="home-numbers">
-        <div className="home-row">
-          <h2 id="home-numbers">{NUMBERS.title}</h2>
-          <p className="home-lead">{NUMBERS.text}</p>
-          <ul className="home-numbers">
-            {NUMBERS.items.map((n) => (
-              <li key={n.value}>
-                <strong><CountUp to={NUM[n.value]} /> <small>{fill(n.of)}</small></strong>{' '}
-                <span>{fill(n.text)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="home-lead">{fill(NUMBERS.note)}</p>
-        </div>
+        <div className="slot" data-slot aria-hidden="true" />
       </section>
     </div>
   )

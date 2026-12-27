@@ -64,3 +64,17 @@ test('a lost graphics context leaves the plain page', async ({ page }) => {
   await expect(page.locator('.stage')).toHaveAttribute('data-stage', 'off')
   await expect(page.locator('.stage canvas')).toHaveCount(0)
 })
+
+test('Home: the keyboard goes through all eight requirements of the held section, and each is on the screen', async ({ page }) => {
+  await page.route('**/ready', (route) => route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ready":true,"stage":"ready"}' }))
+  await page.goto('/')
+  await expect(page.locator('.home.is-pinned')).toHaveCount(1, { timeout: 30_000 })
+  await page.locator('.rules > li a').first().focus()
+  for (let i = 1; i <= 8; i++) {
+    await page.keyboard.press('Tab')
+    const item = page.locator('.rules > li').nth(i)
+    await expect(item).toHaveClass('is-on')
+    await expect(item.getByRole('link')).toBeFocused()
+    await expect(item.getByRole('link')).toBeInViewport()
+  }
+})

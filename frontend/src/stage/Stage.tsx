@@ -4,13 +4,14 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useMedia, useReducedMotion } from '../design/motion'
 import type { Scene, SceneName, Scenes } from './layouts'
-import { passed, place, through } from './story'
+import { passed, place, settle, through } from './story'
 import type { Shot, World } from './world'
 import './stage.css'
 
 const DARK = '(prefers-color-scheme: dark)'
 /** scenes that need nothing from the page */
 const PLAIN = new Set<SceneName>(['ask', 'cloud', 'sentence', 'single', 'calm', 'close'])
+const REST_MS = 200 // the reader has stopped: the blocks finish what they were turning into, and never stay half-way behind the text
 const MOUSE = '(hover: hover) and (pointer: fine)'
 export type StageState = 'waiting' | 'on' | 'off'
 
@@ -42,7 +43,7 @@ export default function Stage({ page, scenes, mark = -1, onStage, onScroll }: St
     // a new canvas each time: one that has lost its graphics context never gets a working one again
     const canvas = document.createElement('canvas'), told = new Map<SceneName, number>()
     const leave = new AbortController(), { signal } = leave
-    let world: World | null = null, watch: ResizeObserver | undefined, frame = 0, last = 0, seenY = -1, pointer = 0
+    let world: World | null = null, watch: ResizeObserver | undefined, frame = 0, last = 0, seenY = -1, moved = 0, at = NaN, pointer = 0
     const stop = () => {
       leave.abort()
       cancelAnimationFrame(frame)
@@ -71,6 +72,7 @@ export default function Stage({ page, scenes, mark = -1, onStage, onScroll }: St
       if (!sections.length) return
       for (const { name, track } of sections) {
         const done = track && through(track, innerHeight, header)
+        if (done === undefined) told.delete(name) // no longer pinned; if it is again, the page needs to hear where it stands
         if (done === undefined || done === told.get(name)) continue
         told.set(name, done)
         onScroll?.(name, done)
@@ -82,12 +84,15 @@ export default function Stage({ page, scenes, mark = -1, onStage, onScroll }: St
         p: s.track ? through(s.track, innerHeight, header) : passed(s.box, innerHeight),
         mark,
       })
-      const { a, b, t } = place(sections.map((s) => s.box), innerHeight)
       const dt = Math.min(0.1, Math.max(0.004, (now - last) / 1000)), y = scrollY // the first frame may be dated before the event that asked for it
+      if (y !== seenY) moved = now
+      const rests = now - moved > REST_MS, spot = place(sections.map((s) => s.box), innerHeight), goal = rests ? Math.round(spot) : spot
+      at = still ? goal : settle(at, goal, dt)
+      const a = Math.floor(at), b = Math.ceil(at), t = a === b ? 1 : at - a
       last = now
       try {
         const busy = world.frame(now / 1000, dt, { a: shot(sections[a]), b: shot(sections[b]), t, pointer })
-        if (busy || y !== seenY) frame ||= requestAnimationFrame(draw)
+        if (busy || !rests || at !== goal) frame ||= requestAnimationFrame(draw)
       } catch (error) {
         off(error)
       }

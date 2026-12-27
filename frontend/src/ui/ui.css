@@ -65,7 +65,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.plank { flex: none; width: var(--plank-w); height: auto; }
 
 /* a result: icon, word and colour, never colour alone */
 .st { display: inline-flex; align-items: center; gap: var(--space-8); font-size: var(--fs-16); font-weight: 650; line-height: 1.35; }

@@ -10,7 +10,8 @@ condition of the model provider.
 
 ## No accounts, no cookies
 
-There is no sign-up. The app sets no cookies and loads no analytics. The check form, its last result and the Ask
+There is no sign-up. The app sets no cookies and loads no analytics. Opening the home page asks the server once
+whether it is awake, so that it can start before you need it; that request holds nothing you typed. The check form, its last result and the Ask
 conversation (your questions and the answers) are kept in your browser's tab storage so a reload does not lose them.
 They are deleted when you close the tab. The form is sent only with a check you ask for, and a question only when
 you ask it. On the Ask screen you can tick "Use the details I checked": the details of your last check then go with
