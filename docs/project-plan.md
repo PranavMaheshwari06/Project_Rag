@@ -1,6 +1,6 @@
 # Project plan: Germany admissions and eligibility assistant
 
-Status: living document. Last updated 2026-11-30. Phases 1–8 are complete and merged (built in the order 1, 2, 3, 4, 6, 5, 7, 8), and Phase 8.5 (stabilization before the UI) is done.
+Status: living document. Last updated 2026-12-27. Phases 1–8.5 are complete and merged. Phase 9 (product UI) is built except the tracker. Phase 10 (deploy) is prepared, with visitor limits and a container image, but nothing is deployed yet.
 
 **Build order:** 1 → 2 → 3 → 4 → **6 → 5** → 7 → 8 → 8.5 → 9 → 10 → 11 → 12 → 13. Phase 6 (eligibility engine) runs before Phase 5 (retrieval upgrades) because the engine is the product and needs only the verified records (decided 2026-10-13).
 
@@ -18,7 +18,7 @@ A student enters a profile. For a shortlist of German programmes the system show
 - what to fix;
 - the visa and financial-proof rules and the scholarships that apply.
 
-The student can also chat freely. Every claim links to an official page and shows its crawl date. When a source does not cover a question, the system says so.
+The student can also chat freely. Answers link to the official pages they cite. When a source does not cover a question, the system says so.
 
 ### Architecture (end state)
 
@@ -94,8 +94,8 @@ Visa rules are national but connect to the university at specific points. Each s
 
 ### 2.4 Profiles: no accounts, privacy by design
 - The profile form covers nationality, degree, grade and scale, field, credits, language tests, GRE, work experience, budget and intake.
-- A "paste your CV or profile" box fills the form via structured output. The user confirms or edits before anything is checked.
-- The profile lives only in the browser (localStorage) and is sent with each request. The server is stateless: no auth, no database of personal data, no profile fields in logs. Profiles can be exported and imported as JSON.
+- Filling the form from a pasted CV is built and measured in the backend, but it is not in the UI: it was dropped on 2026-12-04, when the launch was planned without a model key. A model on the user's own machine is being tested for it, so a CV would not have to leave that machine.
+- The profile lives only in the browser tab (session storage) and is sent when a check runs, or with a question if the user ticks that box. The server is stateless: no auth, no database of personal data, no profile fields in logs.
 
 ### 2.5 "Show the whole process" view
 Each request streams its steps (SSE) into a process panel with a "simple / show the work" toggle:
@@ -105,7 +105,7 @@ Each request streams its steps (SSE) into a process panel with a "simple / show 
 3. **Rules checked**: per criterion, your value → required value → verdict → citation.
 4. **Explanation**: written answer pointing back to the rows above.
 
-The form skips step 1; a pasted profile runs extraction first; a chat question goes through the agent's tool calls, each shown as a step.
+The form skips step 1; a chat question goes through the agent's tool calls, each shown as a step.
 
 ### 2.6 User-typed text
 Three kinds of user text, never mixed:
@@ -117,25 +117,26 @@ Three kinds of user text, never mixed:
 ## 3. LLM provider and deployment
 
 ### 3.1 LLM
-The project uses the **Gemini free tier** (Google AI Studio key, no billing) through Gemini's OpenAI-compatible endpoint. `generation/llm_client.py` is the only module that touches the SDK, so the provider stays swappable. The endpoint (`models.llm_base_url`), model (`models.llm_model`) and the `GEMINI_API_KEY` variable were wired in Phase 3; with no key the app uses the extractive fallback.
+Development uses the **Gemini free tier** (Google AI Studio key, no billing); the public launch uses a **paid key with a hard spending cap**, because the provider allows only its paid tier for apps offered in the EEA, Switzerland and the UK. Both go through Gemini's OpenAI-compatible endpoint. `generation/llm_client.py` is the only module that touches the SDK, so the provider stays swappable. The endpoint (`models.llm_base_url`), model (`models.llm_model`) and the `GEMINI_API_KEY` variable were wired in Phase 3; with no key the app uses the extractive fallback.
 
 - The key goes in `.env` as `GEMINI_API_KEY`. It is never committed or pasted into chat.
 - Free-tier rate limits and model names change; re-check them at build and deploy time rather than hard-coding assumptions. Measured in October 2026: about 20 requests per day **per model**, about 1 minute per extraction call, and occasional 503 overloads. A fallback list (`models.llm_fallback_models`) moves to the next model on a 429. The deployed chat therefore needs response caching and the fallback list (Phase 8).
 - Free-tier prompts may be used by the provider to improve its products. Public university pages are fine. **Do not send real personal profiles through it during development**, and say so in the privacy notice for the hosted demo.
-- Cost control is request-based: a per-IP daily cap and a global daily request cap. When the cap is hit, the UI shows "demo quota reached".
-- A small model handles extraction, routing and most answers; a stronger one is used only for hard multi-hop questions and the offline judge. Answers are cached.
-- Extraction and the judge run once locally and results are committed as JSON. Deploys never re-run them.
+- Cost control is request-based: 3 written answers a day and 1 a minute per visitor, 16 provider calls a day per visitor, and 100 a day for everyone. Above a limit the visitor still gets the official passages, quoted and cited (`GET /quota` says what is left).
+- One model writes the answers, with a low thinking level because the questions need reading, not long reasoning. Answers are cached. No model grades another model: evaluation uses reviewed facts and plain code.
+- Extraction runs once locally and its results are committed as JSON. Deploys never re-run it.
+- A small open-weight model on a local machine is being compared with Gemini as an offline option. It is not planned for the public site.
 
-### 3.2 Hosting (free)
+### 3.2 Hosting (decided 2026-12-09)
 
 | Part | Option | Notes |
 |---|---|---|
 | Frontend | Cloudflare Pages | Static hosting with a free subdomain. |
-| Backend + models | Hugging Face Space (Docker, free CPU tier) | Sleeps when idle, so the first request is slow; the README says so. |
+| Backend + models | Google Cloud Run (container, scales to zero) | Sleeps when idle, so the first request is slow; the UI shows a start-up screen. A paid Hugging Face Space is the fallback. |
 | Vector store | In-process NumPy (or Qdrant local mode) | A few thousand chunks fit in memory. |
-| LLM | Gemini free tier | See 3.1. |
+| LLM | Gemini, paid key with a cap | See 3.1. |
 
-The reranker size is an evaluation decision: bge-reranker-base is measured against a smaller cross-encoder, partly for cold-start time. CORS is currently hard-coded to `localhost:5173` and must become configurable before deployment.
+The reranker size is an evaluation decision: bge-reranker-base is measured against a smaller cross-encoder, partly for cold-start time. Allowed browser origins are set with `CORS_ORIGINS`; a wildcard is refused.
 
 ### 3.3 After launch
 The app runs on the hosts and does not need a laptop. Updates are automated with one deliberate human step:
@@ -152,7 +153,7 @@ Engineering due diligence, not legal advice; have a lawyer review it before any 
 
 - **Data minimisation:** profiles stay in the browser; the server is stateless.
 - **IP addresses are personal data under GDPR.** Rate limiting keeps hashed IPs in memory only (24 h or less), never on disk. Logs carry a request id, latency and usage, not IPs or profile fields.
-- **No tracking cookies or analytics.** localStorage holds only what the user entered. A plain-language privacy notice page is included.
+- **No tracking cookies or analytics.** The browser tab holds what the user entered and forgets it when it closes. A plain-language privacy notice page is included.
 - **Third-party processors are disclosed:** request content is sent to the LLM provider; the hosting region is stated.
 - **Feedback storage** is opt-in, contains no profile, can be deleted on request, and has a retention limit.
 - **EU AI Act:** AI systems that determine access or admission to education are high-risk. This tool is a self-service information aid and makes no decision for any institution; the UI and README say so. Transparency duties are met: clearly labelled as AI, answers cite sources, and every report carries a "not official advice; confirm with the university or embassy" note.
@@ -180,7 +181,7 @@ Engineering due diligence, not legal advice; have a lawyer review it before any 
 
 **Demo reliability:** the frontend pings `/health` on load and shows an honest wake-up status. 2–3 precomputed demo profiles ship as static JSON so a full report renders even when the backend is asleep or the quota is hit.
 
-**UI:** Tailwind + shadcn/ui replace the plain CSS. Wireframes come before the UI phase; the process panel is the centrepiece; basic accessibility checks are kept.
+**UI:** plain CSS with design tokens and self-hosted fonts, no component library. A 3D stage (three.js) is decoration only: the page is complete without it. Accessibility checks run in CI.
 
 ## 6. Target structure
 
@@ -197,18 +198,18 @@ extraction/             LLM -> ProgramRequirements (pydantic, every field cited)
 eligibility/            profile schema, rules engine, grade conversion, funds check
                         (pure Python, fully unit-tested) (6)
 retrieval/              hybrid core kept (dense + BM25 + RRF + rerank); add metadata filters,
-                        query rewrite, parent-child (5)
+                        chunk headers, page cap (5, 9)
 agent/                  hand-rolled tool-use loop, step budget, refusal (7)
 generation/             LLM client (OpenAI-compatible, Gemini base_url) (3), structured answers,
                         citations, guardrails (8)
 evaluation/             retrieval gold set + validator, extraction accuracy, refusal/coverage probes (4),
-                        eligibility verdict accuracy on synthetic profiles (6), judge-based
-                        faithfulness, cost/latency (8)
+                        eligibility verdict accuracy on synthetic profiles (6), answer
+                        usefulness on reviewed facts, cost/latency (8, 9)
 api/                    SSE streaming, rate limit + request cap, cache, tracing, usage per request (8)
-frontend/               profile form + paste-to-fill, eligibility report, process panel, chat with
-                        sources, coverage page, evaluation dashboard (9)
+frontend/               home, profile form, eligibility report, chat with sources and process
+                        panel, example report, privacy page (9)
 ops/                    Dockerfile, docker-compose (local), GitHub Actions (lint, tests, build, eval
-                        gate) (8), deploy to HF Spaces + Cloudflare Pages, weekly re-crawl (10)
+                        gate) (8), deploy to Cloud Run + Cloudflare Pages, weekly re-crawl (10)
 mcp_server/             MCP server exposing the agent's tools (search_sources, get_requirements,
                         check_eligibility, convert_grade, find_scholarships) (11, after deploy)
 data/extracted/         LLM drafts, one per programme (3)
@@ -233,8 +234,8 @@ Each phase ends runnable and measured. A phase starts only when the previous one
 | 7 | Small agent | Tool-use loop over the existing functions (search, get_requirements, check_eligibility, convert_grade; find_scholarships optional) with a step budget; compared with one-shot RAG on multi-hop questions | Agent beats one-shot RAG on the multi-hop eval subset. Progress 2026-11-13: tool loop with a six-call budget, four read-only tools and cited answers merged; `make compare-agent` scores both on the 28 human-reviewed multi-hop items (cited-document recall, paired bootstrap). Done 2026-11-20: real run on 28 pairs (second run, after the loop fix), doc_recall agent 0.786 vs one-shot 0.125, difference +0.661 [+0.482, +0.821]; most of the gap is one-shot refusals (22/28, made by the model rather than the score gate, mostly because the retrieval missed a page), see the README |
 | 8 | Production layer | SSE streaming of the process; answer contract (uncited output refused, one bounded repair); injection guardrails; response cache; rate and request caps including a global daily LLM-call cap; tracing as structured logs (no vendor); model fallback that recovers after a quota reset; chat mode `auto` (one-shot first, the agent only when one-shot refuses); user-source path; feedback queue; privacy notice; Docker; CI eval gate | Docker run verified; injection attempts handled; CI gate green. Done 2026-11-25 (#53-#65): `make docker-smoke` 7/7; live injection probe 0/10 obeyed; `auto` default: 0 of 80 answerable refused as the script counts (12 of the 14 recovered replies give the fact), probes 13 refused plus d25 answered without a chance estimate |
 | 8.5 | Stabilization | Test-isolation fix; coverage pointer for out-of-scope questions; Docker and live-key check on main; paste-to-fill span fix; three data gaps closed; security and FastAPI review of the backend with fixes; load test; README rewrite | Done 2026-11-30 (#66-#70): full suite 913 passed; probes 9/9 pointers; gate 40 checks incl. `auto` and coverage blocks; eligibility 40/40; load test 5 clients 0 errors, 25 clients no crash (CPU queue recorded) |
-| 9 | Product UI | On the maintainer's templates and design system (not a throwaway plain UI): profile form (paste-to-fill and CV PDF upload dropped 2026-12-04: they need an LLM, and the launch is keyless; they return with a paid key, then with the PDF text extracted in the browser), eligibility report, live process panel (SSE steps), chat with citations, coverage page, dashboard. A local-first tracker (shortlist, saved reports, saved answers in the browser, export/import) with a next-step planner (deterministic: steps from the report's gaps, the cited deadlines and the stage pages; a date only when a source publishes one) and an `.ics` export of the deadlines, with a typed schema that Phase 12 can sync unchanged. Demo profiles as static JSON. Wireframes approved before code; needs the product name | Wireframes approved; every screen works against the real API; the tracker survives a reload and round-trips through export/import |
-| 10 | Deploy and showcase | HF Space and Cloudflare Pages, weekly re-crawl, launch keyless (the check needs no LLM, chat uses the extractive fallback, `/profile/parse` answers 503; the provider's terms allow only its paid tier for an app offered in the EEA, Switzerland and the UK, so a paid key is optional and later), model warm-up with `/ready` gated on it, hosted data delivery, Cloudflare security check (client-IP header only behind the edge), load test against the live URL | Public URL serves a cited answer and an eligibility report; load test re-run live |
+| 9 | Product UI | On the maintainer's templates and design system (not a throwaway plain UI): profile form (paste-to-fill and CV PDF upload dropped 2026-12-04, when the launch was planned without a model key), eligibility report, live process panel (SSE steps), chat with citations, coverage page, dashboard. A local-first tracker (shortlist, saved reports, saved answers in the browser, export/import) with a next-step planner (deterministic: steps from the report's gaps, the cited deadlines and the stage pages; a date only when a source publishes one) and an `.ics` export of the deadlines, with a typed schema that Phase 12 can sync unchanged. Demo profiles as static JSON. Wireframes approved before code; needs the product name | Wireframes approved; every screen works against the real API; the tracker survives a reload and round-trips through export/import. Progress 2026-12-27: home, check, report, example, ask and privacy work against the real API; the tracker, coverage page and dashboard are not built, and evaluation numbers are on the home page and in the README |
+| 10 | Deploy and showcase | Cloud Run and Cloudflare Pages, weekly re-crawl, a paid key with a spending cap and strict visitor limits (above them, quoted passages instead of an error), a blind test set run once after all tuning, model warm-up with `/ready` gated on it, hosted data delivery, Cloudflare security check (client-IP header only behind the edge), load test against the live URL | Public URL serves a cited answer and an eligibility report; load test re-run live; the README leads with the blind result. Progress 2026-12-27: limits, `/quota`, the image and security scans merged; not deployed |
 | 11 | MCP server (after deploy) | MCP server exposing the agent's tools | Same tools usable from an MCP client |
 | 12 | Accounts and tracker sync | Spec and threat model first. Managed auth (EU region, email magic link), Postgres with row-level security, the tracker synced from the Phase 9 schema, deadline reminder emails, "paste an email" status updates (paid tier, every extracted field quoted from the pasted text, confirmed by the student before it changes anything); reading the student's inbox is out of scope (privacy, restricted-scope review, a missed email means a missed deadline); GDPR export and delete, retention, privacy notice rewrite, data-processing agreements. The rules engine stays stateless | Threat model reviewed; a user's data is reachable only by that user (tested); export and delete work |
 | 13 | UI polish (after deploy) | Animation and UX pass | Polished UI deployed; no regression in the eval gate |
@@ -261,17 +262,15 @@ Items from the October review that still apply and are folded into the phases ab
 - `make test` and CI are green.
 - `make crawl ingest index eval` produces non-PENDING numbers that the dashboard renders.
 - Extraction accuracy and eligibility-verdict accuracy are reported against the verified gold data.
-- The deployed URL serves a streamed, cited answer and an eligibility report for a pasted profile.
+- The deployed URL serves a streamed, cited answer and an eligibility report for a typed profile.
 - After deploy (Phase 11): the MCP server works from an MCP client.
 
 ## 11. Open items
-- Product name: to be chosen before Phase 9 (N1, being decided).
 - Long tail of further German universities (LMU, Bonn, Tübingen, Mannheim first): after deploy.
 - Content-hash noise: some pages change their raw hash without a text change; hash the cleaned text before the Phase 10 re-crawl relies on it.
 - A cross-check file records no link to the draft it checked; it must be re-run after every re-extraction.
-- Privacy provider choice (before Phase 10): the hosted demo either runs on paid-tier terms or leaves `/profile/parse` off, because the free tier may use prompts.
-- Hosted data delivery (Phase 10): the corpus and indexes are gitignored, so the hosted Space needs a decided way to receive `data/processed` and `data/index`.
+- Hosted data: the corpus and indexes are gitignored, so they travel inside the container image, which is built locally.
 - Cloudflare security check (headers, WAF and rate rules, TLS, origin lockdown) after the full platform is deployed in Phase 10.
 - LLM concurrency cap (Phase 10, sized by the live load test): all sync routes share one worker thread pool, and an LLM or streamed request can hold a thread up to `request_deadline_s` (120 s). A stalled provider could then queue every other route. Add a bounded number of LLM slots that answers 503 with `Retry-After` when full, and test it under the load test. Found in the Phase 9 API security pass.
 - Origin lockdown before setting `CLIENT_IP_HEADER` (Phase 10): the header is trusted only if the API is reachable through the edge alone; otherwise a client can choose its own rate-limit key. Since the Phase 9 security pass, a value that is not an address falls back to the socket address.
-- Dependency advisories deferred to Phase 10 (2026-11-30): transformers 5, sentence-transformers 5, Pillow 13 and soupsieve 4 are major upgrades on model-loading, image and HTML paths the server does not expose to users; upgrade with a benchmark re-run, pin the base image by digest.
+- Dependency advisories: Pillow 13 and soupsieve 4 are in and the base image is pinned by digest (2026-12-14). transformers 5 and sentence-transformers 5 wait until after launch, with a benchmark re-run; the ignored advisories are listed with reasons in the CI workflow.
