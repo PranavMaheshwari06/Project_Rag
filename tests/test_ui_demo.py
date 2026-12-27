@@ -30,15 +30,16 @@ def test_demo_keeps_the_acceptance_case_for_tum():
     assert tum["finance"]["headline"] == "needs_information_or_review"
     got = {c["rule_id"]: (c["verdict"], c["reason"]) for c in tum["criteria"] if c["verdict"] != "not_applicable"}
     meets, by_student, by_university = ("meets", None), ("unknown", "missing_fact"), ("unknown", "university_review")
-    assert got == {"gre_or_gate": meets, "vpd": meets, "deadline_winter": meets, "aps": ("does_not_meet", None),
-                   "english": by_student, "blocked_account_first_year": by_student,
+    assert got == {"gre_or_gate": meets, "vpd": meets, "deadline_winter": meets, "english": meets,
+                   "aps": ("does_not_meet", None), "blocked_account_first_year": by_student,
                    "degree": by_university, "aptitude_assessment": by_university}
 
 
-def test_every_demo_programme_has_a_name():
+def test_every_demo_programme_has_a_name_and_its_official_page():
     names = json.loads(render()["programmes.json"])
     assert set(REQUEST["targets"]) <= names.keys()
-    assert all(n["university"] and n["programme"] for n in names.values())
+    assert all(n["university"] and n["programme"] and n["url"].startswith("https://") for n in names.values())
+    assert len({n["url"] for n in names.values()}) == len(names)
 
 
 def test_the_home_page_example_is_the_missing_certificate_with_its_page():

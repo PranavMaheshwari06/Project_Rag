@@ -1,0 +1,284 @@
+{
+  "as_of": "2026-12-01",
+  "pages": 76,
+  "trips": [
+    {
+      "city": "Berlin",
+      "slug": "tu-berlin-m-sc-computer-science",
+      "missing": "suitability_form",
+      "url": "https://www.tu.berlin/en/eecs/academics-teaching/organizing-your-studies/during-your-studies/msc-computer-science-informatik/msc-cs-in-application-admission",
+      "early_deadline": null,
+      "rules": [
+        {
+          "verdict": "unknown",
+          "reason": "university_review"
+        },
+        {
+          "verdict": "unknown",
+          "reason": "missing_fact"
+        },
+        {
+          "verdict": "unknown",
+          "reason": "missing_fact"
+        },
+        {
+          "verdict": "unknown",
+          "reason": "missing_fact"
+        },
+        {
+          "verdict": "unknown",
+          "reason": "missing_fact"
+        },
+        {
+          "verdict": "unknown",
+          "reason": "missing_fact"
+        },
+        {
+          "verdict": "unknown",
+          "reason": "missing_fact"
+        },
+        {
+          "verdict": "unknown",
+          "reason": "university_review"
+        },
+        {
+          "verdict": "meets",
+          "reason": null
+        },
+        {
+          "verdict": "meets",
+          "reason": null
+        },
+        {
+          "verdict": "does_not_meet",
+          "reason": null
+        },
+        {
+          "verdict": "unknown",
+          "reason": "missing_fact"
+        }
+      ]
+    },
+    {
+      "city": "Dresden",
+      "slug": "tu-dresden-m-sc-computer-science",
+      "missing": "aps",
+      "url": "https://tu-dresden.de/studium/vor-dem-studium/internationales/faq?set_language=en",
+      "early_deadline": null,
+      "rules": [
+        {
+          "verdict": "unknown",
+          "reason": "university_review"
+        },
+        {
+          "verdict": "meets",
+          "reason": null
+        },
+        {
+          "verdict": "unknown",
+          "reason": "university_review"
+        },
+        {
+          "verdict": "does_not_meet",
+          "reason": null
+        },
+        {
+          "verdict": "meets",
+          "reason": null
+        },
+        {
+          "verdict": "unknown",
+          "reason": "missing_fact"
+        }
+      ]
+    },
+    {
+      "city": "Saarbrücken",
+      "slug": "saarland-university-m-sc-data-science-and-artificial-intelligence",
+      "missing": "aps",
+      "url": "https://saarland-informatics-campus.de/en/studium-studies/master-english/application-guide/",
+      "early_deadline": {
+        "missed": "2026-11-15",
+        "open": "2027-05-15"
+      },
+      "rules": [
+        {
+          "verdict": "unknown",
+          "reason": "university_review"
+        },
+        {
+          "verdict": "unknown",
+          "reason": "missing_fact"
+        },
+        {
+          "verdict": "unknown",
+          "reason": "university_review"
+        },
+        {
+          "verdict": "unknown",
+          "reason": "university_review"
+        },
+        {
+          "verdict": "unknown",
+          "reason": "missing_fact"
+        },
+        {
+          "verdict": "meets",
+          "reason": null
+        },
+        {
+          "verdict": "unknown",
+          "reason": "university_review"
+        },
+        {
+          "verdict": "meets",
+          "reason": null
+        },
+        {
+          "verdict": "unknown",
+          "reason": "university_review"
+        },
+        {
+          "verdict": "does_not_meet",
+          "reason": null
+        },
+        {
+          "verdict": "meets",
+          "reason": null
+        },
+        {
+          "verdict": "does_not_meet",
+          "reason": "window_closed"
+        },
+        {
+          "verdict": "unknown",
+          "reason": "missing_fact"
+        }
+      ]
+    },
+    {
+      "city": "Munich",
+      "slug": "tum-m-sc-informatics",
+      "missing": "aps",
+      "url": "https://www.cit.tum.de/en/cit/studies/degree-programs/master-informatics/",
+      "early_deadline": null,
+      "rules": [
+        {
+          "verdict": "unknown",
+          "reason": "university_review"
+        },
+        {
+          "verdict": "meets",
+          "reason": null
+        },
+        {
+          "verdict": "meets",
+          "reason": null
+        },
+        {
+          "verdict": "unknown",
+          "reason": "university_review"
+        },
+        {
+          "verdict": "does_not_meet",
+          "reason": null
+        },
+        {
+          "verdict": "meets",
+          "reason": null
+        },
+        {
+          "verdict": "meets",
+          "reason": null
+        },
+        {
+          "verdict": "unknown",
+          "reason": "missing_fact"
+        }
+      ]
+    }
+  ],
+  "tum_pages": [
+    "https://www.tum.de/en/studies/degree-programs/detail/informatics-master-of-science-msc",
+    "https://www.cit.tum.de/en/cit/studies/degree-programs/master-informatics/",
+    "https://www.tum.de/en/studies/application/application-info-portal/admission-requirements/language-certificates"
+  ],
+  "ielts": {
+    "asked": "6.5",
+    "has": "7.0",
+    "margin": "0.5"
+  },
+  "requirements": [
+    {
+      "id": "degree",
+      "verdict": "unknown",
+      "reason": "university_review",
+      "margin": null,
+      "quote": "Students with a Bachelor’s degree in Informatics / Computer Science which is equivalent to the B.Sc. Informatics taught at TUM are eligible to apply.",
+      "url": "https://www.cit.tum.de/en/cit/studies/degree-programs/master-informatics/"
+    },
+    {
+      "id": "gre_or_gate",
+      "verdict": "meets",
+      "reason": null,
+      "margin": null,
+      "quote": "Alternatively, students can submit a scorecard of the Indian GATE test (Computer Science; for M.Sc. CSE the Mechanical Engineering Test will also be accepted). The minimal qualifying score of the respective year is necessary.",
+      "url": "https://www.cit.tum.de/en/cit/studies/degree-programs/master-informatics/"
+    },
+    {
+      "id": "english",
+      "verdict": "meets",
+      "reason": null,
+      "margin": "0.5",
+      "quote": "IELTS Academic with a minimum overall band score of 6.5.",
+      "url": "https://www.tum.de/en/studies/application/application-info-portal/admission-requirements/language-certificates"
+    },
+    {
+      "id": "aptitude_assessment",
+      "verdict": "unknown",
+      "reason": "university_review",
+      "margin": null,
+      "quote": "Depending on the amount of points accumulated, applicants are either immediately admitted, rejected, or invited to an admissions interview.",
+      "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-master-of-science-msc"
+    },
+    {
+      "id": "aps",
+      "verdict": "does_not_meet",
+      "reason": null,
+      "margin": null,
+      "quote": "Applicants with an undergraduate degree from China, India and Vietnam have to submit a certificate from the German Evaluation Center (APS).",
+      "url": "https://www.cit.tum.de/en/cit/studies/degree-programs/master-informatics/"
+    },
+    {
+      "id": "vpd",
+      "verdict": "meets",
+      "reason": null,
+      "margin": null,
+      "quote": "Applicants who did not obtain their qualification for postgraduate studies (usually a bachelor's degree) in Germany must apply for a preliminary documentation (VPD) from uni-assist, additionally to the TUM application.",
+      "url": "https://www.cit.tum.de/en/cit/studies/degree-programs/master-informatics/"
+    },
+    {
+      "id": "deadline_winter",
+      "verdict": "meets",
+      "reason": null,
+      "margin": "181",
+      "quote": "Application period for the winter semester: 01.02. – 31.05.",
+      "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-master-of-science-msc"
+    },
+    {
+      "id": "blocked_account_first_year",
+      "verdict": "unknown",
+      "reason": "missing_fact",
+      "margin": null,
+      "quote": "Blocked bank account (“Sperrkonto”) in Germany with sufficient funds to cover the first year of studies, currently amounting to 11,904.—EUR and with a blocking confirmation stating that no more than 992.—EUR per month can be withdrawn.",
+      "url": "https://india.diplo.de/in-en/service/2756350-2756350"
+    }
+  ],
+  "said": {
+    "https://aps-india.de/": "The APS processing fee is non-refundable once paid, regardless of the outcome of the verification procedure.",
+    "https://aps-india.de/faqs/": "The APS processing fee is non-refundable once paid, regardless of the outcome of the verification procedure.",
+    "https://aps-india.de/wp-content/uploads/2026/06/Leaflet_BA_Graduates_English_dMAT_June2026.pdf": "The verification fee amounts to 18,000/- INR. The APS processing fee is non-refundable once paid, regardless of the outcome of the verification procedure.",
+    "https://sc.informatik.rwth-aachen.de/en/studium/master/master-data-science/application-for-admission/": "For an IELTS test, note that it must be the academic IELTS test, not the general IELTS test.",
+    "https://www.auswaertiges-amt.de/en/sperrkonto-388600": "If your visa application was rejected, the rejection notice is sufficient to lift the blocking notice."
+  }
+}

@@ -282,7 +282,7 @@ describe('Check: submitting', () => {
     })
     expect(within(results).getByRole('region', { name: 'M.Sc. Informatics' })).toBeTruthy()
     expect(within(results).getByText('Needs information or review')).toBeTruthy()
-    expect(within(results).getByText('3 of 8 requirements met.', { exact: false })).toBeTruthy()
+    expect(within(results).getByText('4 of 8 requirements met.', { exact: false })).toBeTruthy()
     expect(within(results).getByText(/made-up is not covered yet/)).toBeTruthy()
     expect(document.activeElement).toBe(within(results).getByRole('heading', { name: 'Your result' }))
   })
@@ -386,9 +386,9 @@ describe('Check: submitting', () => {
     await show(`/check?programme=${TUM}`)
     fireEvent.click(checkButton())
     await screen.findByRole('region', { name: 'Your result' })
-    fireEvent.click(screen.getAllByRole('button', { name: 'Go to field' })[0]) // English, the first one not met
+    fireEvent.click(screen.getAllByRole('button', { name: 'Go to field' })[0]) // the money for the visa, the only open answer at TUM
     await act(async () => {})
-    expect(document.activeElement?.closest('fieldset')?.id).toBe('f-english_test')
+    expect(document.activeElement?.closest('fieldset')?.id).toBe('f-funds')
   })
 
   it('a reload keeps the result in this tab while the details are the same, without moving focus to it', async () => {
