@@ -18,9 +18,9 @@ export interface Scenes {
   cities: { lit: number }
   cloud: object
   sentence: object
-  single: { dark: boolean }
+  single: object
   long: { kinds: readonly Plank[] }
-  digits: { text: string; dark: boolean }
+  digits: { text: string }
   calm: object
   close: object
   /** at: the real start-up step that runs now, 4 = ready */
@@ -183,7 +183,7 @@ export function spans(kinds: readonly Plank[], big: boolean) {
 }
 
 type Fill = (put: Put, float: (i: number, phase: number) => void) => void
-type Layout<S> = (state: S, big: boolean) => [View, Fill]
+type Layout<S> = (state: S, big: boolean, dark: boolean) => [View, Fill]
 const LAYOUTS: { [N in SceneName]: Layout<Scenes[N]> } = {
   // the way to one city: every requirement of its programme is one plank, the met ones first, then the gap
   hero: ({ city, kinds, shown }, big) => [{ yaw: [0.34, 0.22], elev: 0.3, cy: 0.72, w: big ? 13 : 11, h: big ? 5.9 : 5.6, fx: 0.95 }, (put) => {
@@ -226,7 +226,7 @@ const LAYOUTS: { [N in SceneName]: Layout<Scenes[N]> } = {
       i = sheet(put, i, ((k % 7) - 3) * 0.95, (k < 7 ? 1 : -0.8) + 0.4 * hash(k), -3.4 - hash(k + 2), 0, 0.95, { rows: 5, k, tilt: (hash(k + 4) - 0.5) * 0.8, head: [NAVY, BLUE][k % 2] })
   }],
   // two towers, one step for every half point of IELTS: 6.5 is 13 steps, 7.0 is 14. The step above the line is the difference
-  single: ({ dark }) => [{ yaw: [0.34, 0.16], elev: 0.17, cy: 0.22, w: 8.4, h: 4.9 }, (put) => {
+  single: (_, _big, dark) => [{ yaw: [0.34, 0.16], elev: 0.17, cy: 0.22, w: 8.4, h: 4.9 }, (put) => {
     const H = STEP, line = dark ? W : NAVY
     let i = 0
     for (const [x, steps] of [[-1.05, 13], [1.05, 14]])
@@ -247,7 +247,7 @@ const LAYOUTS: { [N in SceneName]: Layout<Scenes[N]> } = {
     building(put, i, CITIES[CITIES.length - 1].blocks, (kinds.length / 2) * PITCH + 2.1, FLOOR + 1.83, -0.1, 1.55, true)
   }],
 
-  digits: ({ text, dark }) => [{ yaw: [-0.32, 0.12], elev: 0.2, cy: -0.1, w: text.length * 1.32 + 0.3, h: 3.4, floor: -1.2 }, (put) => {
+  digits: ({ text }, _big, dark) => [{ yaw: [-0.32, 0.12], elev: 0.2, cy: -0.1, w: text.length * 1.32 + 0.3, h: 3.4, floor: -1.2 }, (put) => {
     const u = 0.22, n = text.length
     let i = 0
     ;[...text].forEach((letter, k) => {
@@ -310,7 +310,8 @@ const STEP = 0.2
 
 /** one section of the page as the stage sees it: its name and what it shows now */
 export type Scene = { [N in SceneName]: { name: N; state: Scenes[N] } }[SceneName]
-export const layout = ({ name, state }: Scene, big: boolean) => (LAYOUTS[name] as Layout<unknown>)(state, big)
+/** dark: the section stands on a dark ground, so what is navy by day is white */
+export const layout = ({ name, state }: Scene, big: boolean, dark = false) => (LAYOUTS[name] as Layout<unknown>)(state, big, dark)
 
 /* ---------- the student ---------- */
 export type Pose = 'stand' | 'look' | 'hop' | 'cheer' | 'wave' | 'sit' | 'sleep'

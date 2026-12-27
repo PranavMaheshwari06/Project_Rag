@@ -172,10 +172,10 @@ export function createWorld(canvas: HTMLCanvasElement, { still }: { still: boole
 
   /* ---------- the blocks ---------- */
   const cache = new Map<string, Built>()
-  function built(s: Scene): Built {
-    const key = s.name + JSON.stringify(s.state), kept = cache.get(key)
+  function built({ scene: s, dark }: Shot): Built {
+    const key = s.name + dark + JSON.stringify(s.state), kept = cache.get(key)
     if (kept) return kept
-    const [view, fillIn] = layout(s, big)
+    const [view, fillIn] = layout(s, big, dark)
     const L: Built = { view: { floor: FLOOR, ...view }, P: new Float32Array(N * 3), Q: new Float32Array(N * 4), S: new Float32Array(N * 3), C: new Float32Array(N * 3), floats: new Map() }
     for (let i = 0; i < N; i++) { // blocks a layout does not use shrink away around it
       const a = hash(i) * 2 * PI, r = 3 + hash(i + 9) * 2
@@ -220,7 +220,7 @@ export function createWorld(canvas: HTMLCanvasElement, { still }: { still: boole
   let look = 0
 
   function frame(now: number, dt: number, { a, b, t, pointer }: Frame) {
-    const A = built(a.scene), B = built(b.scene), T = still ? +(t > 0.5) : t, e = ease(T)
+    const A = built(a), B = built(b), T = still ? +(t > 0.5) : t, e = ease(T)
     const from = aim(A, a), to = aim(B, b)
     cam ??= { ...from }
     for (const k of Object.keys(from) as (keyof Aim)[]) cam[k] = mix(cam[k], mix(from[k], to[k], e), k === 'fx' && !still ? 1 - exp(-dt * 7) : 1)

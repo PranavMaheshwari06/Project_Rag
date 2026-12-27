@@ -13,9 +13,9 @@ const SCENES: Scene[] = [
   ...cities.map((lit): Scene => ({ name: 'cities', state: { lit } })),
   { name: 'cloud', state: {} },
   { name: 'sentence', state: {} },
-  { name: 'single', state: { dark: false } },
+  { name: 'single', state: {} },
   { name: 'long', state: { kinds: EIGHT } },
-  { name: 'digits', state: { text: '888/888', dark: true } },
+  { name: 'digits', state: { text: '888/888' } },
   { name: 'calm', state: {} },
   { name: 'close', state: {} },
   ...[0, 1, 2, 3, 4].flatMap((at) => [false, true].map((stop): Scene => ({ name: 'wake', state: { at, stop, city: 0 } }))),
@@ -68,9 +68,20 @@ it('a requirement that is not met leaves a hole; the others leave blocks at the 
 })
 
 it('the two towers differ by one step: half an IELTS point', () => {
-  const steps = blocks({ name: 'single', state: { dark: false } }, true).filter(([, , , , h]) => Math.abs(h - 0.186) < 1e-6)
+  const steps = blocks({ name: 'single', state: {} }, true).filter(([, , , , h]) => Math.abs(h - 0.186) < 1e-6)
   const top = (side: number) => Math.round((Math.max(...steps.filter(([x]) => x * side > 0).map(([, y]) => y)) - FLOOR) / 0.2 + 0.5)
   expect([top(-1), top(1)]).toEqual([13, 14])
+})
+
+it('numbers are light on a dark ground and dark on a light one', () => {
+  const light = (scene: Scene, dark: boolean) => {
+    const seen: number[] = []
+    layout(scene, true, dark)[1]((_i, _x, _y, _z, _w, _h, _d, [r, g, b] = [1, 1, 1]) => void seen.push(r + g + b), () => {})
+    return seen
+  }
+  expect(Math.max(...light({ name: 'digits', state: { text: '43' } }, false))).toBeLessThan(0.6)
+  expect(Math.min(...light({ name: 'digits', state: { text: '43' } }, true))).toBeGreaterThan(2)
+  expect(light({ name: 'single', state: {} }, true)).not.toEqual(light({ name: 'single', state: {} }, false))
 })
 
 it('writes every measured number and calculates colours as three.js does', () => {

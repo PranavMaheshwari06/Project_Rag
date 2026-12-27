@@ -18,8 +18,8 @@ export default function StageDemo() {
   const [stage, setStage] = useState<StageState>('waiting')
   const city = n % CITIES.length
   const scenes: Partial<Scenes> = {
-    hero: { city, kinds: KINDS, shown: n }, cities: { lit: city }, single: { dark: false }, long: { kinds: ORDER.map((k, i) => (i < n ? k : 'open')) },
-    digits: { text: '43/43', dark: false }, wake: { at: Math.min(4, n), stop: false, city },
+    hero: { city, kinds: KINDS, shown: n }, cities: { lit: city }, long: { kinds: ORDER.map((k, i) => (i < n ? k : 'open')) },
+    digits: { text: '43/43' }, wake: { at: Math.min(4, n), stop: false, city },
   }
   return (
     <section aria-labelledby="stage-demo" className="board-section">
