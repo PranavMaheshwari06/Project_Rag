@@ -209,6 +209,7 @@
   --t-none: 1ms;
   --t-zero: 0ms;
   /* the motion library (src/design/motion.css): durations, stagger steps and distances */
+  --t-stage: 420ms;
   --t-slide: 450ms;
   --t-pop: 500ms;
   --t-grow-y: 800ms;
