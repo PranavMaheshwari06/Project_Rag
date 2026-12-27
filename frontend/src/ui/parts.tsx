@@ -1,4 +1,4 @@
-// Larger shared parts: form questions, the answer sheet, and a row of official links.
+// Larger shared parts: form questions and links to official pages.
 import type { ReactNode } from 'react'
 import { safeLink } from '../api/links'
 import { Button } from './primitives'
@@ -73,22 +73,6 @@ export function Choices({ options, value, onChange, ...q }: ChoicesProps) {
         </Button>
       )}
     </fieldset>
-  )
-}
-
-/** A question, its answer and its sources, visibly apart. Text only: nothing here is ever parsed as HTML. */
-export function AnswerSheet({ question, children, sources }: { question: string; children: ReactNode; sources?: ReactNode }) {
-  return (
-    <div className="sheet">
-      <p className="sheet-question">{question}</p>
-      <div className="sheet-body">{children}</div>
-      {sources && (
-        <div className="sheet-sources">
-          <h3>Sources</h3>
-          {sources}
-        </div>
-      )}
-    </div>
   )
 }
 

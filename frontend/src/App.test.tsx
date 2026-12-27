@@ -37,7 +37,7 @@ describe('routes', () => {
   it.each([
     ['/', HERO.title, 'MastersGapDE'],
     ['/check', 'Check your profile', 'Check · MastersGapDE'],
-    ['/ask', 'Ask about applying.', 'Ask · MastersGapDE'],
+    ['/ask', 'Ask a question', 'Ask · MastersGapDE'],
     // dropped screens lead home
     ['/tracker', HERO.title, 'MastersGapDE'],
     ['/trust', HERO.title, 'MastersGapDE'],
@@ -67,7 +67,6 @@ describe('/design (dev builds only)', () => {
     expect((await board.findByRole('heading', { level: 1 })).textContent).toBe('The system behind every screen.')
     expect(screen.getByRole('main', { name: 'The system behind every screen.' })).toBe(main())
     expect(board.getAllByText('We need your details').length).toBeGreaterThan(0)
-    expect(board.getByRole('img', { name: 'GRE writing: 3.5 · 4.0 needed, does not meet the minimum' })).toBeTruthy()
     expect(board.getByRole('button', { name: 'Pause motion' })).toBeTruthy()
     fireEvent.click(board.getByRole('button', { name: 'Primary action' }))
     expect(screen.getByRole('status').textContent).toContain('This is the toast')

@@ -25,22 +25,19 @@ export default function Extras({ checked, useDetails, onDetails, page, onPage }:
             Use the details I checked
           </label>
           <p id="ask-consent" className="ask-note">
-            Checked for the {checked.intake} {checked.year} intake. With your question, the AI provider gets the rules
-            engine’s result for each requirement (for example “English: does not meet”). It does not get the values you
-            entered.
+            Your check for {checked.intake} {checked.year}. With your question, the AI provider gets the result of each
+            requirement (for example “English: does not meet”). It does not get the values you entered.
           </p>
         </div>
       ) : (
         <p className="ask-note">
-          To ask with your details, <Link to="/check">Check your eligibility first</Link>.
+          To use your own details here, <Link to="/check">check your profile first</Link>.
         </p>
       )}
       {page === null ? (
-        <div>
-          <Button variant="ghost" small onClick={() => onPage('')}>
-            + Paste a page
-          </Button>
-        </div>
+        <Button variant="link" onClick={() => onPage('')}>
+          Add the text of a page
+        </Button>
       ) : (
         <div className="ask-extra">
           <label htmlFor="ask-page">Pasted page</label>
@@ -49,11 +46,9 @@ export default function Extras({ checked, useDetails, onDetails, page, onPage }:
           <span id="ask-page-note" className="ask-note">
             May be sent to an AI provider. Not stored.
           </span>
-          <div>
-            <Button variant="ghost" small onClick={() => onPage(null)}>
-              Remove the pasted page
-            </Button>
-          </div>
+          <Button variant="link" onClick={() => onPage(null)}>
+            Remove the pasted page
+          </Button>
         </div>
       )}
     </div>

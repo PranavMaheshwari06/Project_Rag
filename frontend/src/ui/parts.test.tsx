@@ -1,8 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { AnswerSheet, Choices, Field, LinkRow } from './parts'
-import { QuoteHighlight } from './primitives'
+import { Choices, Field, LinkRow } from './parts'
 
 afterEach(cleanup)
 
@@ -54,25 +53,6 @@ describe('Choices', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear answer' }))
     expect(checked()).toEqual([])
     expect(document.activeElement).toBe(screen.getAllByRole('radio')[0])
-  })
-})
-
-describe('AnswerSheet', () => {
-  it('shows question, answer, quote and sources, and typed HTML stays text', () => {
-    const { container } = render(
-      <AnswerSheet question={HOSTILE} sources={<p>{HOSTILE}</p>}>
-        <p>{HOSTILE}</p>
-        <QuoteHighlight>{HOSTILE}</QuoteHighlight>
-      </AnswerSheet>,
-    )
-    expect(screen.getAllByText(HOSTILE)).toHaveLength(4)
-    expect(container.querySelector('img')).toBeNull()
-    expect(screen.getByRole('heading', { name: 'Sources' })).toBeTruthy()
-  })
-
-  it('has no sources area without sources', () => {
-    render(<AnswerSheet question="Q">A</AnswerSheet>)
-    expect(screen.queryByRole('heading', { name: 'Sources' })).toBeNull()
   })
 })
 

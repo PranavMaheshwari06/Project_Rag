@@ -1,14 +1,12 @@
 /* The privacy notice: one reading column. */
-.privacy { max-width: 72ch; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-14); line-height: 1.7; color: var(--fg-body); }
-.privacy h1 { color: var(--fg); }
-.privacy h2 { margin: var(--space-18) 0 0; font-size: var(--fs-26); line-height: 1.2; color: var(--fg); }
-.privacy p, .privacy ul { margin: 0; }
-.privacy ul { padding-left: var(--space-18); display: flex; flex-direction: column; gap: var(--space-8); }
-.privacy strong { color: var(--fg); }
-.privacy code { white-space: nowrap; }
-.privacy table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
-.privacy th, .privacy td { padding: var(--space-8) var(--space-12) var(--space-8) 0; text-align: left; vertical-align: top; border-bottom: var(--hairline) solid var(--line); }
-.privacy thead th { color: var(--fg); }
-.privacy tbody th { font-weight: 400; }
+.privacy { display: grid; gap: var(--space-16); max-width: 46rem; margin: 0 auto; font-size: var(--fs-18); line-height: 1.65; }
+.privacy h1 { margin-bottom: var(--space-16); }
+.privacy h2 { margin-top: var(--space-32); font-size: var(--fs-26); line-height: 1.2; }
+.privacy p, .privacy ul { margin: 0; text-wrap: pretty; }
+.privacy ul { display: grid; gap: var(--space-10); padding-left: var(--space-24); }
+.privacy code { overflow-wrap: anywhere; }
+.privacy table { width: 100%; border-collapse: collapse; font-size: var(--fs-16); line-height: 1.5; }
+.privacy th, .privacy td { padding: var(--space-12) var(--space-16) var(--space-12) 0; border-bottom: var(--hairline) solid var(--rule); text-align: left; vertical-align: top; }
+.privacy tbody th { font-weight: 700; }
 /* a tap area of full height on a link inside a line, without moving the lines */
 .privacy a { padding-block: var(--space-14); }

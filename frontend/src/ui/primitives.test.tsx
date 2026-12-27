@@ -1,7 +1,7 @@
 import { act, cleanup, render, renderHook, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Button, Card, Eyebrow, Meter, Pill, QuoteHighlight, StatusChip, type Status } from './primitives'
+import { Button, QuoteHighlight, StatusChip, type Status } from './primitives'
 import { Toast, TOAST_MS, useToast } from './Toast'
 
 afterEach(() => {
@@ -53,23 +53,6 @@ describe('Button', () => {
   })
 })
 
-describe('Card, Pill, Eyebrow', () => {
-  it('render the element asked for with its class', () => {
-    render(
-      <>
-        <Card as="article" hover aria-label="A card">
-          body
-        </Card>
-        <Pill>Pill label</Pill>
-        <Eyebrow>To apply</Eyebrow>
-      </>,
-    )
-    expect(screen.getByRole('article', { name: 'A card' }).className).toBe('card card-hover')
-    expect(screen.getByText('Pill label').className).toBe('pill')
-    expect(screen.getByText('To apply').className).toBe('eyebrow')
-  })
-})
-
 describe('StatusChip', () => {
   it.each<[Status, string, string]>([
     ['meets', 'Meets', 'st st-meets m-pop'],
@@ -100,37 +83,6 @@ describe('QuoteHighlight', () => {
     const mark = screen.getByText('Quantitative reasoning: 164')
     expect(mark.tagName).toBe('MARK')
     expect(mark.className).toBe('hl')
-  })
-})
-
-describe('Meter', () => {
-  const props = { label: 'GRE writing', value: 3.5, min: 4, lo: 0, hi: 6, meets: false, text: '3.5 · 4.0 needed' }
-  const meterOf = (c: HTMLElement) => c.querySelector('.meter') as HTMLElement
-
-  it('reads the same words to screen readers as it shows', () => {
-    render(<Meter {...props} />)
-    expect(screen.getByRole('img', { name: 'GRE writing: 3.5 · 4.0 needed, does not meet the minimum' })).toBeTruthy()
-    expect(screen.getByText('3.5 · 4.0 needed')).toBeTruthy()
-  })
-
-  it('places the fill and the minimum line on the scale, coloured by the engine verdict', () => {
-    const { container, rerender } = render(<Meter {...props} />)
-    expect(meterOf(container).style.getPropertyValue('--value')).toBe('58.333%')
-    expect(meterOf(container).style.getPropertyValue('--min')).toBe('66.667%')
-    expect(meterOf(container).className).toBe('meter meter-no')
-    rerender(<Meter {...props} value={5} meets />)
-    expect(meterOf(container).className).toBe('meter meter-ok')
-  })
-
-  it('keeps values outside the scale inside the track', () => {
-    const { container } = render(<Meter {...props} value={9} min={-2} />)
-    expect(meterOf(container).style.getPropertyValue('--value')).toBe('100%')
-    expect(meterOf(container).style.getPropertyValue('--min')).toBe('0%')
-  })
-
-  it('draws an empty scale instead of NaN when the ends are equal', () => {
-    const { container } = render(<Meter {...props} lo={4} hi={4} />)
-    expect(meterOf(container).style.getPropertyValue('--value')).toBe('0%')
   })
 })
 

@@ -40,20 +40,6 @@
 }
 
 .card { background: var(--card); border: var(--hairline) solid var(--rule); border-radius: var(--r-14); }
-.card-hover { transition: background-color var(--t-ui); }
-.card-hover:hover { background: var(--fill); }
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--pill-h);
-  padding: 0 var(--space-12);
-  border-radius: var(--r-6);
-  background: var(--fill);
-  color: var(--muted);
-  font-size: var(--fs-15);
-  font-weight: 600;
-}
 
 .icon {
   flex: none;
@@ -82,42 +68,6 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   animation: hlsweep var(--t-sweep) var(--ease-in-out) both;
-}
-
-.meter {
-  display: grid;
-  grid-template-columns: var(--col-meter-label) minmax(0, 1fr) var(--col-meter-text);
-  gap: var(--space-14);
-  align-items: center;
-  font-size: var(--fs-13);
-}
-.meter-label { color: var(--muted); }
-.meter-track { position: relative; height: var(--meter-h); }
-.meter-track::before,
-.meter-fill {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: var(--meter-bar-top);
-  height: var(--meter-bar);
-  border-radius: var(--r-4);
-}
-.meter-track::before { right: 0; background: var(--meter-track); }
-.meter-fill { width: var(--value); }
-.meter-ok .meter-fill { background: var(--ok); }
-.meter-no .meter-fill { background: var(--no); }
-.meter-min {
-  position: absolute;
-  left: var(--min);
-  top: var(--meter-line-top);
-  width: var(--ring);
-  height: var(--meter-line-h);
-  background: var(--fg);
-}
-.meter-text { font-size: var(--fs-12); white-space: nowrap; }
-@media (max-width: 560px) {
-  .meter { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4) var(--space-14); }
-  .meter-track { grid-column: 1 / -1; grid-row: 2; }
 }
 
 .toast-region {
@@ -180,19 +130,12 @@
 .q-options input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .q-options input:focus-visible + span { outline: var(--focus-w) solid var(--focus); outline-offset: var(--ring-offset); }
 
-/* the answer sheet: question, answer and sources are three visibly different areas */
-.sheet { overflow: hidden; border-radius: var(--r-14); background: var(--card); box-shadow: var(--sheet-shadow); }
-.sheet p { margin: 0; }
-.sheet-question { padding: var(--space-16) var(--space-22); background: var(--ink); color: var(--paper); font-size: var(--fs-18); font-weight: 650; overflow-wrap: anywhere; }
-.sheet-body { display: grid; gap: var(--space-12); padding: var(--space-22); font-size: var(--fs-19); line-height: 1.6; overflow-wrap: anywhere; }
-.sheet-sources { padding: var(--space-16) var(--space-22) var(--space-18); border-top: var(--ring) solid var(--rule); background: var(--fill); }
-
 .link-row { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-22); }
 .link-row > * { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
 
 /* Windows high contrast drops shadows and replaces colours: outlines and choices need real borders there */
 @media (forced-colors: active) {
-  .btn, .sheet { border: var(--ring) solid; }
+  .btn { border: var(--ring) solid; }
   .btn[aria-pressed='true'],
   .q-options input:checked + span { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
 }
@@ -207,3 +150,18 @@
 .screen-head { display: grid; gap: var(--space-16); justify-items: center; max-width: 46rem; margin: 0 auto var(--space-64); text-align: center; }
 .screen-head p { max-width: 56ch; margin: 0; color: var(--ink-2); font-size: var(--fs-lead); line-height: 1.5; text-wrap: pretty; }
 @media (max-width: 900px) { .screen-head { justify-items: start; margin-bottom: var(--space-40); text-align: left; } }
+
+/* a written answer; .is-typing on a parent lets its words appear one after the other */
+.reply { display: grid; gap: var(--space-12); max-width: 60ch; font-size: var(--fs-18); }
+.reply p { margin: 0; }
+.reply > ul { display: grid; gap: var(--space-8); margin: 0; padding-left: var(--space-24); list-style: disc; }
+/* the words are in the page from the start, so nothing jumps and a screen reader gets all of them */
+.is-waiting .w { opacity: 0; }
+.is-typing .w { animation: say var(--t-none) linear calc(var(--i) * min(var(--t-word), var(--t-answer) / var(--len))) backwards; }
+/* the number of a source: 24 px to see, 44 px to touch */
+.cite { position: relative; min-width: var(--space-24); height: var(--space-24); margin-inline: var(--space-2); padding: 0 var(--space-4); border: var(--hairline) solid var(--focus); border-radius: var(--r-4); background: none; color: var(--focus); font: 700 var(--fs-14)/1 var(--sans); vertical-align: .1em; cursor: pointer; }
+.cite::after { content: ''; position: absolute; inset: calc((var(--space-24) - var(--tap)) / 2 - var(--hairline)) calc(-1 * var(--space-2)); }
+.cite:hover { background: var(--gold-tint); }
+.cite[aria-pressed='true'] { border-color: var(--sign); background: var(--sign); color: var(--on-sign); }
+@keyframes say { from { opacity: 0; } }
+@media (forced-colors: active) { .cite[aria-pressed='true'] { border: var(--ring) solid Highlight; } }

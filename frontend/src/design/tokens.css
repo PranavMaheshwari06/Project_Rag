@@ -33,30 +33,12 @@
   --no: #b3261e;
   --you: #1f4fa3;
   --uni: #43445c;
-  --sheet-shadow: 0 0 0 1px var(--rule);
 
   /* a second colour of the design board */
-  --blue: #4d8dff;
-
-  /* the names the old screens still use; each goes when its last screen is replaced */
-  --bg: var(--paper);
-  --s1: var(--card);
-  --s3: var(--fill);
-  --fg: var(--ink);
-  --fg-soft: var(--ink);
-  --fg-body: var(--ink);
-  --faint: var(--muted);
-  --line: var(--rule);
-  --hl: var(--sign);
-  --hl-ink: var(--on-sign);
-  --need-line: var(--you);
-  --meter-track: var(--rule);
-  --spin-track: var(--rule);
 
   /* type */
   --serif: 'Playfair Display', 'Playfair Fallback', Georgia, serif; /* headings and large numbers */
   --sans: Lato, 'Lato Fallback', 'Segoe UI', system-ui, sans-serif;
-  --fs-12: 12px;
   --fs-13: 13px;
   --fs-14: 14px;
   --fs-15: 15px;
@@ -106,7 +88,6 @@
   --logo: 26px;
   --wrap: 1240px;
   --gutter: 20px;
-  --col-copy: 320px;
   --col-note: 220px;
   --col-intro: 760px;
   --col-swatch: 200px;
@@ -121,21 +102,11 @@
   --hero-h: clamp(640px, calc(100svh - 64px), 940px);
   --trip-h: 210px;
   --town-h: 60px;
-  --pill-h: 32px;
-  --chip-h: 30px;
-  --meter-h: 26px;
-  --meter-bar: 8px;
-  --meter-bar-top: 9px;
-  --meter-line-top: 2px;
-  --meter-line-h: 22px;
-  --col-meter-label: 140px;
-  --col-meter-text: 130px;
   --press: 1px;
   --header-h: 64px;
   --current-line: inset 0 -2px 0 var(--sign); /* under the current screen in the header */
   --col-held: 420px;
   --col-pick: 260px;
-  --col-fields: 460px;
   --tick: 24px;
 
   /* radius */
@@ -153,7 +124,6 @@
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
   --t-press: 120ms;
   --t-ui: 240ms;
-  --t-beat: 700ms;
   --t-none: 1ms;
   --t-zero: 0ms;
   /* the motion library (src/design/motion.css): durations, stagger steps and distances */
@@ -161,30 +131,14 @@
   --t-word: 45ms;
   --t-answer: 2.5s; /* a stored answer takes this long at most */
   --t-fact: 260ms;
-  --t-slide: 450ms;
   --t-pop: 500ms;
-  --t-grow-y: 800ms;
   --t-grow: 900ms;
   --t-sweep: 900ms;
   --t-spin: 900ms;
-  --t-caret: 1s;
-  --t-draw: 1.4s;
-  --t-ring: 1.6s;
-  --t-live: 1.8s;
-  --t-scan: 2.4s;
   --t-toast: 3.2s;
-  --t-drift: 6s;
-  --t-marquee: 38s;
   --stagger-pop: 60ms;
-  --stagger-rise: 70ms;
-  --stagger-grow: 90ms;
-  --stagger-draw: 120ms;
-  --move-rise: 22px;
-  --move-slide: -14px;
   --move-toast-in: 12px;
   --move-toast-out: 6px;
-  --move-drift: 64px;
-  --perspective: 600px;
 }
 
 @media (prefers-color-scheme: dark) {

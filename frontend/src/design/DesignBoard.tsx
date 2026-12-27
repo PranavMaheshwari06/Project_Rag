@@ -1,8 +1,8 @@
 // Dev-only /design: every shared part with the real tokens, so axe and the eye can check them in one place.
 // App mounts it only when import.meta.env.DEV, so it is not in the production bundle or route list.
 import { useEffect, useState, type CSSProperties } from 'react'
-import { AnswerSheet, Choices, Field, LinkRow } from '../ui/parts'
-import { Button, Card, Eyebrow, Meter, Pill, QuoteHighlight, StatusChip, type Status } from '../ui/primitives'
+import { Choices, Field } from '../ui/parts'
+import { Button, QuoteHighlight, StatusChip, type Status } from '../ui/primitives'
 import { Toast, useToast } from '../ui/Toast'
 import { PauseButton, useLoop, usePause } from './motion'
 import StageDemo from './StageDemo'
@@ -40,18 +40,13 @@ const box = (w: string, h: string, bg: string, radius = 'var(--r-6)'): CSSProper
 
 // [name, timing, what it shows, class, demo style]; "hl" is the highlighter itself
 const MOTIONS: [string, string, string, string, CSSProperties | null][] = [
-  ['Rise', '700 ms', 'A new section or row arrives.', 'm-rise', box('120px', '28px', '--ink')],
   ['Pop', '500 ms', 'A result is decided (a status chip lands).', 'm-pop', box('36px', '36px', '--ok', '50%')],
-  ['Bar to the line', '900 ms', 'Your value grows towards the university’s minimum.', 'm-grow-x', box('180px', '10px', '--no')],
   ['Highlighter sweep', '900 ms', 'This sentence came from an official page.', 'hl', null],
   ['Working', 'loops while busy', 'A real server step is running.', 'm-spin', {
     ...box('22px', '22px', '--paper', '50%'),
-    border: 'var(--ring) solid var(--spin-track)',
+    border: 'var(--ring) solid var(--rule)',
     borderTopColor: 'var(--ink)',
   }],
-  ['Pulse', '1.6 s, loops', 'The server is waking; stops when ready.', 'm-ring', box('28px', '28px', '--sign', '50%')],
-  ['Slide in', '450 ms', 'A source is read, a step completes.', 'm-slide', box('150px', '28px', '--blue')],
-  ['Fade', '700 ms', 'A panel swaps for the next one.', 'm-fade', box('120px', '28px', '--muted')],
 ]
 
 export default function DesignBoard() {
@@ -74,7 +69,7 @@ export default function DesignBoard() {
   return (
     <div className="board">
       <div className="board-intro">
-        <Eyebrow>Day and night follow the system setting</Eyebrow>
+        <span className="board-caption">Day and night follow the system setting</span>
         <h1 id="screen-title">
           The system behind every screen.
         </h1>
@@ -91,7 +86,7 @@ export default function DesignBoard() {
         </h2>
         <div className="board-grid board-grid-200">
           {SWATCHES.map(([token, name, use, ink]) => (
-            <Card key={token} className="swatch">
+            <div key={token} className="card swatch">
               <div className="swatch-chip" style={{ background: `var(${token})` }}>
                 <span className="serif swatch-sample" style={{ color: `var(${ink})` }}>
                   Aa
@@ -104,34 +99,34 @@ export default function DesignBoard() {
                 </span>
                 <span className="board-note">{use}</span>
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       </section>
 
-      <Card as="section" aria-labelledby="typ" className="board-panel">
+      <section aria-labelledby="typ" className="card board-panel">
         <h2 id="typ">
           Type
         </h2>
         <div className="board-grid board-grid-320">
           <div className="board-stack">
-            <Eyebrow>Headings and large numbers: Playfair Display</Eyebrow>
+            <span className="board-caption">Headings and large numbers: Playfair Display</span>
             <span className="serif type-display">Can you apply?</span>
           </div>
           <div className="board-stack">
-            <Eyebrow>Everything else: Lato</Eyebrow>
+            <span className="board-caption">Everything else: Lato</span>
             <span className="type-body">
               Add your degree, grades and test scores. One idea per sentence, about 20 words at most.
             </span>
           </div>
         </div>
-      </Card>
+      </section>
 
       <section aria-labelledby="st" className="board-section">
         <h2 id="st">
           Four results: icon, word and colour together
         </h2>
-        <Card>
+        <div className="card">
           <table className="board-table">
             <thead>
               <tr>
@@ -152,10 +147,10 @@ export default function DesignBoard() {
               ))}
             </tbody>
           </table>
-        </Card>
+        </div>
       </section>
 
-      <Card as="section" aria-labelledby="btn" className="board-panel">
+      <section aria-labelledby="btn" className="card board-panel">
         <h2 id="btn">
           Controls
         </h2>
@@ -171,14 +166,13 @@ export default function DesignBoard() {
             Underlined
           </Button>
           <Button disabled>Not now</Button>
-          <Pill>Pill label</Pill>
         </div>
         <p className="board-caption">
           Every target is at least 44 px. A button goes down when pressed.
         </p>
-      </Card>
+      </section>
 
-      <Card as="section" aria-labelledby="qu" className="board-panel">
+      <section aria-labelledby="qu" className="card board-panel">
         <h2 id="qu">Questions: empty, answered, wrong</h2>
         <Field id="demo-country" label="Country of your degree" hint="It decides which rules apply to you.">
           {(input) => (
@@ -192,19 +186,9 @@ export default function DesignBoard() {
           {(input) => <input {...input} defaultValue="eight" />}
         </Field>
         <Choices id="demo-gre" label="GRE General Test" options={[['taken', 'I took it'], ['none', 'I have none']]} value={gre} onChange={setGre} />
-      </Card>
-
-      <section aria-labelledby="an" className="board-section">
-        <h2 id="an">Answer sheet</h2>
-        <AnswerSheet
-          question="Do I need APS for TUM?"
-          sources={<LinkRow links={[{ url: 'https://www.tum.de/en/', text: 'Technical University of Munich' }, { url: 'https://not-in-the-registry.example/', text: 'An address we do not know' }]} />}
-        >
-          <p>A made-up answer that shows the three areas.</p>
-        </AnswerSheet>
       </section>
 
-      <Card as="section" aria-labelledby="ev" className="board-panel">
+      <section aria-labelledby="ev" className="card board-panel">
         <h2 id="ev">
           Evidence
         </h2>
@@ -214,9 +198,7 @@ export default function DesignBoard() {
             Test. Quantitative reasoning: 164 Analytical writing: 4.0
           </QuoteHighlight>
         </blockquote>
-        <Meter label="GRE quantitative" value={166} min={164} lo={130} hi={170} meets text="166 · 164 needed" />
-        <Meter label="GRE writing" value={3.5} min={4} lo={0} hi={6} meets={false} text="3.5 · 4.0 needed" />
-      </Card>
+      </section>
 
       <section aria-labelledby="mo" className={`board-section${paused ? ' is-paused' : ''}`}>
         <div className="board-row board-row-between">
@@ -227,10 +209,10 @@ export default function DesignBoard() {
         </div>
         <div className="board-grid board-grid-260">
           {MOTIONS.map(([name, time, shows, cls, style]) => (
-            <Card as="article" key={name} className="motion-card">
+            <article key={name} className="card motion-card">
               <div className="motion-stage" aria-hidden="true">
                 {style ? (
-                  <span key={cls.startsWith('m-spin') || cls.startsWith('m-ring') ? cls : round} className={cls} style={style} />
+                  <span key={cls === 'm-spin' ? cls : round} className={cls} style={style} />
                 ) : (
                   <QuoteHighlight key={round}>a quoted sentence</QuoteHighlight>
                 )}
@@ -240,7 +222,7 @@ export default function DesignBoard() {
                 <span className="mono board-caption">{time}</span>
               </div>
               <span className="board-note">{shows}</span>
-            </Card>
+            </article>
           ))}
         </div>
         <ul className="board-rules">

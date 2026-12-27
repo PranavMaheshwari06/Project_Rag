@@ -49,12 +49,11 @@ test('/design: Pause stops the demos; reduced motion shows still frames and keep
   await expect(page.locator('.toast')).toHaveCSS('opacity', '1')
 })
 
-test('/design: high contrast mode still shows buttons, the chosen answer and the answer sheet', async ({ page }) => {
+test('/design: high contrast mode still shows buttons and the chosen answer', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' })
   await page.goto('/design')
   const border = (el: Element) => getComputedStyle(el).borderTopWidth
   expect(await page.getByRole('button', { name: 'Primary action' }).evaluate(border)).toBe('2px')
-  expect(await page.locator('.sheet').evaluate(border)).toBe('2px')
 
   const fill = (el: Element) => getComputedStyle(el.nextElementSibling!).backgroundColor
   const [taken, none] = [page.getByRole('radio', { name: 'I took it' }), page.getByRole('radio', { name: 'I have none' })]
