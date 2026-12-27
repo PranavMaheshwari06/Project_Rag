@@ -358,7 +358,7 @@ Any OpenAI-compatible server can write the answers instead of Gemini, for exampl
 LLM_BASE_URL=http://127.0.0.1:11434/v1 LLM_MODEL=qwen3.5-4b LLM_REASONING_EFFORT=none make run
 ```
 
-`GEMINI_API_KEY` is never sent to another address (`tests/test_prod_llm_address.py`). Set the server's context to 8192 tokens; the longest prompt measured was 4,355.
+`GEMINI_API_KEY` is never sent to another address (`tests/test_prod_llm_address.py`). Set the server's context to 8192 tokens; the longest prompt measured was 4,355. Without internet, add `HF_HUB_OFFLINE=1`, or the start-up fails while the embedding library looks for updates of the search models already on disk.
 
 Measured 2026-12-27 with `scripts/compare_models.py`: Qwen3.5-4B (Q4_K_M) on a 6 GB laptop GPU, the same saved passages for both rows, development questions, reviewed facts, no judge model ([results](evaluation/results/model_comparison.json)).
 
