@@ -21,7 +21,9 @@ export function byPage({ text, citations }: { text: string; citations: readonly 
   })
   // a source the words do not name is still shown
   for (const { url, title } of citations) if (!pages.some((p) => p.url === url)) pages.push({ url, title })
-  return { text: merged, pages }
+  // requirements cited from the same page each have their own title
+  const titled = pages.map(({ url }) => ({ url, title: [...new Set(citations.filter((c) => c.url === url).map((c) => c.title))].join('; ') }))
+  return { text: merged, pages: titled }
 }
 
 type TextProps = { text: string; pages: readonly Page[]; at?: number; onSource: (n: number) => void }

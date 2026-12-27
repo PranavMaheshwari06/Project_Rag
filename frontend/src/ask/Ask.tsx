@@ -47,7 +47,8 @@ export default function Ask() {
   const still = useReducedMotion()
   const inflight = useRef<AbortController | null>(null)
   // the latest wait still running, whichever turn was refused (an older one can be asked again)
-  const retryAt = Math.max(0, ...turns.map((t) => t.error?.retryAt ?? 0)) || undefined
+  const [held, setHeld] = useState(0) // a wait outlives the conversation it came from
+  const retryAt = Math.max(held, ...turns.map((t) => t.error?.retryAt ?? 0)) || undefined
   const wait = useCountdown(retryAt)
   const input = useRef<HTMLTextAreaElement>(null)
 
@@ -146,6 +147,7 @@ export default function Ask() {
     inflight.current?.abort()
     inflight.current = null
     setRunning(null)
+    setHeld(retryAt ?? 0)
     setTurns([])
     setUseDetails(false)
     setPage(null)
@@ -159,8 +161,8 @@ export default function Ask() {
       <div className="screen-head">
         <h1 id="screen-title">Ask a question</h1>
         <p>
-          Every answer comes from official university and government pages and shows its source. If the pages do not say it,
-          you are told so.
+          Answers come from official university and government pages and show their source. If the pages do not say it, you
+          are told so.
         </p>
       </div>
 
@@ -219,7 +221,8 @@ export default function Ask() {
         ) : (
           <div className="ask-examples" role="group" aria-label="Example questions">
             {SUGGESTIONS.map((q) => (
-              <Button key={q} variant="ghost" small aria-disabled={blocked || undefined} onClick={() => submit(q)}>
+              <Button key={q} variant="ghost" small aria-disabled={blocked || undefined}
+                onClick={() => (submit(q), input.current?.focus())}>
                 {q}
               </Button>
             ))}
@@ -267,7 +270,7 @@ function Exchange({ turn, running, typing, blocked, needs, onAgain }: ExchangePr
         ))}
         {answer?.coverage && answer.coverage.links.length > 0 && (
           <ul className="ask-links">
-            {answer.coverage.links.map((l) => safeLink(l.url) && <li key={l.url}><OutLink url={l.url}>{l.title}</OutLink></li>)}
+            {answer.coverage.links.map((l) => <li key={l.url}><OutLink url={l.url}>{l.title}</OutLink></li>)}
           </ul>
         )}
         {answer?.refused && (
@@ -319,7 +322,7 @@ function Exchange({ turn, running, typing, blocked, needs, onAgain }: ExchangePr
             </ul>
             {turn.chunks && turn.chunks.length > 0 && (
               <details className="ask-passages">
-                <summary>Show the passages searched</summary>
+                <summary>Show the passages searched <Icon name="down" /></summary>
                 <ul>
                   {turn.chunks.map((c) => (
                     <li key={c.chunk_id}>
@@ -335,21 +338,21 @@ function Exchange({ turn, running, typing, blocked, needs, onAgain }: ExchangePr
         {answer && turn.requestId && <Feedback key={turn.requestId} requestId={turn.requestId} />}
       </div>
 
-      {written && written.pages.length > 0 && <Sources answer={answer!} pages={written.pages} at={source} id={`ask-s-${turn.id}`} />}
+      {written && written.pages.length > 0 && <Sources answer={answer!} pages={written.pages} at={source} id={turn.id} />}
     </article>
   )
 }
 
 /** The pages an answer names, beside it (below it on a phone). */
-function Sources({ answer, pages, at, id }: { answer: Answer; pages: ReturnType<typeof byPage>['pages']; at?: number; id: string }) {
+function Sources({ answer, pages, at, id }: { answer: Answer; pages: ReturnType<typeof byPage>['pages']; at?: number; id: number }) {
   const current = useRef<HTMLLIElement>(null)
   // on a phone the list is below the answer: bring the picked source into view ('nearest' does not move it otherwise)
   useEffect(() => {
     if (at) current.current?.scrollIntoView?.({ block: 'nearest' })
   }, [at])
   return (
-    <section aria-labelledby={id} className="ask-sources">
-      <h3 id={id}>{pages.length > 1 ? 'Sources' : 'Source'}</h3>
+    <section aria-labelledby={`ask-s-${id} ask-q-${id}`} className="ask-sources">
+      <h3 id={`ask-s-${id}`}>{pages.length > 1 ? 'Sources' : 'Source'}</h3>
       <ol>
         {pages.map((p, i) => {
           const url = safeLink(p.url)

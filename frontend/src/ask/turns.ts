@@ -48,11 +48,11 @@ const TOOLS: Record<string, string> = Object.assign(Object.create(null), {
 })
 
 /** What has happened so far, one line per event. */
-export function progress(t: Turn): { text: string; failed?: boolean; ms?: number }[] {
+export function progress(t: Turn): { text: string; failed?: boolean }[] {
   return [
     ...(t.chunks ? [{ text: `Searched official pages: ${t.chunks.length} ${t.chunks.length === 1 ? 'passage' : 'passages'}` }] : []),
     ...(t.escalated ? [{ text: 'The first pass could not answer. Looking further.' }] : []),
-    ...t.steps.map((s) => ({ text: `${TOOLS[s.tool] ?? s.tool}: ${s.summary}`, failed: !s.ok, ms: s.ms })),
+    ...t.steps.map((s) => ({ text: `${TOOLS[s.tool] ?? s.tool}: ${s.summary}`, failed: !s.ok })),
   ]
 }
 

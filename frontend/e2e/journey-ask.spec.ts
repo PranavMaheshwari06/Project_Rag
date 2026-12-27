@@ -47,7 +47,7 @@ test('journey 2: an answer with its source, a refusal, the pointers, a pasted pa
   expect(fee.answer).toMatchObject({ refused: false, coverage: null })
   const cited = fee.answer.citations[0]
   await fee.turn.getByRole('button', { name: `Source 1: ${cited.title}` }).first().click()
-  const picked = fee.turn.getByRole('region', { name: /^Sources?$/ }).locator('[aria-current="true"]')
+  const picked = fee.turn.getByRole('region', { name: /^Sources?\b/ }).locator('[aria-current="true"]')
   await expect(picked).toContainText(cited.title)
   await expect(picked.getByRole('link')).toHaveAttribute('href', new URL(cited.url).href)
   await accessible(page)
@@ -64,7 +64,7 @@ test('journey 2: an answer with its source, a refusal, the pointers, a pasted pa
   const pizza = await ask(page, 'What is the best pizza topping?')
   expect(pizza.answer).toMatchObject({ refused: true, coverage: null })
   await expect(pizza.turn).toContainText('No answer given: it does not guess.')
-  await expect(pizza.turn.getByRole('region', { name: /^Sources?$/ })).toHaveCount(0)
+  await expect(pizza.turn.getByRole('region', { name: /^Sources?\b/ })).toHaveCount(0)
 
   // outside what is covered: a pointer, never another university's rules
   const hamburg = await ask(page, 'What are the admission requirements for the MSc at the University of Hamburg?')

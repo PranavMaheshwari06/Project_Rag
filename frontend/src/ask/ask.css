@@ -21,7 +21,7 @@
 .ask-process summary::-webkit-details-marker { display: none; }
 .ask-process summary:hover { text-decoration: underline; text-underline-offset: var(--ring-offset); }
 .ask-process summary .icon { color: var(--muted); }
-.ask-process[open] > summary .icon { transform: rotate(180deg); }
+.ask-process[open] > summary .icon, .ask-passages[open] > summary .icon { transform: rotate(180deg); }
 .ask-process ul { display: grid; gap: var(--space-10); margin: var(--space-4) 0 var(--space-12); padding: 0; list-style: none; }
 .ask-process li { display: grid; grid-template-columns: var(--space-22) minmax(0, 1fr); gap: var(--space-10); align-items: start; }
 .ask-process li > .icon { margin-top: .2em; }

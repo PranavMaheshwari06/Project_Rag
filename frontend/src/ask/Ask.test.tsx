@@ -59,8 +59,8 @@ async function ask(q: string) {
   await act(async () => void fireEvent.click(askButton()))
 }
 const turn = (q: string) => screen.getByRole('article', { name: q })
-const sourcesOf = (q: string) => within(turn(q)).getByRole('region', { name: /^Sources?$/ })
-const noSources = (q: string) => expect(within(turn(q)).queryByRole('region', { name: /^Sources?$/ })).toBeNull()
+const sourcesOf = (q: string) => within(turn(q)).getByRole('region', { name: /^Sources?\b/ })
+const noSources = (q: string) => expect(within(turn(q)).queryByRole('region', { name: /^Sources?\b/ })).toBeNull()
 const signalOf = (i = 0) => fetchMock.mock.calls[i][1].signal as AbortSignal
 
 describe('Ask: sending', () => {
@@ -100,6 +100,7 @@ describe('Ask: sending', () => {
     show()
     await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Do I need APS for TUM?' })))
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).query).toBe('Do I need APS for TUM?')
+    expect(document.activeElement).toBe(box()) // the examples go away
   })
 })
 
@@ -176,12 +177,13 @@ describe('Ask: answers', () => {
 
   it('lists a page once with every part used, and also a source the words do not name', async () => {
     const cite = (marker: number, page: string, section_path: string) => ({ marker, chunk_id: `c${marker}`, url: `https://www.tum.de/${page}`, title: page, section_path })
-    answered({ text: 'Fee [1][2].', citations: [cite(1, 'fees', 'Winter'), cite(2, 'fees', 'Summer'), cite(3, 'dates', 'Terms')] })
+    answered({ text: 'Fee [1][2].', citations: [cite(1, 'fees', 'Winter'), { ...cite(2, 'fees', 'Summer'), title: 'late fees' }, cite(3, 'dates', 'Terms')] })
     show()
     await ask('q')
     const items = within(sourcesOf('q')).getAllByRole('listitem').map((li) => li.textContent)
     expect(items).toHaveLength(2)
     expect(items[0]).toContain('WinterSummer')
+    expect(items[0]).toContain('fees; late fees')
     expect(items[1]).toContain('dates')
     expect(within(turn('q')).getAllByRole('button', { name: /^Source / })).toHaveLength(1)
   })
@@ -294,6 +296,15 @@ describe('Ask: failures', () => {
     await ask('first')
     await ask('second')
     await act(async () => void fireEvent.click(within(turn('first')).getByRole('button', { name: 'Ask again' })))
+    expect(askButton().textContent).toBe('Ask again in 30 s')
+  })
+
+  it('a new conversation does not end the wait', async () => {
+    fetchMock.mockImplementationOnce(async () => new Response('{}', { status: 429, headers: { 'Retry-After': '30' } }))
+    show()
+    await ask('q')
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'New conversation' })))
+    expect(screen.queryByRole('article')).toBeNull()
     expect(askButton().textContent).toBe('Ask again in 30 s')
   })
 
