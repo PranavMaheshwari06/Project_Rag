@@ -39,7 +39,7 @@ test('journey 1: the typed profile gives the engine answer, its sources, and sur
   await page.getByRole('button', { name: /^English/ }).click()
   await page.getByRole('group', { name: 'English test' }).getByRole('radio', { name: 'IELTS Academic' }).check()
   await page.getByLabel('Overall score').fill('7.0')
-  await page.getByRole('button', { name: /Entrance tests/ }).click()
+  await page.getByRole('button', { name: /^Entrance tests/ }).click()
   await page.getByRole('group', { name: 'GRE General Test' }).getByRole('radio', { name: 'I took it' }).check()
   await page.getByLabel('GRE quantitative').fill('166')
   await page.getByLabel('GRE analytical writing').fill('3.5')
@@ -47,7 +47,7 @@ test('journey 1: the typed profile gives the engine answer, its sources, and sur
   await page.getByLabel('GATE paper').fill('CS')
   await page.getByLabel('GATE year').fill('2026')
   await page.getByRole('radio', { name: 'Qualified', exact: true }).check()
-  await page.getByRole('button', { name: /Money and visa/ }).click()
+  await page.getByRole('button', { name: /^Money and visa/ }).click()
   await page.getByLabel('I have a uni-assist VPD').check()
   await accessible(page)
 

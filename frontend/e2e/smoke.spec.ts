@@ -238,8 +238,7 @@ test('a warm server never shows the Waking screen', async ({ page }) => {
 test('Check: a reload keeps the programmes (URL) and what was typed (tab storage), with no empty-then-filled frame', async ({ page }) => {
   await page.goto('/check')
   await page.getByRole('checkbox', { name: /M\.Sc\. Informatics/ }).check()
-  await page.getByRole('radio', { name: 'Summer' }).click() // the choice lives in the address, which follows a moment later
-  await expect(page.getByRole('radio', { name: 'Summer' })).toBeChecked()
+  await page.getByRole('radio', { name: 'Summer' }).check() // fails if the tick lags behind the click
   await page.getByLabel('Country of your degree').selectOption('India')
   await page.getByLabel('Total credits').fill('about 240')
   await page.getByLabel('Your grade').focus()
