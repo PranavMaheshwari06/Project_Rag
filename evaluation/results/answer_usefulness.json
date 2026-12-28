@@ -2,7 +2,7 @@
   "keyless": {
     "code": {
       "measured_on": "2026-12-28",
-      "search": "f96f2699619b1732",
+      "search": "c05c4632ffd6d06d",
       "answers": "155a859160f3a77a",
       "model": "d64cbf5b2b0097e4",
       "scoring": "6dda58feea48fb50",
@@ -15,19 +15,19 @@
       "items": 108,
       "graded_facts": 108,
       "buckets": {
-        "buried": 24,
-        "ok": 38,
-        "composition_miss": 29,
+        "composition_miss": 30,
+        "ok": 34,
+        "buried": 25,
+        "retrieval_miss": 8,
         "refused": 3,
-        "retrieval_miss": 11,
-        "selection_miss": 3
+        "selection_miss": 8
       },
-      "fact_up_front": 0.35185185185185186,
-      "fact_in_answer": 0.5740740740740741,
+      "fact_up_front": 0.3148148148148148,
+      "fact_in_answer": 0.5462962962962963,
       "shape_failures": {
-        "low_evidence": 66,
+        "low_evidence": 60,
         "too_long": 105,
-        "question_line": 27
+        "question_line": 25
       },
       "shape_clean": 0.027777777777777776
     },
@@ -35,32 +35,32 @@
       "items": 142,
       "graded_facts": 57,
       "buckets": {
-        "refused": 5,
-        "retrieval_miss": 5,
+        "refused": 6,
+        "retrieval_miss": 6,
+        "ok": 17,
         "buried": 15,
-        "ok": 18,
         "composition_miss": 11,
-        "selection_miss": 3
+        "selection_miss": 2
       },
-      "fact_up_front": 0.3157894736842105,
-      "fact_in_answer": 0.5789473684210527,
+      "fact_up_front": 0.2982456140350877,
+      "fact_in_answer": 0.5614035087719298,
       "shape_failures": {
-        "low_evidence": 39,
-        "question_line": 26,
-        "too_long": 55
+        "low_evidence": 41,
+        "question_line": 27,
+        "too_long": 54
       },
       "shape_clean": 0.5,
-      "pass": 103,
+      "pass": 102,
       "of": 142,
       "by_expected": {
         "drafts": 0,
         "dev": {
           "answer": {
-            "pass": "15/42",
-            "rate": 0.357,
+            "pass": "14/42",
+            "rate": 0.333,
             "interval": [
-              0.23,
-              0.508
+              0.21,
+              0.484
             ]
           },
           "clarify": {

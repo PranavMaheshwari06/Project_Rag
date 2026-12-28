@@ -57,3 +57,37 @@ def test_accordion_scope_headings_precede_their_content():
     assert doc.text.index("#### Foreign degree") < doc.text.index("31 May")
     assert doc.text.count("#### Exemptions") == 1
     assert "#### Profile tab" not in doc.text
+
+
+def test_text_placed_straight_in_a_box_is_kept_in_order():
+    doc = _parse('''<main><h2>Profile</h2><p>Language: English</p><div class="grid">
+      <div><span>Application deadline:</span></div>
+      <div><span>Non-EU nationals</span><br><strong>First semester:</strong> July 15 for winter term<br></div></div>
+      <h3>Next</h3></main>''')
+    assert "Non-EU nationals First semester: July 15 for winter term" in doc.text
+    order = ["Language: English", "Application deadline:", "Non-EU nationals", "### Next"]
+    assert [doc.text.index(s) for s in order] == sorted(doc.text.index(s) for s in order)
+
+
+def test_loose_text_beside_a_paragraph_is_kept_once():
+    doc = _parse('<main><div>Fees are due. <a href="/x">See the list</a><p>Pay by May.</p>Late fees apply.</div></main>')
+    assert doc.text == "Fees are due. See the list\n\nPay by May.\n\nLate fees apply."
+
+
+def test_a_box_of_links_or_buttons_is_a_menu_and_stays_out():
+    doc = _parse('<main><div><a href="/a">Search results</a> | <a href="/b">Contact</a></div>'
+                 '<div><button>Apply now</button></div><!-- note --><p>Content</p></main>')
+    assert doc.text == "Content"
+
+
+def test_boxes_inside_tables_and_lists_are_not_repeated():
+    doc = _parse("<main><table><tr><td><div>IELTS</div></td><td>6.5</td></tr></table><ul><li><div>Passport</div></li></ul></main>")
+    assert doc.text.count("IELTS") == 1 and doc.text.count("Passport") == 1
+
+
+def test_photo_credits_and_repeated_widget_labels_in_boxes_stay_out():
+    row = "<h3>Step {}</h3><div>Permalink:</div><p>Text {}.</p>"
+    text = _parse("<main><div>© Jane Doe</div><div>Copyright: © Jane Doe</div><div>Limited capacity:</div><div>no</div>"
+                  + "".join(row.format(i, i) for i in range(3)) + "<div>Other:</div><div>no</div></main>").text
+    assert "Jane Doe" not in text and "Permalink" not in text
+    assert text.count("no") == 2 and "Limited capacity:" in text  # a value may repeat once

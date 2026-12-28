@@ -13,6 +13,7 @@
 - {id: de/rules/daad-finances, url: "https://www.daad.de/en/studying-in-germany/living-in-germany/finances/", country: DE, layer: rules, stage: visa_funds}
 - {id: de/rules/uni-assist-apply-in-6-steps, url: "https://www.uni-assist.de/en/apply-in-6-steps/", country: DE, layer: rules, stage: before_applying}
 - {id: de/rules/uni-assist-faq-plan-application, url: "https://www.uni-assist.de/en/faqs/plan-your-application/", country: DE, layer: rules, stage: before_applying}
+- {id: de/rules/uni-assist-faq, url: "https://www.uni-assist.de/en/faqs/apply-online/", country: DE, layer: rules, stage: before_applying, title: uni-assist FAQ - Apply online}
 - {id: de/rules/aps-india-home, url: "https://aps-india.de/", country: DE, layer: rules, stage: before_applying, title: APS India - Academic Evaluation Centre}
 - {id: de/rules/aps-india-faqs, url: "https://aps-india.de/faqs/", country: DE, layer: rules, stage: before_applying, title: APS India FAQs}
 - {id: de/rules/aps-india-leaflet-graduates-2026, url: "https://aps-india.de/wp-content/uploads/2026/06/Leaflet_BA_Graduates_English_dMAT_June2026.pdf", country: DE, layer: rules, stage: before_applying, title: APS India leaflet for graduates (valid as of June 2026)}
@@ -43,6 +44,8 @@
 - {id: de/rwth/cs-msc/programme, url: "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/studiengaenge/liste-aktuelle-studiengaenge/studiengangbeschreibung/~bcfg/informatik-m-sc/?lidx=1", country: DE, layer: university, university: RWTH Aachen, programme: M.Sc. Computer Science}
 - {id: de/rwth/cs-msc/application, url: "https://www.informatik.rwth-aachen.de/cms/informatik/studium/vor-dem-studium/bewerbungsinfos/master-informatik/~npsy/bewerbungsverfahren/?lidx=1", country: DE, layer: university, university: RWTH Aachen, programme: M.Sc. Computer Science}
 - {id: de/rwth/cs-msc/department, url: "https://www.informatik.rwth-aachen.de/cms/informatik/studium/vor-dem-studium/bewerbungsinfos/~npqg/master-informatik/?lidx=1", country: DE, layer: university, university: RWTH Aachen, programme: M.Sc. Computer Science}
+# id-based PDF URL, like the language requirements below; official German text of 18 September 2025 (no. 2025/340)
+- {id: de/rwth/cs-msc/exam-regulations, url: "https://www.rwth-aachen.de/global/show_document.asp?id=aaaaaaaadfeqdnv", country: DE, layer: university, university: RWTH Aachen, programme: M.Sc. Computer Science, title: RWTH M.Sc. Computer Science examination regulations 2025/340}
 - {id: de/rwth/ds-msc/programme, url: "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/studiengaenge/liste-aktuelle-studiengaenge/studiengangbeschreibung/~pzpc/data-science-m-sc/?lidx=1", country: DE, layer: university, university: RWTH Aachen, programme: M.Sc. Data Science}
 - {id: de/rwth/ds-msc/requirements, url: "https://sc.informatik.rwth-aachen.de/en/studium/master/master-data-science/", country: DE, layer: university, university: RWTH Aachen, programme: M.Sc. Data Science}
 - {id: de/rwth/ds-msc/application, url: "https://sc.informatik.rwth-aachen.de/en/studium/master/master-data-science/application-for-admission/", country: DE, layer: university, university: RWTH Aachen, programme: M.Sc. Data Science}
@@ -60,6 +63,7 @@
 - {id: de/tub/cs-msc/suitability-form, url: "https://www.static.tu.berlin/fileadmin/www/10000040/1_Studium_Lehre/1_Studienangebot/2_Masterstudiengaenge/2_M_CS/MScCS-SAF.2020-10.pdf", country: DE, layer: university, university: TU Berlin, programme: M.Sc. Computer Science, title: TU Berlin M.Sc. Computer Science suitability assessment form}
 - {id: de/tub/eecs-application-faq, url: "https://www.tu.berlin/en/eecs/academics-teaching/study-offer/application-admission-faq", country: DE, layer: university, university: TU Berlin, stage: before_applying}
 - {id: de/tub/admission-requirements, url: "https://www.tu.berlin/en/studierendensekretariat/requirements-for-admission-to-a-degree-program", country: DE, layer: university, university: TU Berlin, stage: before_applying}
+- {id: de/tub/masters-checklist-foreign-degree, url: "https://www.tu.berlin/en/go3026/", country: DE, layer: university, university: TU Berlin, stage: before_applying}
 - {id: de/berlin/residence-permit-study, url: "https://service.berlin.de/dienstleistung/305244/en/", country: DE, layer: rules, stage: arrival, university: TU Berlin}
 - {id: de/berlin/immigration-study, url: "https://www.berlin.de/einwanderung/en/residence/study/", country: DE, layer: rules, stage: arrival, university: TU Berlin}
 - {id: de/berlin/visa-studying, url: "https://www.berlin.de/einwanderung/en/entry/visa-procedure/longer-stays/artikel.1047861.en.php", country: DE, layer: rules, stage: visa_document, university: TU Berlin}
@@ -97,6 +101,7 @@
 - {id: de/tu-darmstadt/cs-msc/programme, url: "https://www.tu-darmstadt.de/studieren/studieninteressierte/studienangebot_studiengaenge/studiengang_334656.en.jsp", country: DE, layer: university, university: TU Darmstadt, programme: M.Sc. Computer Science}
 - {id: de/tu-darmstadt/aiml-msc/programme, url: "https://www.tu-darmstadt.de/studieren/studieninteressierte/studienangebot_studiengaenge/studiengang_334592.en.jsp", country: DE, layer: university, university: TU Darmstadt, programme: M.Sc. Artificial Intelligence and Machine Learning}
 - {id: de/tu-darmstadt/informatics-master-admission-guide, url: "https://www.informatik.tu-darmstadt.de/studium_fb20/vor_dem_studium/bewerbung_1/bewerbung_2.en.jsp", country: DE, layer: university, university: TU Darmstadt, stage: before_applying}
+- {id: de/tu-darmstadt/health-insurance, url: "https://www.tu-darmstadt.de/studieren/studieninteressierte/internationale_studieninteressierte/austauschprogramme_inbound/artikel_details_de_en_77952.en.jsp", country: DE, layer: university, university: TU Darmstadt, stage: visa_funds}
 - {id: de/darmstadt/residence-permit, url: "https://www.tu-darmstadt.de/studieren/studierende_tu/internationale_studierende_1/aufenthalt_international/artikel_details_de_en_204992.en.jsp", country: DE, layer: rules, stage: arrival, university: TU Darmstadt}
 
 # ---------------------------------------------------------------- University of Stuttgart

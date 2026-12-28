@@ -94,3 +94,18 @@ def test_index_text_names_university_and_programme_before_the_text():
     chunk = chunk_document(doc, ChunkingCfg(min_section_tokens=1))[0]
     assert index_text(chunk).startswith("TUM | M.Sc. Informatics | Test Doc | Fees\n\n")
     assert "TUM" not in chunk.text  # shown and quoted text is unchanged
+
+
+def test_a_merged_chunk_is_named_after_the_section_that_fills_it():
+    """RWTH page: "Office Hours: please write an email", then the course requirements, in one chunk."""
+    needs = " ".join(f"course{i}" for i in range(60))
+    text = f"# Test Doc\n\n## Office Hours\n\nPlease write an email\n\n### Admission Requirements\n\n{needs}"
+    [chunk] = chunk_document(make_doc(text), ChunkingCfg(min_section_tokens=40))
+    assert chunk.section_path == "Test Doc > Office Hours > Admission Requirements"
+
+
+def test_overlap_does_not_name_the_next_chunk():
+    a, b = (" ".join(f"{w}{i}" for i in range(90)) for w in ("alpha", "beta"))
+    cfg = ChunkingCfg(target_tokens=100, max_tokens=100, overlap_ratio=0.15, min_section_tokens=5)
+    chunks = chunk_document(make_doc(f"# Test Doc\n\n### First\n\n{a}\n\n### Second\n\n{b}"), cfg)
+    assert [c.section_path.rsplit(" > ", 1)[-1] for c in chunks] == ["First", "Second"]

@@ -1,7 +1,7 @@
 {
   "schema_version": "rule-inventory-v1",
   "created_on": "2026-10-27",
-  "baseline_commit": "b85ae75",
+  "baseline_commit": "4e59a95",
   "baseline_refreshed_on": "2026-12-28",
   "status": "accepted",
   "author": "model_assisted",
@@ -9,7 +9,7 @@
   "scope": "Step 0 coverage inventory only; no executable eligibility rules or measured eligibility coverage.",
   "hash_method": "sha256; files are raw bytes; record hashes use original record JSON with sorted keys, compact separators and UTF-8 ensure_ascii=False; text hashes use cleaned source UTF-8.",
   "baseline_inputs": {
-    "config/settings.yaml": "cf9b0ddecbe461882e7a2c29102b433cdfb1004270a726060674c0e62729d4f7",
+    "config/settings.yaml": "fc25e287d720e49a3417b51860c2fe7c8c018bd71c3513681e3be26e8f6d3657",
     "data/audit/second_pass_audit.json": "1380635bf248f8087012260c785823a3a720dfebdc30ffa6195174f6d818c096",
     "data/checked/kit-m-sc-computational-and-data-science.json": "b5bf8372c3e1988d3b3d383cdce04f3c7455270036d38234abb3c2f7adc17161",
     "data/checked/kit-m-sc-computer-science.json": "fe21342cf7d081c1bd0bbb1afe13af1cdac4398f40072cd42e5e96dfb3d49779",
@@ -52,18 +52,18 @@
     "data/verified/university-of-stuttgart-m-sc-computer-science.json": "e9c0e7d2c49f1e64eebb43affa7d5338d1beaa8751af1fd4fbd5b16fb45f82bb",
     "evaluation/datasets/README.md": "6085586bb6ac7419802d3359396dcd9a8549dffb112a4b67f710d7dcf587d396",
     "evaluation/datasets/gold_qa.jsonl": "cf6976db7a67b6c93ede63a423facd3543f9e00e98f964112df55bdfbb16b4b2",
-    "evaluation/results/refusal_calibration.json": "f560c3183170e104789aff753f97e6f14a8feeaed6325e0597fdc627652f5bee",
+    "evaluation/results/refusal_calibration.json": "37c90b3c3108bcae99ae1594d946461bce5335fb5b173931b20391d506c55bff",
     "extraction/schemas.py": "8e7930917a10c83895e727b15f8d49448b5a54d1e8a2b83c9fab2d524ae1af65",
-    "frontend/public/benchmark.json": "d182fa3f9c924b9f069421356758b8f68d00fb19e0330c28694a0764d3aeb6eb",
-    "sources/manifest.json": "b091f232f2cc9f929feb5cf77f8e06dfda0ca734f3d4a95ee27389052b98d22e",
-    "sources/registry.yaml": "849bebb62d56d0c243f214dff821b8cb01f7c4d5a5256d43ab35c067fdaf8a50"
+    "frontend/public/benchmark.json": "c5e3a9c9ea03e213a03a3499d54d782b1067985fb033a7be3d7d0d3cf946b0bc",
+    "sources/manifest.json": "f6925217bb55856e109e3d7424ba38bffaf229ad38aad6e3760eec92c1a1cd2d",
+    "sources/registry.yaml": "877aac5066d7b111381fd2764bd8859e1a6ca7ab4e32258ad0c8b6c74a933489"
   },
   "sources": {
     "de/kit/cds-msc/programme": {
       "url": "https://www.sle.kit.edu/english/vorstudium/master-computational-data-science.php",
       "final_url": "https://www.sle.kit.edu/english/vorstudium/master-computational-data-science.php",
       "snapshot_sha256": "775b81d5fb17f1f88b6e2d73d0fc01bf45a19429ba46b8fc788557f268065b78",
-      "text_sha256": "2ed0e23498ec221974b65282c32a5c9d911a70d8131ecbaa07040e431619b966",
+      "text_sha256": "64a537bb115211a31fcccb20bb09c820fbdf1ec06fccd073fbd325b2e4975981",
       "fetched_at": "2026-10-16T08:35:40+00:00",
       "cache_file": "de/kit/cds-msc/programme.html"
     },
@@ -79,7 +79,7 @@
       "url": "https://www.informatik.kit.edu/english/mastercomputerscience.php",
       "final_url": "https://www.informatik.kit.edu/english/mastercomputerscience.php",
       "snapshot_sha256": "7643529b1a5e827f5b7bcbae322c1ebc804258829659f298b0ec9ea0564eb4f5",
-      "text_sha256": "50f9b4bc63e77c61dac6289e71ef9380949a92cbc95c516beda87a94c47a343d",
+      "text_sha256": "9b0263193892b569c213d96d67d893f52923b048c41cfa73bd3bdf8b0d80e5f7",
       "fetched_at": "2026-10-16T08:35:38+00:00",
       "cache_file": "de/kit/cs-msc/department.html"
     },
@@ -87,7 +87,7 @@
       "url": "https://www.sle.kit.edu/english/vorstudium/master-computer-science.php",
       "final_url": "https://www.sle.kit.edu/english/vorstudium/master-computer-science.php",
       "snapshot_sha256": "610ba763c81d40974c977c8a2fcd0a7d4a6cd53afe2318584cd69ffdd8af9b35",
-      "text_sha256": "15f37407839aabe61f8f3d50679375d1eb8e5f261226e1c52babf37503931fc1",
+      "text_sha256": "aa04bb9f448f3f2563fc1ef7890886e3279b46259dca15a6304560fedc99c170",
       "fetched_at": "2026-10-16T08:35:38+00:00",
       "cache_file": "de/kit/cs-msc/programme.html"
     },
@@ -95,7 +95,7 @@
       "url": "https://www.intl.kit.edu/istudies/12606.php",
       "final_url": "https://www.intl.kit.edu/istudies/12606.php",
       "snapshot_sha256": "2446fd81cfb24eea96751ec61c7356e6fde448a9f2ae0c9b6e275e1a3197b0a8",
-      "text_sha256": "a5a5ca1e5211e1986506ba9093284711f39e6ade2e5455664ce5fdc41af935bf",
+      "text_sha256": "1ff9cfd06ccc92f4cdadca1b80f48a88ccde340fe03be85cc2e9acf563697e41",
       "fetched_at": "2026-10-16T08:35:40+00:00",
       "cache_file": "de/kit/tuition-fees.html"
     },
@@ -119,7 +119,7 @@
       "url": "https://www.informatik.rwth-aachen.de/cms/informatik/studium/vor-dem-studium/bewerbungsinfos/~npqg/master-informatik/?lidx=1",
       "final_url": "https://www.informatik.rwth-aachen.de/cms/informatik/studium/vor-dem-studium/bewerbungsinfos/~npqg/master-informatik/?lidx=1",
       "snapshot_sha256": "5b11a0b98c2d712a1ca457f82f61b760bebe36e14c516100705b6356cde63bc8",
-      "text_sha256": "ae2b4110f6415eba84121bc6be75d09b2d079e4930ed9d18f82792f15f171f9a",
+      "text_sha256": "352d7b17043d0bcaa4cfb104ee785f05e6d1da006486945753e9e80d98af7b75",
       "fetched_at": "2026-10-05T12:20:26+00:00",
       "cache_file": "de/rwth/cs-msc/department.html"
     },
@@ -135,7 +135,7 @@
       "url": "https://sc.informatik.rwth-aachen.de/en/studium/master/master-data-science/application-for-admission/",
       "final_url": "https://sc.informatik.rwth-aachen.de/en/studium/master/master-data-science/application-for-admission/",
       "snapshot_sha256": "4e662e29daf7b232b908a0f2c1d412f8e3d02dfbb8700d6d793bcfde3e382c96",
-      "text_sha256": "c31aa1cef05a7394283a00bc8da5d33a1ae589273e3d8b1004f73c1616150d57",
+      "text_sha256": "59f83d15dcb252a2a571886256dd397b1b00ede9cc588f2a9e513b1812064486",
       "fetched_at": "2026-10-05T12:20:29+00:00",
       "cache_file": "de/rwth/ds-msc/application.html"
     },
@@ -151,7 +151,7 @@
       "url": "https://sc.informatik.rwth-aachen.de/en/studium/master/master-data-science/",
       "final_url": "https://sc.informatik.rwth-aachen.de/en/studium/master/master-data-science/",
       "snapshot_sha256": "238d119fe331bafc896be796e6f5cfd3f346f9f24c180a6556ddd74fd4bcc881",
-      "text_sha256": "042a1d69c406392d248b721abfa4867a1bf1dc9f46eb1bb1d580c0fafb46e140",
+      "text_sha256": "7c55e430c83ea92760ab864d2263ae16194752c5840bd24ad2b693809d9aeac2",
       "fetched_at": "2026-10-05T12:22:50+00:00",
       "cache_file": "de/rwth/ds-msc/requirements.html"
     },
@@ -175,7 +175,7 @@
       "url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung-um-einen-studienplatz/master-bewerbung/~dqml/bewerbung-master-internationale/?lidx=1",
       "final_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung-um-einen-studienplatz/master-bewerbung/~dqml/bewerbung-master-internationale/?lidx=1",
       "snapshot_sha256": "bb4acff8ecad23d070658006f118c4e2d723a48ff514a8593d690a816ef7d165",
-      "text_sha256": "38e6cfc698113230b0b1f5aad66bffacfe245edf2901b698a471d2ec3e441fb4",
+      "text_sha256": "df0d503bbda03b8775e1eb65046cc03d62e4c642c84baa598f31acd4d62048b8",
       "fetched_at": "2026-10-16T08:35:31+00:00",
       "cache_file": "de/rwth/master-application-international.html"
     },
@@ -191,7 +191,7 @@
       "url": "https://saarland-informatics-campus.de/en/studium-studies/data-science-and-artificial-intelligence-master/",
       "final_url": "https://saarland-informatics-campus.de/en/studium-studies/data-science-and-artificial-intelligence-master/",
       "snapshot_sha256": "2b9cdcb8c621fd4187d57ac707fb6d8df5d05d5a702f9538f20d5cebc834b29c",
-      "text_sha256": "00dd5b7cebdd7d10e785b1a35d38de73a3987e0696a50bffaf96f02153aecb37",
+      "text_sha256": "b4b324a0762ba79168b38fb744b653f683793e93d8bd7d1a812baeaac931b76b",
       "fetched_at": "2026-10-05T12:20:44+00:00",
       "cache_file": "de/saarland/dsai-msc/department.html"
     },
@@ -223,7 +223,7 @@
       "url": "https://www.tu-darmstadt.de/studieren/studieninteressierte/studienangebot_studiengaenge/studiengang_334592.en.jsp",
       "final_url": "https://www.tu-darmstadt.de/studieren/studieninteressierte/studienangebot_studiengaenge/studiengang_334592.en.jsp",
       "snapshot_sha256": "6c1aa04604a946fae2870f4bd122338e9ee74cdc10b8124d612a2620bd3bfe29",
-      "text_sha256": "bac923e79b4fe784adcf253e5bdb5d26ab8a512e05fb2be63800bb46754ff0e7",
+      "text_sha256": "d6951810377cd899a9d133ec2fc896b75fcc9fa4449d8617557549d558d09e21",
       "fetched_at": "2026-10-16T08:35:43+00:00",
       "cache_file": "de/tu-darmstadt/aiml-msc/programme.html"
     },
@@ -231,7 +231,7 @@
       "url": "https://www.tu-darmstadt.de/studieren/studieninteressierte/studienangebot_studiengaenge/studiengang_334656.en.jsp",
       "final_url": "https://www.tu-darmstadt.de/studieren/studieninteressierte/studienangebot_studiengaenge/studiengang_334656.en.jsp",
       "snapshot_sha256": "dba78264d70a998583aa5075346f6aa1542a1a8872277714a610812237409439",
-      "text_sha256": "51a890f5cb8c442a99debd1e05e3803691d9625a546d1daf3128771ceb459d4f",
+      "text_sha256": "f86218d8c6ef534e738ec56fb75b2f12151e7a0af0841da081fea389d5d6707a",
       "fetched_at": "2026-10-16T08:35:42+00:00",
       "cache_file": "de/tu-darmstadt/cs-msc/programme.html"
     },
@@ -239,7 +239,7 @@
       "url": "https://www.informatik.tu-darmstadt.de/studium_fb20/vor_dem_studium/bewerbung_1/bewerbung_2.en.jsp",
       "final_url": "https://www.informatik.tu-darmstadt.de/studium_fb20/vor_dem_studium/bewerbung_1/bewerbung_2.en.jsp",
       "snapshot_sha256": "e40caa50c27f10945d0273325952c3d4c08c68be2ed32d06fc56b7173f7c3095",
-      "text_sha256": "2dbaa4e0ebbb66e2dcaddf89374c1ca057c849494eb6a9b58a4dd30884fcf31d",
+      "text_sha256": "9121ebc2f7d01f13c36d353ea923635e5ea3e2cc8fa3eca480953ca198642e1c",
       "fetched_at": "2026-10-16T08:35:45+00:00",
       "cache_file": "de/tu-darmstadt/informatics-master-admission-guide.html"
     },
@@ -255,7 +255,7 @@
       "url": "https://www.tu.berlin/en/eecs/academics-teaching/study-offer/masters-programs/msc-computer-science-informatik/msc-cs-in-application-admission",
       "final_url": "https://www.tu.berlin/en/eecs/academics-teaching/organizing-your-studies/during-your-studies/msc-computer-science-informatik/msc-cs-in-application-admission",
       "snapshot_sha256": "c037dd9ca5ec4c2119f3f2bc32407c116178a691b6e8b2a634b93a9c3d5d5438",
-      "text_sha256": "f4b0febfe12cfb1d4e5561622c08dbc0e24ca36e14d50989ed681266b1859f07",
+      "text_sha256": "6c64c55a05323fbf9eeaea4a88d29a1e563b1e998892ee4594750fcdadbc6dfd",
       "fetched_at": "2026-10-05T12:20:33+00:00",
       "cache_file": "de/tub/cs-msc/application.html"
     },
@@ -287,7 +287,7 @@
       "url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_eignungsfeststellung_detail?autoid=73&set_language=en",
       "final_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_eignungsfeststellung_detail?autoid=73&set_language=en",
       "snapshot_sha256": "c04f9c9fb0530fb278e543307973842ca9016262e9317351c66b6a2ec6ccfabd",
-      "text_sha256": "dbe9b6cb4858d3903a5163684bde11863075d4c5021c75c67b95f5b88553d21a",
+      "text_sha256": "a40dafc7de4df2854b63aafc0eff06723f9e81dd761e86ce1190548ed27e7838",
       "fetched_at": "2026-10-05T12:20:53+00:00",
       "cache_file": "de/tud/cs-msc/aptitude-assessment.html"
     },
@@ -295,7 +295,7 @@
       "url": "https://tu-dresden.de/ing/informatik/studium/studienangebot/master-studiengaenge/m-sc-computer-science?set_language=en",
       "final_url": "https://tu-dresden.de/ing/informatik/studium/studienangebot/master-studiengaenge/m-sc-computer-science?set_language=en",
       "snapshot_sha256": "dad663252a140773337b5bef69f79216263743e1d15d683ee062aced6d0646c0",
-      "text_sha256": "45614995af64d519be42384d97e5dd7a8ce841d3d40e1b02f0431921799cf046",
+      "text_sha256": "2b6bdd4a65b2e8700c0a5ce623962b2691ccf468e2628082a60a710854dfc4c6",
       "fetched_at": "2026-10-05T12:20:50+00:00",
       "cache_file": "de/tud/cs-msc/department.html"
     },
@@ -303,7 +303,7 @@
       "url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en",
       "final_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en",
       "snapshot_sha256": "a93cf7fef895630279b8720bfc7a9b6090f13a8b302037c03527cfa23cf3b8a2",
-      "text_sha256": "c094614ce133f39f17d791ad168b2bc359d087d73c8c816346f124f1f7d611e7",
+      "text_sha256": "792f387c2d5b8fbe767a9c9d8c574bec98d0501271e7c3445b3da515df94d549",
       "fetched_at": "2026-10-05T12:20:51+00:00",
       "cache_file": "de/tud/cs-msc/programme.html"
     },
@@ -311,7 +311,7 @@
       "url": "https://tu-dresden.de/studium/vor-dem-studium/internationales/faq?set_language=en",
       "final_url": "https://tu-dresden.de/studium/vor-dem-studium/internationales/faq?set_language=en",
       "snapshot_sha256": "1ce4e5136c8ac73578f797704b0d004b0c2f0ea65666118cda447a0dd9acc0b1",
-      "text_sha256": "5bd75a3fee8911f22d7d889b653617b711e47841b5dcc4690d55bb287e509a41",
+      "text_sha256": "a01e7df9ec61a9c8931a409ae88b8ec9790cebbc9b0f0cbf75263741f38051b6",
       "fetched_at": "2026-10-05T12:20:58+00:00",
       "cache_file": "de/tud/international-faq.html"
     },
@@ -319,7 +319,7 @@
       "url": "https://tu-dresden.de/studium/im-studium/studienorganisation/rueckmeldung",
       "final_url": "https://tu-dresden.de/studium/im-studium/studienorganisation/rueckmeldung",
       "snapshot_sha256": "5e66f337136339a2dbe577ca4f25dc74b7e1c53959d2fbad1ad6d00b83c51566",
-      "text_sha256": "a8b2f984908f86ce0ae4a1e7fa1be800a6f625dd7095967332da80c4847fab82",
+      "text_sha256": "d045d159034af7e6c9bfbdfeab3103ccb3db31dc80e9229def92f52ee3137b5d",
       "fetched_at": "2026-10-27T20:28:10+00:00",
       "cache_file": "de/tud/semester-contribution.html"
     },
@@ -327,7 +327,7 @@
       "url": "https://www.cit.tum.de/en/cit/studies/degree-programs/master-data-engineering-and-analytics/",
       "final_url": "https://www.cit.tum.de/en/cit/studies/degree-programs/master-data-engineering-and-analytics/",
       "snapshot_sha256": "e735bedd11c1cd09e2706802e1bbc832d8db8db9c4269e4cf4670d8137ff780f",
-      "text_sha256": "244bff64ec519f37c91a3095c376a498e6865a616e3a3e373448db1dcee16d7e",
+      "text_sha256": "e043a569be77e3dc693d968056f891d618a2bdce8fb1e25ad56de10bf0a8f594",
       "fetched_at": "2026-10-05T12:22:49+00:00",
       "cache_file": "de/tum/dea-msc/department.html"
     },
@@ -335,7 +335,7 @@
       "url": "https://www.tum.de/en/studies/degree-programs/detail/data-engineering-and-analytics-master-of-science-msc",
       "final_url": "https://www.tum.de/en/studies/degree-programs/detail/data-engineering-and-analytics-master-of-science-msc",
       "snapshot_sha256": "7ce1ee6d2871b0bdc945012407b2778b59c6b18db1505a9c089c7b9f130a2d78",
-      "text_sha256": "90bc60de7a09849bd754ad5b0e517f915eb9abace6e2634a48fcfff5ad34258a",
+      "text_sha256": "2adab8dd144291792407a82b56aac6189ef3913cb487b952c89c42d05baebd60",
       "fetched_at": "2026-10-05T12:20:05+00:00",
       "cache_file": "de/tum/dea-msc/programme.html"
     },
@@ -343,7 +343,7 @@
       "url": "https://www.cit.tum.de/en/cit/studies/degree-programs/master-informatics/",
       "final_url": "https://www.cit.tum.de/en/cit/studies/degree-programs/master-informatics/",
       "snapshot_sha256": "e9f4876c2e9cfca9112f3d1fc6d58a4b42c9d7c06e9c6b13f86b2f950d9f63d6",
-      "text_sha256": "ab39f962e4cc06f8497513ad60167a2d0294fb66c52c2f6a6ff71a512916909a",
+      "text_sha256": "d5528c38922f1305f76e8ecbb340c8d8b0ff5923273f4895f297fe0f7dfe06f9",
       "fetched_at": "2026-10-05T12:20:05+00:00",
       "cache_file": "de/tum/informatics-msc/department.html"
     },
@@ -351,7 +351,7 @@
       "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-master-of-science-msc",
       "final_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-master-of-science-msc",
       "snapshot_sha256": "dbde1d9aa686460d8a1ff887ae449c45b257f9106c63d61b58e0772c50c74497",
-      "text_sha256": "8ef7fc94c43933a31410720ba7941d48ce6e42d17d332c6b76afa803cf82e043",
+      "text_sha256": "3a84af8c5332b5defad2ed5af248e4e23de8caea9eeb0e5f341f766c162cef22",
       "fetched_at": "2026-10-05T12:20:05+00:00",
       "cache_file": "de/tum/informatics-msc/programme.html"
     },
@@ -359,7 +359,7 @@
       "url": "https://www.tum.de/en/studies/application/application-info-portal/admission-requirements/language-certificates",
       "final_url": "https://www.tum.de/en/studies/application/application-info-portal/admission-requirements/language-certificates",
       "snapshot_sha256": "854072bdb44999e8a30004e65098efeaf7fbcc26fb2bbd4f942126e87a60fdf8",
-      "text_sha256": "d4044bd6804f51f162bfbc4e86b25922c410c8b63ce3b075ae54b3194808a214",
+      "text_sha256": "5b9f550ce52638570bac5f540e03e4a1a58fe32441a55712fc37708b2de89f78",
       "fetched_at": "2026-10-16T08:35:30+00:00",
       "cache_file": "de/tum/language-certificates.html"
     },
@@ -367,7 +367,7 @@
       "url": "https://www.f05.uni-stuttgart.de/en/cs/prospective-students/msc-computerscience/",
       "final_url": "https://www.f05.uni-stuttgart.de/en/cs/prospective-students/msc-computerscience/",
       "snapshot_sha256": "e59dc31283a675be95e0d72ed3e80636864d65d4210e63a717c918f92278d97d",
-      "text_sha256": "687a27d481f1f36af1a8a384fd3e27e893ce69b4a3646a63a813294c9393f594",
+      "text_sha256": "9988b619fbfb492f6dacc0b4204334f369154d0db04cfe90b7d66b61b7c469e7",
       "fetched_at": "2026-10-16T08:35:47+00:00",
       "cache_file": "de/ustutt/cs-msc/department.html"
     },
@@ -383,7 +383,7 @@
       "url": "https://www.uni-stuttgart.de/en/study/study-programs/Computer-Science-M.Sc.-00001/",
       "final_url": "https://www.uni-stuttgart.de/en/study/study-programs/Computer-Science-M.Sc.-00001/",
       "snapshot_sha256": "4a387ef48caff87c2677e88115ec12a8900a41a59c297f2c48d3e8fec87246a2",
-      "text_sha256": "981895b7d1c6a5cc952852e6aa8b421f93cd6f6530a04cb2b5bfedbf95675fc1",
+      "text_sha256": "6838a9b8dc98cc741fbf7d3cd37c8f7b4770159d4b61f17a9bf9f7d7158885df",
       "fetched_at": "2026-10-16T08:35:47+00:00",
       "cache_file": "de/ustutt/cs-msc/programme.html"
     },

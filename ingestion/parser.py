@@ -6,15 +6,19 @@ passes through. No per-site selectors: the only structural rule is "prefer
 
 import io
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ingestion.crawler import RawDoc
 
 H1_RE = re.compile(r"^#\s+(.*)", re.MULTILINE)
 MAIN_RE = re.compile(r"<main[\s>].*</main>", re.DOTALL | re.IGNORECASE)
 BOILERPLATE = ["nav", "header", "footer", "aside", "script", "style", "form", "noscript"]
+BLOCKS = ["h1", "h2", "h3", "h4", "h5", "h6", "p", "pre", "ul", "ol", "table", "dl"]
+BOXES = ["main", "body", "div", "section", "article", "figure", "details"]
+CREDIT_RE = re.compile(r"(copyright\W*)?©", re.IGNORECASE)
 
 
 @dataclass
@@ -72,7 +76,8 @@ def _from_html(html: str) -> tuple[str, str | None]:
         if el.name not in {"h1", "h2", "h3", "h4", "h5", "h6"} and not el.find_parent(["p", "li", "table", "dl"]):
             el.name = "h4"
     lines: list[str] = []
-    for el in body.find_all(["h1", "h2", "h3", "h4", "h5", "h6", "p", "pre", "ul", "ol", "table", "dl"]):
+    _loose_text_to_paragraphs(soup, body)
+    for el in body.find_all(BLOCKS):
         if el.find_parent(["pre", "li", "table", "dl"]):
             continue  # already rendered by the parent element
         if el.name[0] == "h":
@@ -100,6 +105,41 @@ def _from_html(html: str) -> tuple[str, str | None]:
             if text:
                 lines.append(text)
     return "\n\n".join(lines), title
+
+
+def _loose_text_to_paragraphs(soup: BeautifulSoup, body: Tag) -> None:
+    """Wrap text that sits straight in a box, outside any paragraph, list or table, in a <p>. The KIT pages give
+    their deadlines that way. Left out: a run made only of links or buttons (a menu), photo credits, and a short label
+    that a widget repeats down the page ("Permalink:", "Play Video")."""
+    runs: list[list] = []
+    for box in [body, *body.find_all(BOXES)]:
+        if box.find_parent(BLOCKS):
+            continue  # a table cell or list item renders its own text
+        run: list = []
+        for child in [*box.children, None]:
+            if child is not None and not (isinstance(child, Tag)
+                                          and (child.name in BLOCKS + BOXES or child.find(BLOCKS + BOXES))):
+                run.append(child)
+                continue
+            if any(c.isalnum() for node in run for c in _own_words(node)):
+                runs.append(run)
+            run = []
+    texts = [" ".join("".join(n.get_text() for n in run).split()) for run in runs]
+    seen = Counter(texts)
+    for run, text in zip(runs, texts):
+        # ponytail: a value given three times in boxes ("no") would go too; no page of the corpus does that
+        if CREDIT_RE.match(text) or (seen[text] >= 3 and len(text.split()) <= 3):
+            continue
+        p = soup.new_tag("p")
+        run[0].insert_before(p)
+        p.extend(run)
+
+
+def _own_words(node) -> str:
+    """The text of a node without its links and buttons."""
+    if not isinstance(node, Tag):
+        return node if type(node) is NavigableString else ""  # not a comment
+    return "" if node.name in ("a", "button") else "".join(_own_words(c) for c in node.children)
 
 
 def _md_table(rows: list[list[str | None]]) -> str:

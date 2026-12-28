@@ -121,6 +121,10 @@
       "url": "https://www.uni-assist.de/en/apply-in-6-steps/",
       "title": null
     },
+    "de/rules/uni-assist-faq": {
+      "url": "https://www.uni-assist.de/en/faqs/apply-online/",
+      "title": "uni-assist FAQ - Apply online"
+    },
     "de/rules/uni-assist-faq-plan-application": {
       "url": "https://www.uni-assist.de/en/faqs/plan-your-application/",
       "title": null
@@ -136,6 +140,10 @@
     "de/rwth/cs-msc/department": {
       "url": "https://www.informatik.rwth-aachen.de/cms/informatik/studium/vor-dem-studium/bewerbungsinfos/~npqg/master-informatik/?lidx=1",
       "title": null
+    },
+    "de/rwth/cs-msc/exam-regulations": {
+      "url": "https://www.rwth-aachen.de/global/show_document.asp?id=aaaaaaaadfeqdnv",
+      "title": "RWTH M.Sc. Computer Science examination regulations 2025/340"
     },
     "de/rwth/cs-msc/programme": {
       "url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/studiengaenge/liste-aktuelle-studiengaenge/studiengangbeschreibung/~bcfg/informatik-m-sc/?lidx=1",
@@ -221,6 +229,10 @@
       "url": "https://www.tu-darmstadt.de/studieren/studieninteressierte/studienangebot_studiengaenge/studiengang_334656.en.jsp",
       "title": null
     },
+    "de/tu-darmstadt/health-insurance": {
+      "url": "https://www.tu-darmstadt.de/studieren/studieninteressierte/internationale_studieninteressierte/austauschprogramme_inbound/artikel_details_de_en_77952.en.jsp",
+      "title": null
+    },
     "de/tu-darmstadt/informatics-master-admission-guide": {
       "url": "https://www.informatik.tu-darmstadt.de/studium_fb20/vor_dem_studium/bewerbung_1/bewerbung_2.en.jsp",
       "title": null
@@ -243,6 +255,10 @@
     },
     "de/tub/eecs-application-faq": {
       "url": "https://www.tu.berlin/en/eecs/academics-teaching/study-offer/masters-programs/faq-application-admission-master",
+      "title": null
+    },
+    "de/tub/masters-checklist-foreign-degree": {
+      "url": "https://www.tu.berlin/en/i-a-office-of-student-affairs/masters-application-enrollment/application/applying-with-a-primary-university-degree-from-a-foreign-university/checklist-documents-for-applicants-with-a-primary-university-degree-from-a-foreign-university",
       "title": null
     },
     "de/tud/cs-msc/aptitude-assessment": {
