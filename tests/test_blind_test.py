@@ -2,7 +2,7 @@
 
 import pytest
 
-from scripts.blind_test import has_facts, summarize, why_not
+from scripts.blind_test import BLIND, NEW_PAGES, PARSER_FIX, has_facts, load_jsonl, summaries, summarize, why_not
 
 STAMP = {"commit": "c1", "questions_sha256": "q1"}
 ITEM = {"qid": "h01", "facts": ["May 31|31 May"], "evidence": [{"doc_id": "d", "quote": "x"}], "reviewed_by": "human"}
@@ -38,3 +38,16 @@ def test_a_refusal_never_counts_as_an_answer():
     s = summarize([ITEM, trap], rows)
     assert (s["fact_in_answer"]["count"], s["false_refusals"]["count"], s["declined"]["count"]) == (0, 1, 1)
     assert s["llm_calls"] == 2
+
+
+def test_the_score_is_also_given_without_the_questions_that_changed_the_corpus():
+    """Those questions showed which pages were missing, so their answers are not independent evidence."""
+    qids = ["h01", *NEW_PAGES, *PARSER_FIX]
+    rows = [{"qid": q, "refused": False, "text": "31 May" if q != "h01" else "no idea", "usage": None} for q in qids]
+    s = summaries([{**ITEM, "qid": q} for q in qids], rows)
+    counts = {name: (part["fact_in_answer"]["count"], part["fact_in_answer"]["of"]) for name, part in s.items()}
+    assert counts == {"all": (5, 6), "without_new_pages": (1, 2), "without_new_pages_and_parser_fix": (0, 1)}
+
+
+def test_the_excluded_questions_are_in_the_blind_set():
+    assert {*NEW_PAGES, *PARSER_FIX} <= {i["qid"] for i in load_jsonl(BLIND)}

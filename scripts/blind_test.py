@@ -5,7 +5,10 @@ key from .env. The questions were committed before any answer existed, and nothi
 script refuses to start while a label is unreviewed or the code has uncommitted changes, and refuses to run again once
 a result exists. A run stopped by quota continues, but only on the same commit and the same questions.
 
-A fact may list accepted wordings: "May 31|31 May"."""
+A fact may list accepted wordings: "May 31|31 May".
+
+Writing the answers showed that four pages were missing and that the parser dropped text on a fifth. Both were fixed
+before the run, so the result is also given without those questions."""
 
 import argparse
 import hashlib
@@ -24,6 +27,8 @@ from scripts.answer_usefulness import ask_route, load_jsonl, route_client  # noq
 BLIND = REPO / "evaluation/datasets/blind_qa.jsonl"
 ROWS = REPO / "evaluation/results/blind_test.jsonl"
 OUT = REPO / "evaluation/results/blind_test.json"
+NEW_PAGES = ("h03", "h17", "h41", "h60")  # answered only by pages added because of these questions
+PARSER_FIX = ("h58",)  # the page was there, its deadline was dropped
 
 
 def has_facts(facts: list[str], text: str) -> bool:
@@ -62,6 +67,14 @@ def summarize(items: list[dict], rows: list[dict]) -> dict:
             "llm_calls": sum((r["usage"] or {}).get("llm_calls", 0) for r in rows)}
 
 
+def summaries(items: list[dict], rows: list[dict]) -> dict:
+    def without(qids: tuple[str, ...]) -> dict:
+        return summarize([i for i in items if i["qid"] not in qids], [r for r in rows if r["qid"] not in qids])
+
+    return {"all": without(()), "without_new_pages": without(NEW_PAGES),
+            "without_new_pages_and_parser_fix": without(NEW_PAGES + PARSER_FIX)}
+
+
 def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
 
@@ -89,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
             with ROWS.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(row, ensure_ascii=False) + "\n")
     rows = load_jsonl(ROWS)
-    result = {"set": "blind", **stamp, "run_on": sorted({r["run_on"] for r in rows}), **summarize(items, rows)}
+    result = {"set": "blind", **stamp, "run_on": sorted({r["run_on"] for r in rows}), **summaries(items, rows)}
     OUT.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
     return 0
