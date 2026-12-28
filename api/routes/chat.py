@@ -19,7 +19,8 @@ from api.routes.answer import answer_steps
 from api.stream import Event, sse
 from core.config import get_settings
 from core.exceptions import BadRequestError, ServiceUnavailableError, TooManyRequestsError, UpstreamError
-from generation.coverage import clear_scope, coverage_note
+from generation.answer_generator import fixed_reply
+from generation.coverage import coverage_note
 from schemas.answer import AnswerResponse
 from schemas.chat import ChatRequest
 
@@ -78,25 +79,23 @@ def agent_stream(body: ChatRequest, cache: TTLCache | None) -> Iterator[Event]:
 
 def auto_events(body: ChatRequest, request: Request, cache: TTLCache | None) -> Iterator[Event]:
     """One-shot first; the agent only when that outcome is worth its calls (agent.loop.should_escalate). A question
-    with a profile goes straight to the agent: one-shot cannot see the profile, so it answers that the student's
+    with a profile goes straight to the agent (unless a fixed reply answers it; a redirect is the agent's job there,
+    because it can run the eligibility check): one-shot cannot see the profile, so it answers that the student's
     qualifications are unknown, and an answer is never escalated. If the model fails under the agent, one-shot's
     outcome is the answer: it can quote passages without a model."""
-    if body.profile is not None and get_llm_client().available:
+    fixed = fixed_reply(body.query)
+    if (body.profile is not None and get_llm_client().available
+            and (fixed is None or fixed.refusal_reason == "redirect")):
         try:
             yield from agent_stream(body, cache)
         except (UpstreamError, TooManyRequestsError) as e:
             log.warning("the agent stopped (%s): giving the one-shot outcome", type(e).__name__)
             yield from oneshot_events(body, request, cache)
         return
-    top = 0.0
     for name, data in oneshot_events(body, request, cache):
-        if name == "sources" and data["chunks"]:
-            top = data["chunks"][0]["rerank_score"] or 0.0  # the score the refusal gate looked at
         if (name == "answer" and get_llm_client().available
                 and not body.filters and body.user_source is None  # the agent sees neither
-                # a note alone may be wrong; when the strict rule agrees, the agent would refuse too
-                and (data["coverage"] is None or clear_scope(body.query) is None)
-                and should_escalate(data["refusal_reason"], top, get_settings().agent.escalate_min_score)):
+                and should_escalate(data["refusal_reason"])):
             yield "escalated", {"refusal_reason": data["refusal_reason"]}
             try:
                 yield from agent_stream(body, cache)

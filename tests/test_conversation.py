@@ -10,7 +10,14 @@ import pytest
 from core.config import load_settings
 from evaluation.answer_usefulness import ELIGIBILITY_CLAIM_RE
 from generation.answer_generator import generate_answer
-from generation.conversation import OFF_TOPIC, REPLIES, conversation_reply, off_topic
+from generation.conversation import (
+    NOT_IN_PAGES,
+    OFF_TOPIC,
+    REPLIES,
+    conversation_reply,
+    off_topic,
+    other_programme,
+)
 from generation.prompt_builder import REFUSAL_TEXT
 from schemas.common import Chunk, RetrievedChunk
 
@@ -76,7 +83,7 @@ def test_redirect_names_the_check_and_never_a_verdict():
 
 def test_replies_are_fixed_text_without_citations_and_clarify_asks():
     assert all("[" not in t for t in REPLIES.values())
-    assert not any(ELIGIBILITY_CLAIM_RE.search(t) for t in [*REPLIES.values(), OFF_TOPIC])  # no reply reads as a verdict
+    assert not any(ELIGIBILITY_CLAIM_RE.search(t) for t in [*REPLIES.values(), OFF_TOPIC, NOT_IN_PAGES])  # no reply reads as a verdict
     assert "?" in REPLIES["clarify"] and REFUSAL_TEXT not in REPLIES.values()
 
 
@@ -92,5 +99,18 @@ def test_off_topic_rewords_only_a_gate_refusal_with_no_study_word():
     pizza = generate_answer("best pizza place in munich?", hits(low), settings, NoLLM())
     assert pizza.refused and pizza.refusal_reason == "gate" and pizza.text == OFF_TOPIC
     dog = generate_answer("can I bring my pet dog on a german student visa", hits(low), settings, NoLLM())
-    assert dog.refused and dog.text == REFUSAL_TEXT  # an admissions word: the plain refusal stays
+    assert dog.refused and dog.text == NOT_IN_PAGES  # an admissions word: it may be a miss
     assert off_topic("how do I cook biryani") and not off_topic("ielts") and not off_topic("aps")
+
+
+@pytest.mark.parametrize("query, other", [
+    ("TUM MBA fees", True),
+    ("TU Berlin mechanical engineering masters ielts", True),
+    ("master's in psychology at KIT", True),
+    ("bachelor in mechanical engineering, can I apply for the TUM informatics master?", False),
+    ("my degree is in electrical engineering, which masters can I apply to?", False),
+    ("I have an MBA, can I apply for another master's?", False),
+    ("is law or medicine covered by the student health insurance?", False),
+])
+def test_only_a_programme_in_another_subject_is_turned_away(query, other):
+    assert other_programme(query) is other

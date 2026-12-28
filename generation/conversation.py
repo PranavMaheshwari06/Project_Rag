@@ -21,14 +21,27 @@ REPLIES = {
                  "requirements one by one, with margins and sources. You can ask me about any single requirement "
                  "here."),
 }
-OFF_TOPIC = ("I can only help with admission to English-taught Computer Science, Data Science and AI master's "
-             "programmes in Germany. " + EXAMPLES)
+OFF_TOPIC = ("Sorry, that one is outside my lecture hall. I can only help with admission to English-taught Computer "
+             "Science, Data Science and AI master's programmes in Germany. " + EXAMPLES)
+# the gate refused a question that does sound like admissions
+NOT_IN_PAGES = ("Sorry, I searched my official pages and came back empty-handed. I'd rather send you to the source "
+                "than guess: please check the university's own page or its international office. If you left "
+                "out the university or programme, name it and ask me again.")
 
 # a message made only of these words is small talk; the second set makes it thanks or goodbye
 GREETING_WORDS = set("hi hello hey hiya there good morning afternoon evening how are you doing who what can do a "
                      "bot u help me is this".split())
 THANKS_WORDS = set("thanks thank thx so much that helped ok okay bye goodbye cool got it nice lol great perfect "
                    "cheers alright see ya".split())
+# a programme outside computer science, data science and AI, asked about as the target. The student's own subject
+# ("my bachelor is in mechanical engineering") is not one
+OTHER_FIELD = (r"(?:(?:mechanical|civil|electrical|chemical|industrial|automotive|aerospace|biomedical) engineering|"
+               r"medicine|law|business administration|finance|economics|psychology|architecture|biology|chemistry|"
+               r"physics|marketing|nursing|pharmacy)")
+OTHER_PROGRAMME = re.compile(rf"\b(?:mba|{OTHER_FIELD} (?:master'?s?|msc|program(?:me)?)|"
+                             rf"(?:master'?s?|msc|program(?:me)?) (?:in|of) {OTHER_FIELD})\b")
+OWN_SUBJECT = re.compile(r"\b(?:bachelor\w*|b\.?sc|b\.?tech|b\.?e|degree|background|graduates?|graduated|studied|done|did|"
+                         r"already|i (?:have|hold|finished|completed))\b")
 # topics that differ by programme, so a bare one needs the programme first. APS, visa and money are country rules
 TOPIC = re.compile(r"\b(fees?|tuition|deadlines?|gre|gmat|ielts|toefl|requirements?|documents?|c?gpa|lor|sop|"
                    r"language|portal|seats|ects|credits|interview|intake)\b")
@@ -119,3 +132,9 @@ def conversation_reply(query: str) -> tuple[str, str] | None:
 
 def off_topic(query: str) -> bool:
     return not STUDY.search(query.lower())
+
+
+def other_programme(query: str) -> bool:
+    """A master's in another subject, and no covered subject named beside it."""
+    text = query.lower().replace("’", "'")
+    return bool(OTHER_PROGRAMME.search(text)) and not (PROGRAMME.search(text) or OWN_SUBJECT.search(text))

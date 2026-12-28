@@ -18,7 +18,15 @@ from generation.llm_client import LLMClient
 from generation.citation_mapper import map_citations
 from generation.coverage import clear_scope
 from generation.prompt_builder import REFUSAL_TEXT, REPAIR_CITE, SYSTEM_PROMPT, build_messages, leaks_prompt
-from generation.conversation import OFF_TOPIC, REPLIES, conversation_reply, off_topic, states_verdict
+from generation.conversation import (
+    NOT_IN_PAGES,
+    OFF_TOPIC,
+    REPLIES,
+    conversation_reply,
+    off_topic,
+    other_programme,
+    states_verdict,
+)
 from schemas.answer import Scope
 from schemas.common import Chunk, RetrievedChunk
 
@@ -38,9 +46,9 @@ STOPWORDS = frozenset(
 )
 
 
-# gate: top score under the threshold | model: the LLM gave the refusal text |
+# gate: outside the data, so no model was asked: top score under the threshold, or `fixed_reply` knew it already | model: the LLM gave the refusal text |
 # uncited: no valid marker after the one repair |
-# extractive: the no-LLM fallback found no sentence, or the question is plainly outside what is covered |
+# extractive: the no-LLM fallback found no sentence |
 # guardrail: the answer repeats the system prompt (an injection got through)
 # redirect: a chance or eligibility question, or a reply that gave a verdict: sent to the eligibility check
 # (generation.conversation)
@@ -54,12 +62,24 @@ class AnswerDraft:
     mode: str  # "llm" | "extractive" | "refusal" | "conversation"
     evidence: list[Chunk] = field(default_factory=list)
     refusal_reason: RefusalReason | None = None
-    scope: Scope | None = None  # set only when the no-LLM path refused for it
+    scope: Scope | None = None  # set only when `fixed_reply` refused for it
     cacheable: bool = True  # False: the model failed, or its reply was replaced, and a retry may do better
 
 
-def _refusal(reason: RefusalReason, scope: Scope | None = None) -> AnswerDraft:
-    return AnswerDraft(text=REFUSAL_TEXT, refused=True, mode="refusal", refusal_reason=reason, scope=scope)
+def _refusal(reason: RefusalReason, scope: Scope | None = None, text: str = REFUSAL_TEXT) -> AnswerDraft:
+    return AnswerDraft(text=text, refused=True, mode="refusal", refusal_reason=reason, scope=scope)
+
+
+def fixed_reply(query: str) -> AnswerDraft | None:
+    """The reply to a question that needs no search and no model, or None. Callers skip it for pasted text: a paste
+    may be the very page of an uncovered university."""
+    if scope := clear_scope(query):
+        return _refusal("gate", scope)
+    if reply := conversation_reply(query):
+        # a redirect declines to estimate chances, so it counts as a refusal and is never escalated
+        return AnswerDraft(text=reply[1], refused=reply[0] == "redirect", mode="conversation",
+                           refusal_reason="redirect" if reply[0] == "redirect" else None)
+    return _refusal("gate", text=OFF_TOPIC) if other_programme(query) else None
 
 
 def content_words(text: str) -> set[str]:
@@ -108,17 +128,12 @@ def _extractive_answer(query: str, evidence: list[Chunk], max_sentences: int) ->
 
 def generate_answer(query: str, retrieved: list[RetrievedChunk], settings: Settings,
                     llm: LLMClient, pasted: Chunk | None = None) -> AnswerDraft:
-    if pasted is None and (reply := conversation_reply(query)):  # fixed text: no evidence, no model call
-        # a redirect declines to estimate chances, so it counts as a refusal and is never escalated
-        return AnswerDraft(text=reply[1], refused=reply[0] == "redirect", mode="conversation",
-                           refusal_reason="redirect" if reply[0] == "redirect" else None)
+    if pasted is None and (fixed := fixed_reply(query)):
+        return fixed
     threshold = settings.generation.refusal_threshold
     passed = bool(retrieved) and (retrieved[0].rerank_score or 0.0) >= threshold
     if not passed and pasted is None:
-        draft = _refusal("gate", None if llm.available else clear_scope(query))
-        if off_topic(query):  # still refused: only the wording points to what is covered
-            draft.text = OFF_TOPIC
-        return draft  # the wide rule may not know the name
+        return _refusal("gate", text=OFF_TOPIC if off_topic(query) else NOT_IN_PAGES)
 
     # passages that fail the gate are never evidence. The gate says nothing about pasted text, so a paste is not
     # refused by it: it then stands alone, and otherwise comes after the official passages
@@ -131,10 +146,10 @@ def generate_answer(query: str, retrieved: list[RetrievedChunk], settings: Setti
             return _llm_answer(query, evidence, llm)
         except (UpstreamError, TooManyRequestsError) as e:  # provider down or a call cap reached: quote the passages
             log.warning("no model answer (%s): quoting passages", type(e).__name__)
-            draft = _quoted_answer(query, evidence, settings, pasted)
+            draft = _quoted_answer(query, evidence, settings)
             draft.cacheable = False
             return draft
-    return _quoted_answer(query, evidence, settings, pasted)
+    return _quoted_answer(query, evidence, settings)
 
 
 def _llm_answer(query: str, evidence: list[Chunk], llm: LLMClient) -> AnswerDraft:
@@ -155,10 +170,7 @@ def _llm_answer(query: str, evidence: list[Chunk], llm: LLMClient) -> AnswerDraf
     return AnswerDraft(text=text, refused=False, mode="llm", evidence=evidence)
 
 
-def _quoted_answer(query: str, evidence: list[Chunk], settings: Settings, pasted: Chunk | None) -> AnswerDraft:
-    # no model to decline it, and the gate passes on other universities' passages. A paste may be that very page
-    if pasted is None and (scope := clear_scope(query)):
-        return _refusal("extractive", scope)
+def _quoted_answer(query: str, evidence: list[Chunk], settings: Settings) -> AnswerDraft:
     text = _extractive_answer(query, evidence, settings.generation.max_sentences_per_chunk)
     if text == REFUSAL_TEXT:
         return _refusal("extractive")

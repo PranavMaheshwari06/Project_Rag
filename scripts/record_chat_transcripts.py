@@ -63,7 +63,7 @@ CASES: dict[str, tuple[list[dict], float, tuple[str, ...], bool]] = {
     "auto-escalated": ([{"query": FEE}], 0.9, (REFUSAL_TEXT, SEARCH, FINAL), True),
     "agent-answered": ([{"query": FEE, "mode": "agent"}], 0.9, (SEARCH, FINAL), True),
     "coverage-pointer": ([{"query": "what GPA do I need for the LMU Munich data science master?"}], 0.9,
-                         (REFUSAL_TEXT,), True),
+                         (), True),
     "error-agent-no-key": ([{"query": FEE, "mode": "agent"}], 0.9, (), False),
 }
 

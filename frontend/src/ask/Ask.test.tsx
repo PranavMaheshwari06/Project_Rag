@@ -154,7 +154,7 @@ describe('Ask: answers', () => {
     show()
     await ask('chances?')
     const t = turn('chances?')
-    expect(t.textContent).toContain("I don't have enough grounded evidence")
+    expect(t.textContent).toContain("came back empty-handed")
     expect(within(t).queryByRole('alert')).toBeNull()
     expect(within(t).getByRole('link', { name: 'Check my eligibility' }).getAttribute('href')).toBe('/check')
     expect(within(sourcesPanel()).getByText('No sources for this reply.')).toBeTruthy()
