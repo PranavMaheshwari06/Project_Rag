@@ -359,6 +359,18 @@
     "status": 200,
     "url": "https://www.uni-assist.de/en/apply-in-6-steps/"
   },
+  "de/rules/uni-assist-faq": {
+    "changed": false,
+    "checked_at": "2026-12-28T14:30:28+00:00",
+    "content_type": "text/html",
+    "error": null,
+    "fetched_at": "2026-12-28T14:30:28+00:00",
+    "file": "de/rules/uni-assist-faq.html",
+    "final_url": "https://www.uni-assist.de/en/faqs/apply-online/",
+    "sha256": "64b71bb714caa27e4fe929ffff018a67192e2d19ab692f16537a2d2183b43017",
+    "status": 200,
+    "url": "https://www.uni-assist.de/en/faqs/apply-online/"
+  },
   "de/rules/uni-assist-faq-plan-application": {
     "changed": false,
     "checked_at": "2026-10-05T12:19:42+00:00",
@@ -406,6 +418,18 @@
     "sha256": "5b11a0b98c2d712a1ca457f82f61b760bebe36e14c516100705b6356cde63bc8",
     "status": 200,
     "url": "https://www.informatik.rwth-aachen.de/cms/informatik/studium/vor-dem-studium/bewerbungsinfos/~npqg/master-informatik/?lidx=1"
+  },
+  "de/rwth/cs-msc/exam-regulations": {
+    "changed": false,
+    "checked_at": "2026-12-28T14:30:28+00:00",
+    "content_type": "application/pdf",
+    "error": null,
+    "fetched_at": "2026-12-28T14:30:28+00:00",
+    "file": "de/rwth/cs-msc/exam-regulations.pdf",
+    "final_url": "https://www.rwth-aachen.de/global/show_document.asp?id=aaaaaaaadfeqdnv",
+    "sha256": "3916a78cb2b59c1b8262dba8dfddad89811aea2b949e42f30fa18f6909f351e1",
+    "status": 200,
+    "url": "https://www.rwth-aachen.de/global/show_document.asp?id=aaaaaaaadfeqdnv"
   },
   "de/rwth/cs-msc/programme": {
     "changed": false,
@@ -659,6 +683,18 @@
     "status": 200,
     "url": "https://www.tu-darmstadt.de/studieren/studieninteressierte/studienangebot_studiengaenge/studiengang_334656.en.jsp"
   },
+  "de/tu-darmstadt/health-insurance": {
+    "changed": false,
+    "checked_at": "2026-12-28T14:30:30+00:00",
+    "content_type": "text/html",
+    "error": null,
+    "fetched_at": "2026-12-28T14:30:30+00:00",
+    "file": "de/tu-darmstadt/health-insurance.html",
+    "final_url": "https://www.tu-darmstadt.de/studieren/studieninteressierte/internationale_studieninteressierte/austauschprogramme_inbound/artikel_details_de_en_77952.en.jsp",
+    "sha256": "9441258388fa43ac54a29e5bc660e129d0122f0ea8d10fa5daf8acf9e01e708c",
+    "status": 200,
+    "url": "https://www.tu-darmstadt.de/studieren/studieninteressierte/internationale_studieninteressierte/austauschprogramme_inbound/artikel_details_de_en_77952.en.jsp"
+  },
   "de/tu-darmstadt/informatics-master-admission-guide": {
     "changed": false,
     "checked_at": "2026-10-16T08:35:45+00:00",
@@ -730,6 +766,18 @@
     "sha256": "b9e6c7647ba85a417f7b6aaaab5729fbc8e4a5b4bf3c0b279a413a550a643242",
     "status": 200,
     "url": "https://www.tu.berlin/en/eecs/academics-teaching/study-offer/application-admission-faq"
+  },
+  "de/tub/masters-checklist-foreign-degree": {
+    "changed": false,
+    "checked_at": "2026-12-28T14:30:29+00:00",
+    "content_type": "text/html",
+    "error": null,
+    "fetched_at": "2026-12-28T14:30:29+00:00",
+    "file": "de/tub/masters-checklist-foreign-degree.html",
+    "final_url": "https://www.tu.berlin/en/i-a-office-of-student-affairs/masters-application-enrollment/application/applying-with-a-primary-university-degree-from-a-foreign-university/checklist-documents-for-applicants-with-a-primary-university-degree-from-a-foreign-university",
+    "sha256": "618c982d887c607f8d25c069745b94a706041937ce9eedbf98ecf87d06ae8356",
+    "status": 200,
+    "url": "https://www.tu.berlin/en/go3026/"
   },
   "de/tud/cs-msc/aptitude-assessment": {
     "changed": false,
