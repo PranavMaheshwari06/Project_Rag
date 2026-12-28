@@ -348,11 +348,33 @@ In `auto`, a refused one-shot answer may be followed by `escalated` and the agen
 
 ## Configuration
 
-All retrieval, generation and evaluation settings live in [config/settings.yaml](config/settings.yaml); serving limits are code defaults in `core/config.py`. Environment overrides: `GEMINI_API_KEY`, `LLM_MODEL`, `CORS_ORIGINS`, `DAILY_LLM_CALL_CAP`, `CLIENT_IP_HEADER` (set only behind a trusted edge), `ADMIN_TOKEN`, `EMBED_MODEL`, `RERANK_MODEL`, `VECTOR_BACKEND`, `QDRANT_URL`; `make run` also sets `WARM_UP_MODELS=1` and `LOCAL_LIMITS=1` (one visitor may use the whole daily cap; the server refuses to start with it on Cloud Run, or when `CLIENT_IP_HEADER` or a non-local `CORS_ORIGINS` is set). The default model is `gemini-3.8-flash`, with two fallback models on a 429.
+All retrieval, generation and evaluation settings live in [config/settings.yaml](config/settings.yaml); serving limits are code defaults in `core/config.py`. Environment overrides: `GEMINI_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_REASONING_EFFORT`, `CORS_ORIGINS`, `DAILY_LLM_CALL_CAP`, `CLIENT_IP_HEADER` (set only behind a trusted edge), `ADMIN_TOKEN`, `EMBED_MODEL`, `RERANK_MODEL`, `VECTOR_BACKEND`, `QDRANT_URL`; `make run` also sets `WARM_UP_MODELS=1` and `LOCAL_LIMITS=1` (one visitor may use the whole daily cap; the server refuses to start with it on Cloud Run, or when `CLIENT_IP_HEADER` or a non-local `CORS_ORIGINS` is set). The default model is `gemini-3.8-flash`, with two fallback models on a 429.
+
+### Local model
+
+Any OpenAI-compatible server can write the answers instead of Gemini, for example [Ollama](https://ollama.com) on the same machine:
+
+```bash
+LLM_BASE_URL=http://127.0.0.1:11434/v1 LLM_MODEL=qwen3.5-4b LLM_REASONING_EFFORT=none make run
+```
+
+`GEMINI_API_KEY` is never sent to another address (`tests/test_prod_llm_address.py`). Set the server's context to 8192 tokens; the longest prompt measured was 4,355. Without internet, add `HF_HUB_OFFLINE=1`, or the start-up fails while the embedding library looks for updates of the search models already on disk.
+
+Measured 2026-12-27 and 28 with `scripts/compare_models.py`: Qwen3.5-4B (Q4_K_M) on a 6 GB laptop GPU and `gemini-3.8-flash` through its API, the same saved passages for every column, development questions, reviewed facts, no judge model ([results](evaluation/results/model_comparison.json)).
+
+| | Quoted passages (no model) | Qwen3.5-4B, local | Gemini 3.8 Flash |
+|---|---|---|---|
+| Answer holds the reviewed fact | 62 of 108 (0.57) | 71 of 108 (0.66) | 80 of 108 (0.74) |
+| Fact in the first 80 words | 38 of 108 (0.35) | 70 of 108 (0.65) | 80 of 108 (0.74) |
+| Valid citation | by construction | 118 of 118 | 104 of 104 |
+| Questions it should decline, not declined | 9 of 30 | 13 of 30 | 0 of 30 |
+| Median time to write | - | 2.9 s | 2.0 s |
+
+The local model is an option for experiments, not the recommended mode. In 11 of its 13 it wrote the refusal sentence and then kept talking, which the answer contract counts as an answer; one of the other two was misleading. It also gave wrong application periods for two programmes with a valid citation beside them, so a citation shows where to check, not that the sentence is right. The passages held the fact for 91 of the 108 questions, so no writer can score higher than that here.
 
 ## Testing and the CI eval gate
 
-`make test` runs the full suite (1429 tests) offline on a fixture corpus; tests never call the LLM. CI runs the pure-logic tests, the rule and inventory validators, and `scripts/check_gate.py`, which:
+`make test` runs the full suite (1474 tests) offline on a fixture corpus; tests never call the LLM. CI runs the pure-logic tests, the rule and inventory validators, and `scripts/check_gate.py`, which:
 
 - runs the 43 eligibility cases live (every verdict must agree, no false "meets");
 - checks the committed results against [gate_floors.json](evaluation/gate_floors.json) (60 checks): retrieval recall and MRR, gate false refusals, the agent's gain over one-shot, one-shot and `auto` refusal rates, and the coverage probe;
