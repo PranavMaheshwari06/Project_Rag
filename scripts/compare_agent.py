@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core.config import get_settings  # noqa: E402
 from core.logging import setup_logging  # noqa: E402
 from evaluation.agent_eval import load_rows, run_comparison, summarize  # noqa: E402
+from evaluation.fingerprint import stamp_rows  # noqa: E402
 from evaluation.retrieval_eval import load_gold  # noqa: E402
 from generation.llm_client import LLMClient  # noqa: E402
 
@@ -40,6 +41,9 @@ def main(argv: list[str] | None = None) -> int:
     items = [i for i in load_gold(settings.resolve(settings.evaluation.gold_path))
              if i.kind == "multi_hop" and i.reviewed_by == "human" and not i.expect_refusal]
     out = settings.resolve(settings.agent.comparison_out)
+    summary_path = settings.resolve(settings.agent.summary_out)
+    old = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else {}
+    code = stamp_rows(settings, bool(load_rows(out)), old)
     status = 0
     if not args.summary_only:
         llm = LLMClient(settings)
@@ -55,9 +59,9 @@ def main(argv: list[str] | None = None) -> int:
         if stopped:
             print(f"stopped at {stopped}; run again later to resume")
             status = 2
-    summary = summarize(load_rows(out), items, settings.evaluation.bootstrap_resamples,
-                        settings.evaluation.bootstrap_seed)
-    settings.resolve(settings.agent.summary_out).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    summary = {"code": code, **summarize(load_rows(out), items, settings.evaluation.bootstrap_resamples,
+                                          settings.evaluation.bootstrap_seed)}
+    summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
     return status
 

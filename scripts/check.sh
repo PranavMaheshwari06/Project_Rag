@@ -7,7 +7,7 @@ PY="${PY:-python}"
 
 "$PY" -m ruff check .
 
-# pure-logic tests only; model-backed tests download ~1.2GB
+# pure-logic tests only; the model-backed ones (~1.2GB) run in the CI job `retrieval`
 "$PY" -m pytest -q \
   tests/test_rrf.py tests/test_chunker.py tests/test_citation_mapper.py \
   tests/test_parser.py tests/test_extraction.py tests/test_extraction_schemas.py \
@@ -20,7 +20,7 @@ PY="${PY:-python}"
   tests/test_parse_eval.py tests/test_compare_models.py tests/test_api_programmes.py tests/test_api_next_steps.py tests/test_openapi.py \
   tests/test_api_contract.py tests/test_chat_transcripts.py tests/test_ui_results.py tests/test_ui_demo.py \
   tests/test_ui_answers.py tests/test_ui_home.py tests/test_ui_hosts.py tests/test_ui_sources.py tests/test_ui_countries.py tests/test_ui_rule_facts.py tests/test_ui_privacy.py \
-  tests/test_crawler.py tests/test_cleaner.py tests/test_registry.py tests/test_blind_test.py
+  tests/test_crawler.py tests/test_cleaner.py tests/test_registry.py tests/test_blind_test.py tests/test_fingerprint.py
 
 "$PY" scripts/validate_rule_inventory.py
 "$PY" scripts/check_eligibility.py --validate

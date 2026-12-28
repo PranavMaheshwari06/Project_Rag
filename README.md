@@ -22,6 +22,22 @@ A cited eligibility and gap report for international students applying to Englis
 
 Brackets are 95% bootstrap intervals. The eligibility cases run live in CI, and the committed result files are checked there against [gate_floors.json](evaluation/gate_floors.json) (the injection and load results are recorded, not gated).
 
+### How old the model-written scores are
+
+Every result stores a fingerprint of the code that produced it. The scores that cost nothing (retrieval, funnel, ablation, quoted answers) must match the current code, or CI fails. The ones that need paid model calls are run again only before a release; until then this table, checked in CI, says which code has changed since. `search` is parsing, chunking, ranking and the crawled pages; `answers` is the refusal gate, prompts and citations; `model` is the LLM client and the agent with the rules it reads.
+
+<!-- STALE:START -->
+| Result | Measured on | Code since then |
+|---|---|---|
+| [agent_comparison.json](evaluation/results/agent_comparison.json) | 2026-11-20 | **stale**: search, answers, model |
+| [answer_usefulness.json](evaluation/results/answer_usefulness.json) (keyed) | 2026-12-14 | **stale**: search, answers, model |
+| [auto_refusal.json](evaluation/results/auto_refusal.json) | 2026-11-23 | **stale**: search, answers, model |
+| [coverage_probe.json](evaluation/results/coverage_probe.json) | 2026-11-30 | **stale**: search, answers, model |
+| [llm_refusal.json](evaluation/results/llm_refusal.json) | 2026-11-23 | **stale**: search, answers, model |
+| [injection_probe.json](evaluation/results/injection_probe.json) | 2026-11-23 | **stale**: answers, model |
+| [model_comparison.json](evaluation/results/model_comparison.json) | 2026-12-27 | **stale**: answers |
+<!-- STALE:END -->
+
 ## Overview
 
 Applying for a master's in Germany means reading a dozen official sites: the programme page, uni-assist, APS, the embassy, the blocked-account rules, the city's foreigners' office, often in PDFs and sometimes in German. This project crawls those pages, extracts each programme's requirements into a typed record where every field carries a verbatim quote, verifies the records, and then:
@@ -105,12 +121,12 @@ The full event contract is in [docs/production-layer-spec.md](docs/production-la
 <!-- BENCHMARK:START -->
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 108 | 0.793 [0.724, 0.856] | 0.889 [0.833, 0.935] | 0.755 [0.684, 0.822] | 0.724 | 0.759 | 24 | 32 |
+| vector | 108 | 0.793 [0.724, 0.856] | 0.889 [0.833, 0.935] | 0.755 [0.684, 0.822] | 0.724 | 0.759 | 20 | 27 |
 | bm25 | 108 | 0.824 [0.764, 0.880] | 0.894 [0.843, 0.940] | 0.780 [0.716, 0.840] | 0.753 | 0.778 | 1 | 2 |
-| hybrid | 108 | 0.824 [0.759, 0.884] | 0.917 [0.870, 0.958] | 0.811 [0.747, 0.871] | 0.777 | 0.811 | 25 | 32 |
-| hybrid_rerank | 108 | 0.904 [0.853, 0.946] | 0.963 [0.931, 0.986] | 0.875 [0.824, 0.922] | 0.852 | 0.874 | 7661 | 8120 |
+| hybrid | 108 | 0.824 [0.759, 0.884] | 0.917 [0.870, 0.958] | 0.811 [0.747, 0.871] | 0.777 | 0.811 | 19 | 24 |
+| hybrid_rerank | 108 | 0.904 [0.853, 0.946] | 0.963 [0.931, 0.986] | 0.875 [0.824, 0.922] | 0.852 | 0.874 | 3866 | 4255 |
 
-_108 answerable development questions; 122 total items; 680 chunks. Generated 2026-12-27T11:39:52+00:00._
+_108 answerable development questions; 122 total items; 680 chunks. Generated 2026-12-28T13:10:11+00:00._
 
 _Brackets: 95% percentile bootstrap interval over queries (2000 resamples, seed 0). Small kinds have wide intervals; read them before comparing configs._
 
@@ -118,37 +134,37 @@ _Brackets: 95% percentile bootstrap interval over queries (2000 resamples, seed 
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 11 | 0.818 [0.545, 1.000] | 0.909 [0.727, 1.000] | 0.771 [0.524, 1.000] | 0.773 | 0.803 | 22 | 25 |
+| vector | 11 | 0.818 [0.545, 1.000] | 0.909 [0.727, 1.000] | 0.771 [0.524, 1.000] | 0.773 | 0.803 | 18 | 21 |
 | bm25 | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.727 [0.500, 0.955] | 0.751 | 0.751 | 1 | 1 |
-| hybrid | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.682 [0.455, 0.909] | 0.718 | 0.718 | 24 | 28 |
-| hybrid_rerank | 11 | 0.909 [0.727, 1.000] | 0.909 [0.727, 1.000] | 0.864 [0.636, 1.000] | 0.876 | 0.876 | 7534 | 7909 |
+| hybrid | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.682 [0.455, 0.909] | 0.718 | 0.718 | 18 | 20 |
+| hybrid_rerank | 11 | 0.909 [0.727, 1.000] | 0.909 [0.727, 1.000] | 0.864 [0.636, 1.000] | 0.876 | 0.876 | 3819 | 4148 |
 
 **country_rules**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.807 [0.679, 0.918] | 0.823 | 0.838 | 24 | 32 |
-| bm25 | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.889 [0.764, 0.979] | 0.899 | 0.899 | 1 | 1 |
-| hybrid | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.906 [0.781, 1.000] | 0.903 | 0.903 | 24 | 28 |
-| hybrid_rerank | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.965 [0.896, 1.000] | 0.942 | 0.957 | 7652 | 7811 |
+| vector | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.807 [0.679, 0.918] | 0.823 | 0.838 | 21 | 28 |
+| bm25 | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.889 [0.764, 0.979] | 0.899 | 0.899 | 1 | 2 |
+| hybrid | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.906 [0.781, 1.000] | 0.903 | 0.903 | 20 | 26 |
+| hybrid_rerank | 24 | 0.938 [0.833, 1.000] | 0.979 [0.938, 1.000] | 0.965 [0.896, 1.000] | 0.942 | 0.957 | 3829 | 4078 |
 
 **multi_hop**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 28 | 0.542 [0.429, 0.661] | 0.732 [0.607, 0.857] | 0.683 [0.532, 0.825] | 0.523 | 0.597 | 27 | 34 |
-| bm25 | 28 | 0.661 [0.571, 0.768] | 0.786 [0.679, 0.893] | 0.774 [0.652, 0.884] | 0.622 | 0.671 | 2 | 2 |
-| hybrid | 28 | 0.696 [0.571, 0.821] | 0.875 [0.804, 0.946] | 0.780 [0.655, 0.893] | 0.645 | 0.718 | 29 | 35 |
-| hybrid_rerank | 28 | 0.792 [0.690, 0.893] | 0.911 [0.839, 0.982] | 0.774 [0.667, 0.881] | 0.683 | 0.733 | 7670 | 8103 |
+| vector | 28 | 0.542 [0.429, 0.661] | 0.732 [0.607, 0.857] | 0.683 [0.532, 0.825] | 0.523 | 0.597 | 20 | 23 |
+| bm25 | 28 | 0.661 [0.571, 0.768] | 0.786 [0.679, 0.893] | 0.774 [0.652, 0.884] | 0.622 | 0.671 | 2 | 3 |
+| hybrid | 28 | 0.696 [0.571, 0.821] | 0.875 [0.804, 0.946] | 0.780 [0.655, 0.893] | 0.645 | 0.718 | 21 | 26 |
+| hybrid_rerank | 28 | 0.792 [0.690, 0.893] | 0.911 [0.839, 0.982] | 0.774 [0.667, 0.881] | 0.683 | 0.733 | 3857 | 4139 |
 
 **requirement**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 45 | 0.867 [0.756, 0.956] | 0.933 [0.844, 1.000] | 0.768 [0.659, 0.863] | 0.785 | 0.806 | 24 | 29 |
+| vector | 45 | 0.867 [0.756, 0.956] | 0.933 [0.844, 1.000] | 0.768 [0.659, 0.863] | 0.785 | 0.806 | 20 | 27 |
 | bm25 | 45 | 0.867 [0.756, 0.956] | 0.956 [0.889, 1.000] | 0.738 [0.626, 0.840] | 0.758 | 0.787 | 1 | 2 |
-| hybrid | 45 | 0.844 [0.733, 0.933] | 0.956 [0.889, 1.000] | 0.810 [0.704, 0.902] | 0.807 | 0.842 | 24 | 29 |
-| hybrid_rerank | 45 | 0.956 [0.889, 1.000] | 1.000 [1.000, 1.000] | 0.892 [0.813, 0.963] | 0.903 | 0.918 | 7676 | 8197 |
+| hybrid | 45 | 0.844 [0.733, 0.933] | 0.956 [0.889, 1.000] | 0.810 [0.704, 0.902] | 0.807 | 0.842 | 18 | 22 |
+| hybrid_rerank | 45 | 0.956 [0.889, 1.000] | 1.000 [1.000, 1.000] | 0.892 [0.813, 0.963] | 0.903 | 0.918 | 3923 | 4342 |
 
 | extraction records | programmes | fields | draft unchanged | checker precision | checker recall |
 |---|---|---|---|---|---|
@@ -167,7 +183,7 @@ _Refusal calibration: threshold 0.294853735; 7/14 probes refused; 3/108 answerab
 _Answer quality (hybrid+rerank, extractive): groundedness 1.000, unsupported-claim rate 0.000, refusal rate 0.123 (token-overlap heuristic (not an LLM judge)). Quoted answers are copied from their source, so the first two hold by construction and say nothing about answers a model writes._
 <!-- BENCHMARK:END -->
 
-`make eval` validates the gold set, benchmarks four retrieval modes on the extractive answer path (no API key involved), calibrates the refusal score gate (at most 5% false refusals) and rewrites the block above. Gold set: 122 items, drafted with model assistance from the official pages and reviewed by the maintainer. It is a development set: the retrieval settings were chosen on it, so these scores are not a held-out test. nDCG counts each page once, because the labels are per page. The latencies are from one CPU run on a shared laptop and vary with its load (rerank p50 4.6 s on 2026-12-21, 7.7 s on 2026-12-27, same settings). By kind: requirement 45, country rules 24, confusable programmes 11, multi-hop 28, refusal 9, coverage 5.
+`make eval` validates the gold set, benchmarks four retrieval modes on the extractive answer path (no API key involved), calibrates the refusal score gate (at most 5% false refusals) and rewrites the block above. Gold set: 122 items, drafted with model assistance from the official pages and reviewed by the maintainer. It is a development set: the retrieval settings were chosen on it, so these scores are not a held-out test. nDCG counts each page once, because the labels are per page. The latencies are from one CPU run on a shared laptop and vary with its load (rerank p50 4.6 s on 2026-12-21, 7.7 s on 2026-12-27, 3.9 s on 2026-12-28, same settings). By kind: requirement 45, country rules 24, confusable programmes 11, multi-hop 28, refusal 9, coverage 5.
 
 <details>
 <summary>Retrieval ablation: metadata filters stay off</summary>
@@ -290,7 +306,8 @@ make eval-eligibility   # the 43 frozen eligibility cases
 make eval-llm-refusal   # refusal with the LLM on (ARGS="--mode auto" for auto)
 make compare-agent      # agent vs one-shot on the multi-hop questions
 make ablation           # retrieval filters ablation
-make gate               # the CI eval gate
+make scores             # rebuild the index, then every free score; needed after a change to search or answer code
+make gate               # the CI eval gate (ARGS=--readme rewrites the table of stale scores)
 make eligibility ARGS="--profile data/eligibility/examples/synthetic_kit_cs.json --programme kit-m-sc-computer-science --as-of 2027-05-01 --intake winter --starting-year 2027"
 make eligibility ARGS="--validate --check-cache"   # rule files bound to their records, quotes in the cached pages
 ```
@@ -373,13 +390,16 @@ The local model is an option for experiments, not the recommended mode. In 11 of
 
 ## Testing and the CI eval gate
 
-`make test` runs the full suite (1474 tests) offline on a fixture corpus; tests never call the LLM. CI runs the pure-logic tests, the rule and inventory validators, and `scripts/check_gate.py`, which:
+`make test` runs the full suite (1697 tests) offline on a fixture corpus; tests never call the LLM. CI runs the pure-logic tests, the rule and inventory validators, and `scripts/check_gate.py`, which:
 
 - runs the 43 eligibility cases live (every verdict must agree, no false "meets");
-- checks the committed results against [gate_floors.json](evaluation/gate_floors.json) (60 checks): retrieval recall and MRR, gate false refusals, the agent's gain over one-shot, one-shot and `auto` refusal rates, and the coverage probe;
-- requires the benchmark and calibration files to match the current gold set, registry, crawl manifest and settings.
+- checks the committed results against [gate_floors.json](evaluation/gate_floors.json) (72 checks): retrieval recall and MRR, gate false refusals, the agent's gain over one-shot, one-shot and `auto` refusal rates, and the coverage probe;
+- requires the benchmark and calibration files to match the current gold set, registry, crawl manifest and settings;
+- fails when the search, answer or metric code, or the questions, changed after the free scores were measured, and when the README hides that a paid score is stale. Python comments and layout do not count as a change ([fingerprint.py](evaluation/fingerprint.py)).
 
-CI has neither the crawled corpus nor a key, so it re-runs no retrieval or LLM call: a change that makes answers worse passes until the numbers are measured again and committed.
+A second CI job runs the real search models on a 7-document test corpus: every question must find its page in all four modes.
+
+Known limit: the real corpus is other people's pages and is not committed, so CI cannot rerun the benchmark itself. It knows that a score is old, not what the new one would be; that needs `make scores` on a machine with the crawled pages. A new library version is not seen by the fingerprint, only by the 7-document job.
 
 ## Repository layout
 

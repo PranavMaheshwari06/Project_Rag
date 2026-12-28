@@ -15,6 +15,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO))
+
+from core.config import get_settings  # noqa: E402
+from evaluation.fingerprint import stamp  # noqa: E402
+
 GOLD = REPO / "evaluation/datasets/gold_qa.jsonl"
 OUT = REPO / "evaluation/results/coverage_probe.json"
 # the pointer each probe should get; the other probes (rankings, chances, salaries, flights) get none
@@ -62,6 +67,7 @@ def main(argv: list[str] | None = None) -> int:
         "method": "the 14 expect_refusal gold questions sent to POST /chat/stream (auto) on the Docker image with a "
                   "model key; `scope` is the coverage pointer the answer carried (generation/coverage.py). "
                   "`llm_calls` counts this run; a `cached` row was answered by an earlier run on the same container",
+        "code": stamp(get_settings()),  # the image must be built from this code
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "items": len(rows),
         "refused": sum(r["refused"] for r in rows),

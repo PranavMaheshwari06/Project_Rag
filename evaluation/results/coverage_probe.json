@@ -1,4 +1,15 @@
 {
+  "code": {
+    "measured_on": "2026-11-30",
+    "search": "9e955a10a54e530a",
+    "answers": "8fe00f7dec6bc54e",
+    "model": "05b3e7670d6b85b9",
+    "scoring": "e2b3ba6ea29cd038",
+    "benchmark": "d3276722629b2ed6",
+    "ablation": "cf11392c1fbfc48e",
+    "funnel": "7b212e711fb1f743",
+    "usefulness": "7b212e711fb1f743"
+  },
   "method": "the 14 expect_refusal gold questions sent to POST /chat/stream (auto) on the Docker image with a model key; `scope` is the coverage pointer the answer carried (generation/coverage.py). `llm_calls` counts this run; a `cached` row was answered by an earlier run on the same container",
   "run_at": "2026-11-30T12:24:31+00:00",
   "items": 14,

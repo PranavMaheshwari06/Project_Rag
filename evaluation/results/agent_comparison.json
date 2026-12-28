@@ -1,4 +1,15 @@
 {
+  "code": {
+    "measured_on": "2026-11-20",
+    "search": "9e955a10a54e530a",
+    "answers": "7178b3b87f526271",
+    "model": "aefade2b18da661e",
+    "scoring": "0cc2be1e90315974",
+    "benchmark": "d3276722629b2ed6",
+    "ablation": "cf11392c1fbfc48e",
+    "funnel": "3595c982fa8abbb6",
+    "usefulness": "3595c982fa8abbb6"
+  },
   "items_total": 28,
   "items_paired": 28,
   "method": "deterministic: cited-doc recall and hint-number recall; paired bootstrap on agent minus one-shot",

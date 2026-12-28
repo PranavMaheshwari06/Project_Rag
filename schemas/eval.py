@@ -38,3 +38,4 @@ class BenchmarkResult(BaseModel):
     audit: dict | None = None
     refusal_calibration: dict = Field(default_factory=dict)
     input_hashes: dict[str, str] = Field(default_factory=dict)
+    code: dict[str, str] = Field(default_factory=dict)  # evaluation/fingerprint.py: what these numbers were measured with

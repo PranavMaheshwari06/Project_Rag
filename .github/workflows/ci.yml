@@ -41,6 +41,22 @@ jobs:
       - run: uv pip install --system --no-deps -e .
       # ruff, the pure-logic pytest list, rule inventory, eligibility validate and the eval gate (scripts/check.sh)
       - run: bash scripts/check.sh
+  # search with the real models on the 7 test documents, and the API tests that need them
+  retrieval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: astral-sh/setup-uv@v6
+        with: { version: "0.9.21", enable-cache: true, cache-dependency-glob: requirements.lock }
+      - run: uv pip install --system --torch-backend cpu -r requirements.lock
+      - run: uv pip install --system --no-deps -e .
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-models-${{ hashFiles('core/model_revisions.py') }}
+      - run: python -m pytest -q tests/test_live_retrieval.py tests/test_e2e.py tests/test_api_smoke.py
   frontend:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: frontend } }

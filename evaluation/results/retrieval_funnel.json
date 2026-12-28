@@ -1,4 +1,15 @@
 {
+  "code": {
+    "measured_on": "2026-12-28",
+    "search": "f96f2699619b1732",
+    "answers": "155a859160f3a77a",
+    "model": "d64cbf5b2b0097e4",
+    "scoring": "6dda58feea48fb50",
+    "benchmark": "4b8d5bacda9fa933",
+    "ablation": "e877601c63cfc051",
+    "funnel": "4a59c55c5cea86e4",
+    "usefulness": "84d953e938a3ce33"
+  },
   "settings": {
     "dense_top_k": 20,
     "bm25_top_k": 20,

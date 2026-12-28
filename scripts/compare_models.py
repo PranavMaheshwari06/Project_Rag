@@ -24,6 +24,7 @@ sys.path.insert(0, str(REPO))
 from core.config import load_settings  # noqa: E402
 from core.metrics import track_usage  # noqa: E402
 from evaluation.answer_usefulness import wilson  # noqa: E402
+from evaluation.fingerprint import stamp_rows  # noqa: E402
 from generation.llm_client import LLMClient  # noqa: E402
 from schemas.common import Chunk, RetrievedChunk  # noqa: E402
 from scripts.answer_usefulness import ROWS as RANKING  # noqa: E402
@@ -81,6 +82,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-calls", type=int, default=400)
     ap.add_argument("--summary-only", action="store_true")
     args = ap.parse_args(argv)
+    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    code = stamp_rows(load_settings(), bool(load_jsonl(OUT_ROWS)), old)
     if not args.summary_only:
         if not args.arm:
             ap.error("--arm is needed")
@@ -116,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
                 f.flush()
                 if i % 20 == 0:
                     print(f"{i}/{len(todo)}", flush=True)
-    summary = {"set": "development", "method": "same saved passages for every arm; reviewed facts, no judge model",
+    summary = {"code": code, "set": "development", "method": "same saved passages for every arm; reviewed facts, no judge model",
                "arms": summarize(load_jsonl(OUT_ROWS))}
     OUT.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))

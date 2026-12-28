@@ -34,6 +34,7 @@ from evaluation.answer_usefulness import (  # noqa: E402
     walk_summary,
     walk_verdict,
 )
+from evaluation.fingerprint import stamp, stamp_rows  # noqa: E402
 from evaluation.retrieval_eval import load_gold  # noqa: E402
 from generation.answer_generator import generate_answer  # noqa: E402
 from generation.citation_mapper import map_citations  # noqa: E402
@@ -232,7 +233,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.keyed:
         summary = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
-        summary["keyed"] = run_keyed(load_settings(), args.max_calls, args.limit)
+        settings, old = load_settings(), summary.get("keyed", {})
+        code = stamp_rows(settings, bool(load_jsonl(KEYED)), old)
+        summary["keyed"] = {"code": code, **run_keyed(settings, args.max_calls, args.limit)}
         OUT.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(summary["keyed"], indent=2))
         return 0
@@ -263,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
     ROWS.parent.mkdir(parents=True, exist_ok=True)
     ROWS.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in gold + walk), encoding="utf-8")
     summary = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}  # keep the keyed block
-    summary["keyless"] = {"gold": summarize(gold), "walk": walk_block(walk, {w["wid"]: w for w in load_jsonl(WALK)})}
+    summary["keyless"] = {"code": stamp(settings), "gold": summarize(gold), "walk": walk_block(walk, {w["wid"]: w for w in load_jsonl(WALK)})}
     OUT.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
     return 0

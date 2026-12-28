@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core.config import get_settings  # noqa: E402
 from core.logging import setup_logging  # noqa: E402
 from evaluation.agent_eval import load_rows  # noqa: E402
+from evaluation.fingerprint import stamp_rows  # noqa: E402
 from evaluation.llm_refusal_eval import run_auto_item, run_items, summarize, summarize_auto  # noqa: E402
 from evaluation.retrieval_eval import load_gold  # noqa: E402
 from generation.llm_client import LLMClient  # noqa: E402
@@ -48,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
     items = [i for i in load_gold(settings.resolve(settings.evaluation.gold_path)) if i.kind != "multi_hop"]
     rows_path = settings.resolve(settings.evaluation.llm_refusal_rows_out)
     summary_path = settings.resolve(settings.evaluation.llm_refusal_out)
+    old = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else {}
+    code = stamp_rows(settings, bool(load_rows(rows_path)), old)
     run = None
     if args.mode == "auto":
         base_rows = load_rows(rows_path)
@@ -82,6 +85,8 @@ def main(argv: list[str] | None = None) -> int:
         summary = summarize_auto(base_rows, load_rows(rows_path), resamples, seed)
     else:
         summary = summarize(load_rows(rows_path), resamples, seed)
+    # `auto` sits on the one-shot rows, so it is as old as they are: `code` is theirs in both modes
+    summary = {"code": code, **summary}
     summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
     return status

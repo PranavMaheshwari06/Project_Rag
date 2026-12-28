@@ -11,6 +11,7 @@ from pathlib import Path
 
 from core.config import Settings
 from evaluation.bootstrap import bootstrap_ci
+from evaluation.fingerprint import stamp
 from evaluation.retrieval_eval import GoldItem, evaluate_ranking, load_gold
 from evaluation.runner import aggregate
 from retrieval.filters import detect_filters
@@ -76,7 +77,7 @@ def run_ablation(settings: Settings) -> dict:
                      "answerable": sum(1 for r in rs if "metrics" in r),
                      "answerable_refused": sum(r["refused"] for r in rs if "metrics" in r)}
                for arm, rs in rows.items()}
-    return {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "mode": MODE,
+    return {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "code": stamp(settings), "mode": MODE,
             "refusal_threshold": threshold, "bootstrap_resamples": boot[0], "bootstrap_seed": boot[1],
             "gold_items": len(gold), "chunk_count": len(corpus),
             "reviewer_counts": {w: sum(g.reviewed_by == w for g in gold) for w in ("human", "model")},

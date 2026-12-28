@@ -1,4 +1,15 @@
 {
+  "code": {
+    "measured_on": "2026-12-27",
+    "search": "f96f2699619b1732",
+    "answers": "acd75e82b1a201d0",
+    "model": "b8b99fdea5bca007",
+    "scoring": "6dda58feea48fb50",
+    "benchmark": "0ef17500ca4afc6a",
+    "ablation": "4a1d632167a61c60",
+    "funnel": "d0610d1d2967857f",
+    "usefulness": "961f271e01cc4045"
+  },
   "set": "development",
   "method": "same saved passages for every arm; reviewed facts, no judge model",
   "arms": {

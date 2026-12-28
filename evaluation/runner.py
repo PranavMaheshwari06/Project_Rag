@@ -44,6 +44,9 @@ def aggregate(mode: str, rows: list[dict], ks: list[int], resamples: int = 0, se
 
 
 def run_benchmark(settings: Settings) -> BenchmarkResult:
+    # here, not at the top: it reads the source files when imported, and the API imports this module at start
+    from evaluation.fingerprint import stamp
+
     # Never consume live LLM quota, including when .env contains an API key.
     settings = settings.model_copy(deep=True)
     settings.llm_api_key = None
@@ -115,6 +118,7 @@ def run_benchmark(settings: Settings) -> BenchmarkResult:
         if file.exists():
             hashes[label] = hashlib.sha256(file.read_bytes()).hexdigest()
     calibration["input_hashes"] = hashes
+    calibration["code"] = stamp(settings)  # after the threshold above is set: it is the one written to settings.yaml
     calibration_path.write_text(json.dumps(calibration, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     result = BenchmarkResult(
         generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -133,9 +137,9 @@ def run_benchmark(settings: Settings) -> BenchmarkResult:
         extraction={"human": summarize(extraction_rows), "all": summarize(extraction_rows, None)},
         audit={k: audit[k] for k in ("audited", "of", "seed", "scores", "limitations")} if audit else None,
         refusal_calibration={k: v for k, v in calibration.items()
-                             if k not in {"sweep", "per_item", "retrieval_per_query"}}
+                             if k not in {"sweep", "per_item", "retrieval_per_query", "code"}}
                             | {"details_path": settings.evaluation.calibration_out},
-        input_hashes=hashes,
+        input_hashes=hashes, code=calibration["code"],
     )
     _write_outputs(settings, result)
     return result

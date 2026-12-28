@@ -1,4 +1,10 @@
 {
+  "code": {
+    "measured_on": "2026-12-27",
+    "search": "f96f2699619b1732",
+    "scoring": "6dda58feea48fb50",
+    "ablation": "e877601c63cfc051"
+  },
   "generated_at": "2026-12-27T12:27:04+00:00",
   "mode": "hybrid_rerank",
   "refusal_threshold": 0.2948537347325117,

@@ -59,6 +59,19 @@ ablation:
 funnel:  # where retrieval loses the reviewed facts; local, no key
 	$(PY) scripts/retrieval_funnel.py $(ARGS)
 
+usefulness:  # quoted answers against the reviewed facts; local, no key
+	$(PY) scripts/answer_usefulness.py
+
+# every free score on the code of today, about an hour on a laptop CPU; then refresh the lock in
+# data/eligibility/coverage_inventory.json. A change to search, answers or scoring code needs this before CI passes
+scores:
+	$(MAKE) ingest index
+	$(MAKE) eval
+	$(MAKE) ablation
+	$(MAKE) funnel
+	$(MAKE) usefulness
+	$(MAKE) gate ARGS=--readme
+
 check:  # what CI runs for the backend: ruff, tests, rule inventory, eligibility validate, gate
 	PY=$(PY) bash scripts/check.sh
 
@@ -113,4 +126,4 @@ fmt:
 up:
 	docker compose up --build
 
-.PHONY: venv install crawl ingest index extract review eval ablation funnel compare-agent eval-llm-refusal eval-parse eval-eligibility eligibility parse-profile validate-rule-inventory openapi transcripts ui-contract gate check test run fmt up
+.PHONY: venv install crawl ingest index extract review eval ablation funnel usefulness scores compare-agent eval-llm-refusal eval-parse eval-eligibility eligibility parse-profile validate-rule-inventory openapi transcripts ui-contract gate check test run fmt up
