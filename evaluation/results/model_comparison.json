@@ -117,6 +117,67 @@
       "seconds_max": 44.69,
       "words_p50": 77,
       "longest_prompt_tokens": 4355
+    },
+    "gemini-3.8-flash": {
+      "fact_in_answer": {
+        "count": 80,
+        "of": 108,
+        "rate": 0.741,
+        "interval": [
+          0.651,
+          0.814
+        ]
+      },
+      "fact_up_front": {
+        "count": 80,
+        "of": 108,
+        "rate": 0.741,
+        "interval": [
+          0.651,
+          0.814
+        ]
+      },
+      "false_refusals": {
+        "count": 4,
+        "of": 108,
+        "rate": 0.037,
+        "interval": [
+          0.014,
+          0.091
+        ]
+      },
+      "traps_answered": {
+        "count": 0,
+        "of": 30,
+        "rate": 0.0,
+        "interval": [
+          0.0,
+          0.114
+        ]
+      },
+      "cited_first_try": {
+        "count": 104,
+        "of": 104,
+        "rate": 1.0,
+        "interval": [
+          0.964,
+          1.0
+        ]
+      },
+      "cited": {
+        "count": 104,
+        "of": 104,
+        "rate": 1.0,
+        "interval": [
+          0.964,
+          1.0
+        ]
+      },
+      "calls": 118,
+      "seconds_p50": 2.04,
+      "seconds_max": 3.95,
+      "words_p50": 69.5,
+      "longest_prompt_tokens": 3098
     }
   }
 }

@@ -87,6 +87,7 @@ def main(argv: list[str] | None = None) -> int:
         settings = load_settings()
         if args.arm == "quoted":
             settings.llm_api_key = None
+        settings.models.llm_fallback_models = []  # a row is filed under one model, so no other may answer it
         llm = LLMClient(settings)
         if args.arm == "llm" and not llm.available:
             ap.error("no model configured: set GEMINI_API_KEY, or LLM_BASE_URL and LLM_MODEL")
