@@ -1,6 +1,6 @@
 // Ask on the home page: stored answers with their sources, shown without a request. The question box carries a question to
 // Ask, unsent. Answers are shown as text: nothing in them is read as HTML.
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { carried, MAX_QUERY } from '../ask/draft'
 import { CHAT } from '../content/home'
@@ -9,52 +9,8 @@ import answers from '../generated/answers.json'
 import home from '../generated/home.json'
 import { OutLink } from '../ui/parts'
 import { Button, QuoteHighlight } from '../ui/primitives'
+import { AnswerText, byPage } from '../ui/Reply'
 import { fill } from './numbers'
-
-type Answer = (typeof answers)[number]
-export type Page = { url: string; title: string }
-
-/** The answer unchanged, but with one number for each page (a stored answer numbers every passage), in the order it names them. */
-export function byPage({ text, citations }: Answer): { text: string; pages: Page[] } {
-  const pages: Page[] = []
-  const merged = text.replace(/(?:\s*,?\s*\[\d+\])+/g, (run) => {
-    const cited = [...run.matchAll(/\d+/g)].map(([n]) => citations.find((c) => c.marker === Number(n)))
-    if (cited.some((c) => !c)) return run
-    const numbers = cited.map((c) => {
-      const known = pages.findIndex((p) => p.url === c!.url)
-      return known < 0 ? pages.push({ url: c!.url, title: c!.title }) : known + 1
-    })
-    return '\u00a0' + [...new Set(numbers)].sort((a, b) => a - b).map((n) => `[${n}]`).join('')
-  })
-  return { text: merged, pages }
-}
-
-type TextProps = { text: string; pages: readonly Page[]; at?: number; onSource: (n: number) => void }
-
-/** Paragraphs, "* " lists, **bold** and [n] as a button. --i counts the words, so they can appear one after the other. */
-export function AnswerText({ text, pages, at, onSource }: TextProps) {
-  let i = 0
-  const word = () => ({ className: 'w', style: { '--i': i++ } as CSSProperties })
-  const plain = (part: string): ReactNode[] =>
-    part.split(/\[(\d+)\]/).flatMap((bit, k) => {
-      const page = pages[Number(bit) - 1]
-      if (k % 2 && page)
-        return [<button key={`${k}`} type="button" {...word()} className="cite w" aria-label={`Source ${bit}: ${page.title}`} aria-pressed={at === Number(bit)} onClick={() => onSource(Number(bit))}>{bit}</button>]
-      return ((k % 2 ? `[${bit}]` : bit).match(/\s*\S+\s*|\s+/g) ?? []).map((w, j) => <span key={`${k}.${j}`} {...word()}>{w}</span>)
-    })
-  const inline = (line: string) => line.split('**').map((part, k) => (k % 2 ? <strong key={k}>{plain(part)}</strong> : <span key={k}>{plain(part)}</span>))
-  const blocks: string[][] = [] // a list keeps its lines together
-  const bullet = /^\s*[*-]\s+/
-  for (const line of text.split('\n').filter((l) => l.trim())) {
-    const before = blocks[blocks.length - 1]
-    if (bullet.test(line) && before && bullet.test(before[0])) before.push(line)
-    else blocks.push([line])
-  }
-  const shown = blocks.map((lines, b) =>
-    bullet.test(lines[0]) ? <ul key={b}>{lines.map((l, j) => <li key={j}>{inline(l.replace(bullet, ''))}</li>)}</ul> : <p key={b}>{inline(lines[0])}</p>,
-  )
-  return <div className="reply" style={{ '--len': i } as CSSProperties}>{shown}</div>
-}
 
 /** The words appear one by one, once for each question, from when the conversation is first on the screen. They are in the page all the time. */
 function useTyping(open: number) {

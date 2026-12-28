@@ -9,6 +9,7 @@ import { expect, test, type Page } from '@playwright/test'
 test.skip(!process.env.REAL_API, 'needs the real API on :8000')
 
 async function accessible(page: Page) {
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })) // nothing half under the fixed header
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   expect(axe.violations).toEqual([])
@@ -46,9 +47,8 @@ test('journey 2: an answer with its source, a refusal, the pointers, a pasted pa
   const fee = await ask(page, 'What is the semester fee at TUM?')
   expect(fee.answer).toMatchObject({ refused: false, coverage: null })
   const cited = fee.answer.citations[0]
-  await fee.turn.getByRole('button', { name: `Show source ${cited.marker}:` }).first().click()
-  const sources = page.getByRole('complementary', { name: 'Sources' })
-  const picked = sources.locator('[aria-current="true"]')
+  await fee.turn.getByRole('button', { name: `Source 1: ${cited.title}` }).first().click()
+  const picked = fee.turn.getByRole('region', { name: /^Sources?\b/ }).locator('[aria-current="true"]')
   await expect(picked).toContainText(cited.title)
   await expect(picked.getByRole('link')).toHaveAttribute('href', new URL(cited.url).href)
   await accessible(page)
@@ -64,26 +64,26 @@ test('journey 2: an answer with its source, a refusal, the pointers, a pasted pa
   // refused: nothing in the pages says it
   const pizza = await ask(page, 'What is the best pizza topping?')
   expect(pizza.answer).toMatchObject({ refused: true, coverage: null })
-  await expect(pizza.turn).toContainText('No answer given: it does not guess.')
-  await expect(sources).toContainText('No sources for this reply.')
+  await expect(pizza.turn).toContainText('Without an official answer, we do not guess.')
+  await expect(pizza.turn.getByRole('region', { name: /^Sources?\b/ })).toHaveCount(0)
 
   // outside what is covered: a pointer, never another university's rules
   const hamburg = await ask(page, 'What are the admission requirements for the MSc at the University of Hamburg?')
   expect(hamburg.answer).toMatchObject({ refused: true, citations: [], coverage: { scope: 'uncovered_university' } })
   await expect(hamburg.turn).toContainText("that university isn't covered here yet")
-  await expect(hamburg.turn.getByRole('link', { name: 'DAAD international programmes database' })).toBeVisible()
+  await expect(hamburg.turn.getByRole('link', { name: /^DAAD international programmes database/ })).toBeVisible()
   const canada = await ask(page, 'How do I apply for a masters in computer science in Canada?')
   expect(canada.answer).toMatchObject({ refused: true, citations: [], coverage: { scope: 'other_country' } })
   await expect(canada.turn).toContainText("I don't have information on studying outside Germany")
-  await expect(canada.turn.getByRole('link', { name: 'DAAD: requirements for studying in Germany' })).toBeVisible()
+  await expect(canada.turn.getByRole('link', { name: /^DAAD: requirements for studying in Germany/ })).toBeVisible()
   await accessible(page)
 
   // a pasted page is quoted and marked as unchecked
-  await page.getByRole('button', { name: '+ Paste a page' }).click()
+  await page.getByRole('button', { name: 'Add the text of a page' }).click()
   await page.getByLabel('Pasted page').fill('The room deposit is 450 EUR and is paid before you move in.')
   const deposit = await ask(page, 'How much is the room deposit?')
   expect(deposit.sent.user_source).toContain('450 EUR')
-  await expect(deposit.turn).toContainText('UNVERIFIED: uses text you pasted')
+  await expect(deposit.turn).toContainText('Not verified: this answer uses text you pasted')
   await expect(deposit.turn).toContainText('450 EUR')
 
   // the tick sends the checked details, and without a model the answer says they were not used
@@ -99,7 +99,7 @@ test('journey 2: an answer with its source, a refusal, the pointers, a pasted pa
   await page.reload()
   await expect(page.getByRole('article')).toHaveCount(6)
   await expect(hamburg.turn).toContainText('covered here yet')
-  await expect(deposit.turn).toContainText('UNVERIFIED: uses text you pasted')
+  await expect(deposit.turn).toContainText('Not verified: this answer uses text you pasted')
   await expect(tick).not.toBeChecked()
   expect(asked).toBe(6)
   expect(problems).toEqual([])

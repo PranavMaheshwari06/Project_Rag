@@ -1,5 +1,5 @@
 // The small shared parts. Screens compose these; styles are in ui.css.
-import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router'
 import { Icon, type Kind } from './icons'
 import './ui.css'
@@ -22,16 +22,6 @@ export function Button(props: ButtonProps) {
   const { variant: _v, small: _s, to: _t, type = 'button', ...button } = props
   return <button type={type} className={className} {...button} />
 }
-
-type CardProps = HTMLAttributes<HTMLElement> & { as?: 'div' | 'section' | 'article'; hover?: boolean }
-
-export function Card({ as: Tag = 'div', hover = false, className, ...rest }: CardProps) {
-  return <Tag className={['card', hover && 'card-hover', className].filter(Boolean).join(' ')} {...rest} />
-}
-
-export const Pill = ({ children }: { children: ReactNode }) => <span className="pill">{children}</span>
-
-export const Eyebrow = ({ children }: { children: ReactNode }) => <span className="eyebrow">{children}</span>
 
 /** The four results the UI shows. Mapping engine values onto these is the report's job (D6, G14). */
 export type Status = 'meets' | 'does_not_meet' | 'need_details' | 'university_decides'
@@ -58,38 +48,3 @@ export function StatusChip({ status, label, still = false }: { status: Status; l
 
 /** The highlighter: only for a sentence quoted from an official page. */
 export const QuoteHighlight = ({ children }: { children: ReactNode }) => <mark className="hl">{children}</mark>
-
-type MeterProps = {
-  label: string
-  value: number
-  min: number
-  /** the ends of the scale drawn */
-  lo: number
-  hi: number
-  /** the engine's verdict; not computed here, because on some scales (German grades) lower is better */
-  meets: boolean
-  /** the visible reading, also the accessible one (role=img hides the children) */
-  text: string
-}
-
-const pct = (x: number, lo: number, hi: number) =>
-  hi > lo ? `${+(Math.min(1, Math.max(0, (x - lo) / (hi - lo))) * 100).toFixed(3)}%` : '0%'
-
-/** Your value as a bar growing towards the university's minimum line. */
-export function Meter({ label, value, min, lo, hi, meets, text }: MeterProps) {
-  return (
-    <div
-      role="img"
-      aria-label={`${label}: ${text}, ${meets ? 'meets' : 'does not meet'} the minimum`}
-      className={`meter ${meets ? 'meter-ok' : 'meter-no'}`}
-      style={{ '--value': pct(value, lo, hi), '--min': pct(min, lo, hi) } as CSSProperties}
-    >
-      <span className="meter-label">{label}</span>
-      <span className="meter-track">
-        <span className="meter-fill m-grow-x" />
-        <span className="meter-min" />
-      </span>
-      <span className="meter-text mono">{text}</span>
-    </div>
-  )
-}

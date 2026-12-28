@@ -59,7 +59,8 @@ async function ask(q: string) {
   await act(async () => void fireEvent.click(askButton()))
 }
 const turn = (q: string) => screen.getByRole('article', { name: q })
-const sourcesPanel = () => screen.getByRole('complementary', { name: 'Sources' })
+const sourcesOf = (q: string) => within(turn(q)).getByRole('region', { name: /^Sources?\b/ })
+const noSources = (q: string) => expect(within(turn(q)).queryByRole('region', { name: /^Sources?\b/ })).toBeNull()
 const signalOf = (i = 0) => fetchMock.mock.calls[i][1].signal as AbortSignal
 
 describe('Ask: sending', () => {
@@ -99,6 +100,7 @@ describe('Ask: sending', () => {
     show()
     await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Do I need APS for TUM?' })))
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).query).toBe('Do I need APS for TUM?')
+    expect(document.activeElement).toBe(box()) // the examples go away
   })
 })
 
@@ -110,14 +112,14 @@ describe('Ask: answers', () => {
     const t = turn('fee?')
     expect(t.textContent).toContain('The semester fee is 85 EUR')
     expect(within(t).getByText('Searched official pages: 2 passages')).toBeTruthy()
-    expect(within(t).getByRole('button', { name: 'Show source 1: Fees and charges (1)' })).toBeTruthy()
-    const link = within(sourcesPanel()).getByRole('link', { name: /Open the official page/ })
+    expect(within(t).getByRole('button', { name: 'Source 1: Fees and charges (1)' })).toBeTruthy()
+    const link = within(sourcesOf('fee?')).getByRole('link', { name: /Open the official page/ })
     expect(link.getAttribute('href')).toBe('https://www.tum.de/en/fees-1')
     expect(link.getAttribute('rel')).toContain('noopener')
-    expect(within(sourcesPanel()).getByText('Semester fee')).toBeTruthy()
+    expect(within(sourcesOf('fee?')).getByText('Semester fee')).toBeTruthy()
   })
 
-  it('matches a number to its citation by marker, not by position, and links only allowed hosts', async () => {
+  it('gives each page its number by the marker of the citation, not by position, and links only allowed hosts', async () => {
     const answer = {
       answered_by: 'oneshot', text: 'A [2]. B [5]. C [9].', refused: false, refusal_reason: null, cached: false, quoted: false, used_pasted_text: false, coverage: null,
       usage: { llm_calls: 1, prompt_tokens: 0, completion_tokens: 0, model: null },
@@ -129,24 +131,23 @@ describe('Ask: answers', () => {
     fetchMock.mockImplementationOnce(async () => stream(frame('answer', answer)))
     show()
     await ask('q')
-    expect(within(turn('q')).getByRole('button', { name: 'Show source 2: Second' })).toBeTruthy()
-    expect(within(turn('q')).queryByRole('button', { name: /Show source 9/ })).toBeNull()
-    expect(turn('q').textContent).toContain('C [9].') // no citation for it: left as text, never pointed elsewhere
-    const marker = within(turn('q')).getByRole('button', { name: 'Show source 5: Fifth' })
+    expect(within(turn('q')).getByRole('button', { name: 'Source 1: Second' })).toBeTruthy()
+    expect(within(turn('q')).queryByRole('button', { name: /^Source 9/ })).toBeNull()
+    expect(turn('q').textContent).toContain('C [\u20609].') // no citation for it: left as text, never pointed elsewhere
+    const marker = within(turn('q')).getByRole('button', { name: 'Source 2: Fifth' })
     fireEvent.click(marker)
     expect(marker.getAttribute('aria-pressed')).toBe('true')
-    expect(within(sourcesPanel()).getByText('Fifth').closest('li')!.getAttribute('aria-current')).toBe('true')
-    expect(within(sourcesPanel()).getAllByRole('link')).toHaveLength(1)
+    expect(within(sourcesOf('q')).getByText('Fifth').closest('li')!.getAttribute('aria-current')).toBe('true')
+    expect(within(sourcesOf('q')).getAllByRole('link')).toHaveLength(1)
   })
 
-  it('shows the sources of the answer whose number was picked', async () => {
+  it('keeps the sources beside their own answer, and shows none for a refusal', async () => {
     respond('oneshot-answered', 'oneshot-gate-refusal')
     show()
     await ask('first')
     await ask('second')
-    expect(within(sourcesPanel()).getByText('No sources for this reply.')).toBeTruthy()
-    fireEvent.click(within(turn('first')).getByRole('button', { name: /Show source 1/ }))
-    expect(within(sourcesPanel()).getByRole('link', { name: /Open the official page/ })).toBeTruthy()
+    noSources('second')
+    expect(within(sourcesOf('first')).getByRole('link', { name: /Open the official page/ })).toBeTruthy()
   })
 
   it('a refusal is a neutral notice with a way to the check, not an error', async () => {
@@ -157,7 +158,7 @@ describe('Ask: answers', () => {
     expect(t.textContent).toContain("I don't have enough grounded evidence")
     expect(within(t).queryByRole('alert')).toBeNull()
     expect(within(t).getByRole('link', { name: 'Check my eligibility' }).getAttribute('href')).toBe('/check')
-    expect(within(sourcesPanel()).getByText('No sources for this reply.')).toBeTruthy()
+    noSources('chances?')
   })
 
   it('a coverage pointer shows its links', async () => {
@@ -166,14 +167,55 @@ describe('Ask: answers', () => {
     await ask('LMU?')
     const t = turn('LMU?')
     expect(t.textContent).toContain("that university isn't covered here yet")
-    expect(within(t).getByRole('link', { name: 'DAAD international programmes database' }).getAttribute('href')).toMatch(/^https:\/\/www2\.daad\.de\//)
+    expect(within(t).getByRole('link', { name: /^DAAD international programmes database/ }).getAttribute('href')).toMatch(/^https:\/\/www2\.daad\.de\//)
+  })
+
+  const answered = (over: object) => {
+    const base = JSON.parse(/event: answer\ndata: (.*)/.exec(sse('oneshot-answered'))![1])
+    fetchMock.mockImplementationOnce(async () => stream(frame('answer', { ...base, ...over })))
+  }
+
+  it('lists a page once with every part used, and also a source the words do not name', async () => {
+    const cite = (marker: number, page: string, section_path: string) => ({ marker, chunk_id: `c${marker}`, url: `https://www.tum.de/${page}`, title: page, section_path })
+    answered({ text: 'Fee [1][2].', citations: [cite(1, 'fees', 'Winter'), { ...cite(2, 'fees', 'Summer'), title: 'late fees' }, cite(3, 'dates', 'Terms')] })
+    show()
+    await ask('q')
+    const items = within(sourcesOf('q')).getAllByRole('listitem').map((li) => li.textContent)
+    expect(items).toHaveLength(2)
+    expect(items[0]).toContain('WinterSummer')
+    expect(items[0]).toContain('fees; late fees')
+    expect(items[1]).toContain('dates')
+    expect(within(turn('q')).getAllByRole('button', { name: /^Source / })).toHaveLength(1)
+  })
+
+  it('markup in a question, an answer, a title or a section is shown, never run', async () => {
+    const evil = '<img src=x onerror=alert(1)>'
+    answered({ text: `${evil} [1]`, citations: [{ marker: 1, chunk_id: 'c', url: 'https://www.tum.de/a', title: evil, section_path: `Part ${evil}` }] })
+    show()
+    await ask(evil)
+    expect(document.querySelector('img')).toBeNull()
+    expect(turn(evil).textContent!.split(evil)).toHaveLength(5)
+  })
+
+  it('types a new answer, with its whole text in the page at once, and never one that was there before', async () => {
+    respond('oneshot-answered')
+    show()
+    await ask('q')
+    expect(document.querySelector('.is-typing')!.textContent).toContain('The semester fee is 85 EUR')
+    cleanup()
+    respond('oneshot-answered')
+    show()
+    expect(document.querySelector('.is-typing')).toBeNull()
+    await ask('new')
+    expect(turn('q').querySelector('.is-typing')).toBeNull()
+    expect(turn('new').querySelector('.is-typing')).toBeTruthy()
   })
 
   it('marks a reused answer', async () => {
     respond('oneshot-cached')
     show()
     await ask('q')
-    expect(within(turn('q')).getByText('Reused answer')).toBeTruthy()
+    expect(within(turn('q')).getByText(/written earlier for the same question/)).toBeTruthy()
   })
 
   it('shows the agent steps after an escalation', async () => {
@@ -257,6 +299,15 @@ describe('Ask: failures', () => {
     expect(askButton().textContent).toBe('Ask again in 30 s')
   })
 
+  it('a new conversation does not end the wait', async () => {
+    fetchMock.mockImplementationOnce(async () => new Response('{}', { status: 429, headers: { 'Retry-After': '30' } }))
+    show()
+    await ask('q')
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'New conversation' })))
+    expect(screen.queryByRole('article')).toBeNull()
+    expect(askButton().textContent).toBe('Ask again in 30 s')
+  })
+
   it('gives up on a stream that never finishes', async () => {
     vi.useFakeTimers()
     fetchMock.mockImplementationOnce(async (_url: string, init: RequestInit) => live(init.signal!).res)
@@ -333,7 +384,7 @@ describe('Ask: use the details I checked', () => {
     respond('oneshot-answered')
     show()
     expect(screen.queryByRole('checkbox')).toBeNull()
-    expect(screen.getByRole('link', { name: 'Check your eligibility first' }).getAttribute('href')).toBe('/check')
+    expect(screen.getByRole('link', { name: 'check your profile first' }).getAttribute('href')).toBe('/check')
     await ask('fee?')
     expect(sent()).toEqual({ query: 'fee?', mode: 'auto', profile_confirmed: false })
   })
@@ -358,16 +409,16 @@ describe('Ask: use the details I checked', () => {
     expect(sent()).toEqual({ query: 'fee?', mode: 'auto', profile: PROFILE, profile_confirmed: true, intake: 'summer', starting_year: 2028 })
   })
 
-  it('stays ticked between questions and reaches every way of sending: Enter, a suggestion, Ask again', async () => {
+  it('stays ticked between questions and reaches every way of sending: a suggestion, Enter, Ask again', async () => {
     seedChecked()
     respond('oneshot-no-key', 'error-agent-no-key', 'oneshot-no-key')
     show()
     fireEvent.click(tick())
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Do I need APS for TUM?' })))
+    expect(tick().checked).toBe(true)
     fireEvent.change(box(), { target: { value: 'one' } })
     await act(async () => void fireEvent.keyDown(box(), { key: 'Enter' }))
-    expect(tick().checked).toBe(true)
-    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Do I need APS for TUM?' })))
-    await act(async () => void fireEvent.click(within(turn('Do I need APS for TUM?')).getByRole('button', { name: 'Ask again' })))
+    await act(async () => void fireEvent.click(within(turn('one')).getByRole('button', { name: 'Ask again' })))
     for (const i of [0, 1, 2]) expect(sent(i)).toMatchObject({ profile: PROFILE, profile_confirmed: true })
   })
 
@@ -471,7 +522,7 @@ describe('Ask: use the details I checked', () => {
 })
 
 const PAGE = 'Tuition is 0 EUR. Secret-marker-4711.'
-const openPaste = () => fireEvent.click(screen.getByRole('button', { name: '+ Paste a page' }))
+const openPaste = () => fireEvent.click(screen.getByRole('button', { name: 'Add the text of a page' }))
 const pasteBox = () => screen.getByRole('textbox', { name: 'Pasted page' }) as HTMLTextAreaElement
 const paste = (text: string) => (openPaste(), fireEvent.change(pasteBox(), { target: { value: text } }))
 
@@ -547,16 +598,16 @@ describe('Ask: paste a page', () => {
     paste(PAGE)
     await ask('fee?')
     const t = turn('fee?')
-    expect(within(t).getByText('UNVERIFIED: uses text you pasted')).toBeTruthy()
-    expect(within(sourcesPanel()).getByText('Pasted by you (user-provided, not verified)')).toBeTruthy()
-    expect(within(sourcesPanel()).queryByRole('link')).toBeNull()
+    expect(within(t).getByText('Not verified: this answer uses text you pasted')).toBeTruthy()
+    expect(within(sourcesOf('fee?')).getByText('Pasted by you (user-provided, not verified)')).toBeTruthy()
+    expect(within(sourcesOf('fee?')).queryByRole('link')).toBeNull()
   })
 
   it('an answer that did not use it has no such heading', async () => {
     respond('oneshot-answered')
     show()
     await ask('fee?')
-    expect(screen.queryByText(/UNVERIFIED/)).toBeNull()
+    expect(screen.queryByText(/Not verified/)).toBeNull()
   })
 
   it('Ask again sends the page only while it is in the box: after a reload it is off until the page is pasted again', async () => {

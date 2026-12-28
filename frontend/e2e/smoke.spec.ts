@@ -340,8 +340,8 @@ test('Ask: a streamed answer with its source, accessible, kept on reload without
   await page.getByLabel('Your question').press('Enter')
   const turn = page.getByRole('article', { name: 'What is the semester fee at TUM?' })
   await expect(turn).toContainText('The semester fee is 85 EUR')
-  await turn.getByRole('button', { name: /Show source 1/ }).click()
-  const sources = page.getByRole('complementary', { name: 'Sources' })
+  await turn.getByRole('button', { name: /^Source 1/ }).click()
+  const sources = turn.getByRole('region', { name: 'Source' })
   await expect(sources.locator('[aria-current="true"]')).toContainText('Fees and charges (1)')
   await expect(sources.getByRole('link')).toHaveAttribute('href', 'https://www.tum.de/en/fees-1')
   await turn.getByText(/How this was answered/).click()
@@ -352,11 +352,11 @@ test('Ask: a streamed answer with its source, accessible, kept on reload without
   expect(axe.violations).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   // citation numbers stay small in the line (canvas); their tap area is the ::after, checked on its own
-  const small = await page.locator('a:not(.skip-link), button:not(.ask-marker), summary').evaluateAll((els) =>
+  const small = await page.locator('a:not(.skip-link), button:not(.cite), summary').evaluateAll((els) =>
     els.filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 44).map((el) => el.textContent),
   )
   expect(small).toEqual([])
-  const marker = turn.getByRole('button', { name: /Show source 1/ })
+  const marker = turn.getByRole('button', { name: /^Source 1/ })
   expect(await marker.evaluate((el) => parseFloat(getComputedStyle(el, '::after').height))).toBeGreaterThanOrEqual(42)
 
   await page.reload()
@@ -400,12 +400,12 @@ test('Ask extras: the checked details, a pasted page and a note work, accessibly
   await expect(page.getByRole('checkbox', { name: 'Use the details I checked' })).not.toBeChecked()
 
   // a pasted page replaces the details; the answer that used it is headed unverified
-  await page.getByRole('button', { name: '+ Paste a page' }).click()
+  await page.getByRole('button', { name: 'Add the text of a page' }).click()
   await page.getByLabel('Pasted page').fill('Tuition is 0 EUR.')
   await page.getByLabel('Your question').fill('Is there a fee?')
   await page.getByLabel('Your question').press('Enter')
   const turn = page.getByRole('article', { name: 'Is there a fee?' })
-  await expect(turn).toContainText('UNVERIFIED: uses text you pasted')
+  await expect(turn).toContainText('Not verified: this answer uses text you pasted')
   expect(asked[1]).toMatchObject({ user_source: 'Tuition is 0 EUR.' })
   expect(asked[1]).not.toHaveProperty('profile')
 
@@ -413,11 +413,12 @@ test('Ask extras: the checked details, a pasted page and a note work, accessibly
   await turn.getByRole('button', { name: 'Report a problem' }).click()
   await turn.getByLabel('What is wrong with this answer?').fill('The fee is not 85 EUR')
   await turn.getByRole('checkbox', { name: /may be stored/ }).check()
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })) // nothing half under the fixed header
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   expect(axe.violations).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  const small = await page.locator('a:not(.skip-link), button:not(.ask-marker), summary, .ask-tick').evaluateAll((els) =>
+  const small = await page.locator('a:not(.skip-link), button:not(.cite), summary, .ask-tick').evaluateAll((els) =>
     els.filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 44).map((el) => el.textContent),
   )
   expect(small).toEqual([])

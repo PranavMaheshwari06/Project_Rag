@@ -47,7 +47,7 @@ export default function Feedback({ requestId }: { requestId: string }) {
     )
   if (!open)
     return (
-      <Button id={`fb-open-${requestId}`} variant="ghost" small aria-expanded="false" onClick={() => setOpen(true)}>
+      <Button id={`fb-open-${requestId}`} variant="link" aria-expanded="false" onClick={() => setOpen(true)}>
         Report a problem
       </Button>
     )

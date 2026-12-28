@@ -11,7 +11,7 @@ import results from '../generated/results.json'
 import { place } from '../report/verdict'
 import { CITIES } from '../stage/cities'
 import type { StageProps } from '../stage/Stage'
-import { AnswerText, byPage } from './Chat'
+import { AnswerText, byPage } from '../ui/Reply'
 import { halfStep, KINDS, stepAt } from './FullCheck'
 import Home from './Home'
 import { TRIPS } from './Journey'
@@ -166,9 +166,9 @@ describe('Ask on the home page', () => {
   })
 
   it('gives the numbers of one page one number and leaves the words alone; a number without a page stays text', () => {
-    const cite = (marker: number, url: string) => ({ marker, url, title: url, section: '' })
-    const got = byPage({ question: '', text: 'One [3], [4]. Two [1][3] and [9].', citations: [cite(1, 'a'), cite(3, 'b'), cite(4, 'b')] })
-    expect(got).toEqual({ text: 'One\u00a0[1]. Two\u00a0[1][2] and [9].', pages: [{ url: 'b', title: 'b' }, { url: 'a', title: 'a' }] })
+    const cite = (marker: number, url: string) => ({ marker, url, title: url })
+    const got = byPage({ text: 'One [3], [4]. Two [1][3] and [9]. Three [3][9].', citations: [cite(1, 'a'), cite(3, 'b'), cite(4, 'b')] })
+    expect(got).toEqual({ text: 'One\u00a0[1]. Two\u00a0[1][2] and [\u20609]. Three\u00a0[1][\u20609].', pages: [{ url: 'b', title: 'b' }, { url: 'a', title: 'a' }] })
   })
 
   it('carries a question to Ask in memory: nothing is sent, and it is not in the address, the history or any storage', () => {

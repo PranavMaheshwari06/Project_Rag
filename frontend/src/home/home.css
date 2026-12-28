@@ -1,7 +1,7 @@
 /* The home page, from the design mock. Section grounds lie below the 3D stage (z-index -2, the stage is at -1), texts above it. */
 .home {
   p { margin: 0; text-wrap: pretty; }
-  ul, ol, dl, blockquote { margin: 0; padding: 0; list-style: none; }
+  :where(ul, ol, dl, blockquote) { margin: 0; padding: 0; list-style: none; } /* gives way to the shared parts */
   dd { margin: 0; }
   a { overflow-wrap: anywhere; }
   h1, h2 { overflow-wrap: break-word; }
@@ -93,16 +93,7 @@
   .talk { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-24); min-height: 29rem; }
   .turns { display: grid; gap: var(--space-24); align-content: start; }
   .turns h3 { justify-self: end; max-width: 34ch; padding: var(--space-12) var(--space-16); border-radius: var(--r-12); background: var(--deep); color: var(--on-deep); font: 400 var(--fs-17)/1.4 var(--sans); letter-spacing: 0; }
-  .reply { display: grid; gap: var(--space-12); max-width: 60ch; font-size: var(--fs-18); }
-  .reply ul { display: grid; gap: var(--space-8); padding-left: var(--space-24); list-style: disc; }
-  /* the words are in the page from the start, so nothing jumps and a screen reader gets all of them */
-  .is-waiting .w { opacity: 0; }
-  .is-typing .w { animation: say var(--t-none) linear calc(var(--i) * min(var(--t-word), var(--t-answer) / var(--len))) backwards; }
-  /* the number of a source: 24 px to see, 44 px to touch */
-  .cite { position: relative; min-width: var(--space-24); height: var(--space-24); margin-inline: var(--space-2); padding: 0 var(--space-4); border: var(--hairline) solid var(--focus); border-radius: var(--r-4); background: none; color: var(--focus); font: 700 var(--fs-14)/1 var(--sans); vertical-align: .1em; cursor: pointer; }
-  .cite::after { content: ''; position: absolute; inset: calc((var(--space-24) - var(--tap)) / 2 - var(--hairline)) calc(-1 * var(--space-2)); }
-  .cite:hover { background: var(--gold-tint); }
-  .cite[aria-pressed='true'], .proof li button[aria-pressed='true'] { border-color: var(--sign); background: var(--sign); color: var(--on-sign); }
+  .proof li button[aria-pressed='true'] { border-color: var(--sign); background: var(--sign); color: var(--on-sign); }
   .own { display: grid; gap: var(--space-8); }
   .own label { color: var(--ink-2); font-size: var(--fs-15); font-weight: 700; }
   .talk .own { padding-top: var(--space-24); border-top: var(--hairline) solid var(--rule); }
@@ -234,7 +225,7 @@
   .numbers li p { max-width: 30ch; color: var(--ink-2); font-size: var(--fs-lead); }
   &.is-flat .numbers > .wrap { grid-template-columns: minmax(0, 1fr); }
   &.is-flat .numbers ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-40); margin-top: var(--space-40); }
-  &.is-flat .numbers li { min-height: 0; }
+  &.is-flat .numbers li { align-content: start; min-height: 0; }
 
   .faq { padding-block: var(--space-64) var(--space-96); }
   .faq > .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-64); }
@@ -347,8 +338,7 @@
     .towns button { padding-inline: 0; font-size: var(--fs-15); letter-spacing: -.01em; }
   }
   @media (forced-colors: active) {
-    .towns button[aria-pressed='true'], .pick button[aria-pressed='true'], .cite[aria-pressed='true'], .proof li button[aria-pressed='true'] { border: var(--ring) solid Highlight; }
+    .towns button[aria-pressed='true'], .pick button[aria-pressed='true'], .proof li button[aria-pressed='true'] { border: var(--ring) solid Highlight; }
     .stops [aria-pressed='true']::after { background: Highlight; }
   }
 }
-@keyframes say { from { opacity: 0; } }

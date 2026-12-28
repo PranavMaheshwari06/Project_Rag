@@ -34,16 +34,12 @@ const PAIRS: [string, string, number][] = [
   ['ink', 'paper', 7], ['ink', 'fill', 7], ['muted', 'paper', 7], ['muted', 'fill', 4.5],
   ['on-mark', 'mark', 7], ['on-sign', 'sign', 7], ['on-sign', 'sign-hi', 7],
   ['on-deep', 'deep', 7], ['on-deep-2', 'deep', 7], ['sign', 'deep', 4.5], ['ink', 'card', 7], ['muted', 'card', 4.5], ['focus', 'card', 3],
-  ['paper', 'ink', 7], // pressed choices, the question on an answer sheet, the toast
+  ['paper', 'ink', 7], // pressed choices, the toast
   ...['ok', 'no', 'you', 'uni'].flatMap((c): [string, string, number][] => [[c, 'paper', 4.5], [c, 'card', 4.5], [c, 'fill', 4.5]]),
   ['focus', 'paper', 3], ['focus', 'fill', 3],
   // the home page: its second text colour, gold as text, and the three step panels
   ...['paper', 'tint', 'gold-tint', 'tile-blue', 'tile-gold', 'tile-green', 'card'].flatMap((s): [string, string, number][] => [['ink', s, 7], ['ink-2', s, 7], ['focus', s, 4.5]]),
   ['muted', 'tint', 4.5], ['you', 'tile-blue', 4.5], ['ok', 'tile-green', 4.5],
-  // the old screens' names, until their screens are replaced
-  ...['fg', 'muted', 'faint', 'fg-soft', 'fg-body'].flatMap((c): [string, string, number][] =>
-    ['bg', 's1', 's3'].map((s) => [c, s, 4.5])),
-  ['hl-ink', 'hl', 7],
 ]
 
 describe.each([['day', day], ['night', night]] as const)('contrast by %s', (_, tokens) => {
