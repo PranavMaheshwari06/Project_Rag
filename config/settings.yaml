@@ -24,7 +24,7 @@ chunking:
   target_tokens: 256        # whitespace words; prose runs ~1.25 bge tokens/word, so 384 max + overlap fits 512
   max_tokens: 384
   overlap_ratio: 0.12        # ~12% of target carried into the next chunk
-  min_section_tokens: 40     # sections smaller than this merge with neighbours
+  min_section_tokens: 64     # smaller sections merge with neighbours; 40 -> 64 puts 3 more questions' facts before the reranker (2026-12-28)
   model_token_limit: 510     # real tokenizer count; chunks above this are re-split (German/tables run 2x the word count)
 
 retrieval:

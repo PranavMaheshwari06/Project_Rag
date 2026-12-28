@@ -5,6 +5,7 @@ are atomic: a chunk boundary never lands inside one, and overlap never takes
 part of one."""
 
 import re
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -155,15 +156,17 @@ def chunk_document(
 
     pieces: list[tuple[str, str]] = []  # (text, section_path)
     cur: list[Block] = []
-    cur_path = parsed.title
+    # new words per section: a chunk that merges sections is named after the one that fills it, not the one it starts in
+    share: Counter[str] = Counter()
     cur_tokens = 0
     has_new = False  # cur holds something beyond carried overlap
 
     def flush(carry_overlap: bool = False):
-        nonlocal cur, cur_tokens, has_new
+        nonlocal cur, cur_tokens, has_new, share
         if not cur or not has_new:
             return
-        pieces.append(("\n\n".join(b.text for b in cur), cur_path))
+        pieces.append(("\n\n".join(b.text for b in cur), share.most_common(1)[0][0]))
+        share = Counter()
         cur = _overlap_blocks(cur, overlap_budget) if carry_overlap else []
         cur_tokens = sum(b.tokens for b in cur)
         has_new = False
@@ -173,11 +176,9 @@ def chunk_document(
             flush()
         if cur and cur_tokens + block.tokens > cfg.max_tokens:
             flush(carry_overlap=True)
-        # a chunk that so far only holds headings belongs to the incoming section
-        if not cur or all(b.text.lstrip().startswith("#") for b in cur):
-            cur_path = path
         cur.append(block)
         cur_tokens += block.tokens
+        share[path] += block.tokens
         has_new = True
     flush()
 
