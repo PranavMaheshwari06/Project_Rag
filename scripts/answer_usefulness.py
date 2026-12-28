@@ -140,7 +140,7 @@ def ask_route(client, question: str) -> dict:
     if "answer" not in events:
         return {"error": (events.get("error") or [{"detail": "no answer event"}])[-1]["detail"]}
     ans = events["answer"][-1]
-    return {"escalated": "escalated" in events, "steps": len(events.get("step", [])),
+    return {"escalated": "escalated" in events, "quoted": bool(ans.get("quoted")), "steps": len(events.get("step", [])),
             **{k: ans.get(k) for k in ("answered_by", "text", "refused", "refusal_reason", "citations", "coverage",
                                        "usage")}}
 
@@ -177,14 +177,13 @@ def grade_stored(threshold: float) -> list[dict]:
     return rows
 
 
-def run_keyed(settings, max_calls: int, limit: int | None) -> dict:
+def route_client(max_calls: int):
+    """The real app in process, visitor limits lifted; `max_calls` is the route's own daily cap."""
     from fastapi.testclient import TestClient
 
     from api.dependencies import get_settings
     from api.main import create_app
 
-    if not load_jsonl(ROWS):
-        raise SystemExit("run the keyless grade first: the keyed grade reuses its rows")
     serve = get_settings().serve  # the route's own settings object (cached), before the app reads it
     serve.daily_llm_calls = max_calls
     for field in ("rate_per_minute", "rate_per_day", "llm_per_minute", "llm_per_day", "llm_calls_per_client",
@@ -192,13 +191,19 @@ def run_keyed(settings, max_calls: int, limit: int | None) -> dict:
         setattr(serve, field, 10**6)  # one client asks everything; the daily cap above still bounds the cost
     if not get_settings().llm_api_key:
         raise SystemExit("GEMINI_API_KEY is not set in .env")
+    return TestClient(create_app())
 
+
+def run_keyed(settings, max_calls: int, limit: int | None) -> dict:
+    if not load_jsonl(ROWS):
+        raise SystemExit("run the keyless grade first: the keyed grade reuses its rows")
+    app = route_client(max_calls)
     facts = gold_facts()
     walk_items = [w for w in resolve_walk(load_jsonl(WALK), facts) if w.get("reviewed_by") == "human"]  # no spend on drafts
     todo = [("gold", g.qid, g.question, facts[g.qid], None) for g in load_gold(GOLD) if not g.expect_refusal][:limit]
     todo += [("walk", w["wid"], w["question"], w["must_contain"], w["expected"]) for w in walk_items[:limit]]
     stopped = None
-    with TestClient(create_app()) as client:
+    with app as client:
         for set_, qid, question, asked_facts, expected in pending_questions(todo, max_calls):
             raw = ask_route(client, question)
             if "error" in raw:
