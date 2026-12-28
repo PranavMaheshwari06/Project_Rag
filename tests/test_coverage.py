@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from api.main import create_app
 from core.config import load_settings
-from generation.answer_generator import generate_answer
+from generation.answer_generator import fixed_reply, generate_answer
 from generation.coverage import DAAD_PROGRAMMES_URL, clear_scope, coverage_note, detect_scope
 from ingestion.registry import load_registry
 from schemas.common import Chunk, RetrievedChunk
@@ -131,6 +131,9 @@ UK_DEGREE = "My degree is from the UK, do I need an APS?"
 
 # one per way a student names their own country or university, or a thing that only sounds like another one
 BACKGROUND = [
+    "Can I use a TestDaF taken at the University of Leipzig?",
+    "I came to study in Australia and graduated there, do I need an APS?",
+    "Masters in the UK finished, do I need an APS?",
     UK_DEGREE,
     "I have a US bachelor's degree, is it recognised?",
     "I did my bachelor's in the UK, do I need an APS?",
@@ -196,6 +199,14 @@ def test_a_students_own_background_is_not_a_reason_to_refuse(query):
     ("I want to study computer science in the US, how much money do I need?", "other_country"),
     ("how to apply for a master\u2019s in Canada", "other_country"),  # a phone keyboard's apostrophe
     ("msc program at hamburg deadline", "uncovered_university"),
+    # typed like a search
+    ("Hamburg uni CS masters requirements", "uncovered_university"),
+    ("Mannheim data science masters GRE", "uncovered_university"),
+    ("Hochschule Fulda data science admission", "uncovered_university"),
+    ("FAU Erlangen AI masters ielts score", "uncovered_university"),
+    ("Masters in computer science in Canada", "other_country"),
+    ("data science masters requirements in the netherlands", "other_country"),
+    ("study in australia student visa process", "other_country"),
     # the answer cache folds spacing, so the rule has to as well
     ("does  hamburg require ielts?", "uncovered_university"),
     ("msc fees at university  of hamburg", "uncovered_university"),
@@ -220,7 +231,7 @@ class NoKey:
 @pytest.mark.parametrize("query", [HAMBURG, CANADA])
 def test_without_a_model_a_clear_case_is_refused(query):
     draft = generate_answer(query, passages(), load_settings(), NoKey())
-    assert draft.refused and draft.refusal_reason == "extractive"
+    assert draft.refused and draft.refusal_reason == "gate"
 
 
 def test_a_clear_case_the_gate_refuses_still_gets_its_pointer():
@@ -237,14 +248,28 @@ def test_a_pasted_page_about_an_uncovered_university_is_still_quoted():
     assert not generate_answer(HAMBURG, passages(), load_settings(), NoKey(), pasted).refused
 
 
-def test_with_a_model_the_model_still_decides():
-    class Model:
-        available = True
+class Model:
+    available, asked = True, 0
 
-        def complete(self, messages, json_mode=False):
-            return "An APS certificate is needed [1]."
+    def complete(self, messages, json_mode=False):
+        self.asked += 1
+        return "An APS certificate is needed [1]."
 
-    assert generate_answer(HAMBURG, passages(), load_settings(), Model()).mode == "llm"
+
+@pytest.mark.parametrize("query", [HAMBURG, CANADA, "TUM MBA fees"])
+def test_a_clear_case_never_reaches_the_model_even_with_strong_passages(query):
+    model = Model()
+    draft = generate_answer(query, passages(), load_settings(), model)
+    assert draft.refused and draft.text and model.asked == 0
+
+
+WALK = [json.loads(line) for line in (ROOT / "evaluation/datasets/walk_set.jsonl").read_text().splitlines() if line]
+
+
+@pytest.mark.parametrize("question", [i["question"] for i in GOLD if not i.get("expect_refusal")]
+                         + [w["question"] for w in WALK if w["expected"] == "answer"])
+def test_no_answerable_question_gets_a_fixed_reply(question):
+    assert fixed_reply(question) is None
 
 
 def test_the_answer_route_sends_the_pointer_without_a_model(monkeypatch):

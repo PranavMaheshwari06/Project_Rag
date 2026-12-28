@@ -3,8 +3,8 @@ registry, or another country, gets a short fixed note with official links instea
 The answer stays refused, so the refusal numbers keep their meaning.
 
 Two rules, by what a false hit costs. `detect_scope` is wide: it only rewords a refusal that already happened.
-`clear_scope` is narrow: without a model it is the refusal, and in `auto` a note stops the agent only when it
-agrees, so a name that is only the student's own background ("my degree is from the UK") must not match."""
+`clear_scope` is narrow: it refuses before any search or model call, so a name that is only the student's own
+background ("my degree is from the UK") must not match."""
 
 import re
 from collections.abc import Callable
@@ -69,31 +69,35 @@ CITY = (r"(?:hamburg|k(?:ö|oe)ln|cologne|bonn|t(?:ü|ue)bingen|mannheim|heidelb
         r"|jena|halle|magdeburg|rostock|greifswald|potsdam|chemnitz|passau|regensburg|konstanz|ulm|augsburg"
         r"|bayreuth|bamberg|marburg|gie(?:ß|ss)en|mainz|trier|siegen|paderborn|bielefeld|bochum|dortmund|duisburg"
         r"|essen|d(?:ü|ue)sseldorf|wuppertal|braunschweig|oldenburg|osnabr(?:ü|ue)ck|kassel|kaiserslautern"
-        r"|l(?:ü|ue)beck|hohenheim|ilmenau)")
+        r"|l(?:ü|ue)beck|hohenheim|ilmenau|fulda|deggendorf|ingolstadt|reutlingen|esslingen|cottbus|freiberg)")
 # an uncovered university by name. Some names carry a covered city ("LMU Munich"), so the match is removed before
 # looking for a covered university.
 UNCOVERED_NAME = (rf"\b(?:university of|universit(?:ä|ae)t|uni|tu|hochschule) {CITY}\b"
-                  rf"|\b{CITY} (?:university|universit(?:ä|ae)t)\b"
+                  rf"|\b{CITY} (?:university|universit(?:ä|ae)t|uni)\b|\b(?:fau|rptu|ovgu|tuhh)\b"
                   r"|\bhochschule (?:münchen|munich|darmstadt)\b|\b(?:munich|darmstadt) university of applied sciences"
                   r"|\blmu(?: munich| münchen)?\b|\bludwig.maximilian\w*|\bhumboldt.universit\w*(?: zu)?(?: berlin)?"
                   r"|\b(?:fu|hu) berlin\b|\bfreie universit\w*(?: berlin)?")
 # an uncovered university that is only where the student comes from: "my bachelor's from X", "the course at X"
-OWN_UNIVERSITY = (r"\b(?:bachelor(?:'?s)?|my degree|exchange(?: semester)?|language course|studied|graduated)"
+OWN_UNIVERSITY = (r"\b(?:bachelor(?:'?s)?|my degree|exchange(?: semester)?|language course|studied|graduated|taken|took)"
                   rf"(?: [\w'-]+){{0,3}}? (?:from|at) (?:the )?(?:{UNCOVERED_NAME})")
 # a bare city counts only where the sentence uses it as a university
-MASTER_AT_CITY = rf"\b(?:master(?:'?s)?|msc|program(?:me)?) at {CITY}\b"
 CITY_ASKS = rf"\bdoes {CITY} (?:want|require|need|ask|accept)\b"  # also a city office, so it needs a study word
 STUDY = r"\b(?:master|msc|ects|gre|gpa|ielts|toefl)"
 # another country as the destination: "to study in X", "for a master's in X", "does X want".
 # Only a field of study may stand in between: any looser and "a master's in AI while living in the US" matches
 FIELD = r"(?: (?:computer science|data science|informatics|cs|ai|artificial intelligence|machine learning))"
+# "Masters at Hamburg", or typed like a search: "Mannheim data science masters"
+MASTER_AT_CITY = (rf"\b(?:master(?:'?s)?|msc|program(?:me)?) at {CITY}\b"
+                  rf"|^{CITY}(?:{FIELD})? (?:master'?s?|msc|admission|deadline)\b")
 ABROAD = rf"(?:the )?(?:{COUNTRIES}|uk|usa?)\b"
 DESTINATION = (rf"\bto study{FIELD}? in {ABROAD}"
                rf"|\bfor(?: an?)?{FIELD}? (?:master'?s?|msc)(?: degree| program(?:me)?)?(?: in{FIELD})? in {ABROAD}"
-               rf"|\bdoes {ABROAD} (?:want|require|need|ask|charge)\b")
+               rf"|\bdoes {ABROAD} (?:want|require|need|ask|charge)\b"
+               # typed like a search: "masters in computer science in X", "data science masters fees in X"
+               rf"|^(?:study|(?:{FIELD[4:-1]} )?(?:master'?s?|msc|ms)(?: in{FIELD})?(?: [a-z]+)?) in {ABROAD}(?!.*\b(?:i|my)\b)")
 # life in Germany or the student's past, whatever country the question names
 NOT_ABROAD = (rf"{GERMANY}|uni-?assist|residence permit|exchange|erasmus|semester|travel"
-              r"|\bi(?:'ve| have)? (?:did|took|taken|went|moved|applied|studied|finished|completed)\b")
+              r"|\bi(?:'ve| have)? (?:did|took|taken|went|came|moved|applied|studied|finished|completed)\b")
 
 MESSAGES = {
     "uncovered_university": (

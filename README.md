@@ -77,18 +77,17 @@ How `POST /chat/stream` answers one question in `auto` mode (the default):
 
 ```mermaid
 flowchart TD
-    Q[question] --> PR{profile sent?}
+    Q[question] --> FIX{fixed reply? small talk, uncovered university, other country or subject}
+    FIX -- "yes: no search, no model" --> OUT
+    FIX -- no --> PR{profile sent?}
     PR -- yes --> AGENT[agent: up to 6 tool calls]
     PR -- no --> ONE[one-shot: retrieve, rerank, gate, LLM]
     ONE --> ANS{cited answer?}
     ANS -- yes --> OUT[answer event]
-    ANS -- refused --> COV{plainly about an uncovered university or another country?}
-    COV -- yes --> PTR[coverage pointer, stays refused]
-    COV -- no --> ESC{worth escalating?}
-    ESC -- "model or citation refusal; gate refusal above the cut" --> AGENT
-    ESC -- "out of scope, guardrail, filters or pasted text" --> OUT
+    ANS -- refused --> ESC{worth escalating?}
+    ESC -- "model or citation refusal" --> AGENT
+    ESC -- "score gate (fixed reply, no model), guardrail, filters or pasted text" --> OUT
     AGENT --> OUT
-    PTR --> OUT
 ```
 
 The full event contract is in [docs/production-layer-spec.md](docs/production-layer-spec.md); the engine's rules and interfaces in [docs/eligibility-engine-spec.md](docs/eligibility-engine-spec.md).
@@ -229,7 +228,7 @@ A field counts as unchanged only if its status, value and citations are identica
 | refusal and coverage probes refused | 13 of 14 | 13 of 14 |
 | LLM calls per question | 0.90 | 1.46 |
 
-An escalated question waits another 16 s at the median (29 s at p95). The one probe answered is d25 ("my chances with a 7.8 CGPA?"): the model declines to estimate a chance and lists the published requirements instead, which matches the product rule. Refused questions plainly about an uncovered university or another country are not escalated; they get the coverage pointer (live probe: 9 of 9 pointers right, none on the other 5 probes).
+An escalated question waits another 16 s at the median (29 s at p95). The one probe answered is d25 ("my chances with a 7.8 CGPA?"): the model declines to estimate a chance and lists the published requirements instead, which matches the product rule. Since these runs, a score-gate refusal is final and gets a fixed reply with no model call, so the gate refusals counted under one-shot now stay refused in `auto` too. Questions plainly about an uncovered university or another country get the coverage pointer without a search or a model (live probe: 9 of 9 pointers right, none on the other 5 probes).
 
 <details>
 <summary>Why most one-shot refusals happen, and the prompt change behind 17.5%</summary>

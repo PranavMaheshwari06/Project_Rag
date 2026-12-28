@@ -18,6 +18,7 @@ from core.config import load_settings
 from core.exceptions import DeadlineError, UpstreamError
 from core.logging import JsonFormatter, setup_logging
 from core.metrics import record_call, request_deadline
+from generation.conversation import NOT_IN_PAGES
 from generation.prompt_builder import REFUSAL_TEXT, SYSTEM_PROMPT
 from schemas.chat import EVENT_MODELS
 from tests.test_prod_answer_contract import hits
@@ -323,13 +324,11 @@ def names(response) -> list[str]:
     return [name for name, _ in events(response)]
 
 
-@pytest.mark.parametrize("reason,score,escalates", [
-    ("model", 0.9, True), ("uncited", 0.9, True),
-    ("gate", 0.02, True), ("gate", 0.019, False), ("gate", 0.0, False),
-    ("guardrail", 0.9, False), ("extractive", 0.9, False), (None, 0.9, False),
+@pytest.mark.parametrize("reason,escalates", [
+    ("model", True), ("uncited", True), ("gate", False), ("guardrail", False), ("extractive", False), (None, False),
 ])
-def test_which_one_shot_outcomes_escalate(reason, score, escalates):
-    assert should_escalate(reason, score, min_score=0.02) is escalates
+def test_which_one_shot_outcomes_escalate(reason, escalates):
+    assert should_escalate(reason) is escalates
 
 
 def test_the_default_mode_is_auto(make):
@@ -364,21 +363,13 @@ def test_auto_tries_the_agent_when_the_question_names_the_students_own_universit
                                                                                   "answer"]
 
 
-@pytest.mark.parametrize("score,expected", [
-    (0.001, ["sources", "answer"]),                         # out of scope: no agent calls
-    (0.1, ["sources", "escalated", "step", "answer"]),      # in scope, ranked low
-])
-def test_auto_escalates_a_gate_refusal_only_above_the_cut(make, score, expected):
+@pytest.mark.parametrize("score", [0.001, 0.29])
+def test_a_question_the_pages_do_not_answer_never_reaches_the_model(make, score):
     _, client, pipeline, llm = make(SEARCH, GIVE_UP)
-    searches = []
-
-    def search(query, mode="hybrid_rerank", top_k=None, timer=None, filters=None):
-        searches.append(query)
-        return [rc.model_copy(update={"rerank_score": score if len(searches) == 1 else 0.9}) for rc in hits()]
-
-    pipeline.search = search
-    assert names(client.post("/chat/stream", json=AUTO)) == expected
-    assert len(llm.sent) == (2 if "escalated" in expected else 0)
+    pipeline.search = lambda *a, **k: [rc.model_copy(update={"rerank_score": score}) for rc in hits()]
+    out = events(client.post("/chat/stream", json=AUTO))
+    assert [name for name, _ in out] == ["sources", "answer"] and llm.sent == []
+    assert out[-1][1]["refused"] and out[-1][1]["text"] == NOT_IN_PAGES
 
 
 def test_auto_does_not_escalate_a_filtered_question(make):
@@ -536,12 +527,13 @@ def test_without_a_key_the_pasted_text_is_quoted_under_its_label(make):
 UNCOVERED = {**AUTO, "query": "what GPA do I need for the LMU Munich data science master?"}
 
 
-def test_a_refused_uncovered_university_question_gets_the_pointer_and_no_agent(make):
-    _, client, _, llm = make(REFUSAL_TEXT, SEARCH, FINAL)
-    out = events(client.post("/chat/stream", json=UNCOVERED))
-    assert [name for name, _ in out] == ["sources", "answer"] and len(llm.sent) == 1
+@pytest.mark.parametrize("extra", [{}, {**PROFILE, "mode": "auto"}])
+def test_an_uncovered_university_question_gets_the_pointer_without_a_search_or_a_model(make, extra):
+    _, client, pipeline, llm = make(ANSWERED)
+    out = events(client.post("/chat/stream", json={**extra, **UNCOVERED}))
+    assert [name for name, _ in out] == ["sources", "answer"] and llm.sent == [] and pipeline.calls == 0
     answer = out[-1][1]
-    assert answer["refused"] and answer["refusal_reason"] == "model"
+    assert answer["refused"] and answer["refusal_reason"] == "gate"
     assert answer["coverage"]["scope"] == "uncovered_university" and answer["text"] == answer["coverage"]["message"]
     assert answer["coverage"]["links"]
 

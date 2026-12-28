@@ -8,8 +8,7 @@ from api.limits import count_written, limit_llm
 from api.middleware.logging_mw import trace
 from core.config import get_settings
 from core.metrics import StageTimer
-from generation.answer_generator import generate_answer
-from generation.conversation import conversation_reply
+from generation.answer_generator import fixed_reply, generate_answer
 from generation.citation_mapper import map_citations
 from generation.coverage import coverage_note
 from generation.prompt_builder import user_source_chunk
@@ -40,7 +39,7 @@ def answer_steps(query: str, filters: dict | None, request_id: str, cache: TTLCa
     settings = get_settings()
     timer = StageTimer()
     # a fixed reply uses no passage, so it does not wait seconds for a search
-    retrieved = [] if pasted is None and conversation_reply(query) else get_retrieval_pipeline().search(
+    retrieved = [] if pasted is None and fixed_reply(query) else get_retrieval_pipeline().search(
         query, mode="hybrid_rerank", timer=timer, filters=filters)
     yield retrieved
     with timer.track("generation"):

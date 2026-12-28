@@ -96,7 +96,8 @@ event. If the client disconnects, no further LLM call is made (one already runni
 ### When `auto` escalates
 
 A request with a `profile` skips one-shot and goes straight to the agent, with no `sources` or `escalated` event:
-only the agent can use the profile. Like `agent` mode it then ignores `filters`. Send a profile only when the question
+only the agent can use the profile. A question with a fixed reply gets that reply instead, except a chance or
+eligibility question, which the agent can answer with the engine. Like `agent` mode it then ignores `filters`. Send a profile only when the question
 is about the student's own case, since it costs the agent's calls. Otherwise:
 
 | one-shot outcome | escalates | why |
@@ -104,10 +105,8 @@ is about the student's own case, since it costs the agent's calls. Otherwise:
 | answered (a partial answer included) | no | the cheap path worked |
 | any refusal of a request with `filters` | no | the agent ignores filters, so it could answer from outside them |
 | any refusal of a request with `user_source` | no | the agent does not see pasted text |
-| a refusal with a `coverage` pointer that the strict rule agrees with (`clear_scope`, below) | no | plainly out of scope; the pointer is the answer |
 | `model` or `uncited` refusal | yes | mostly retrieval misses, which the agent's own lookups can recover |
-| `gate` refusal, best score 0.02 or more | yes | in scope, but the passages ranked low |
-| `gate` refusal, best score under 0.02 | no | out of scope; six calls would be spent to say so |
+| `gate` refusal | no | outside the data: a fixed reply, no model call. Either the best passage scored under the threshold, or `fixed_reply` knew it before any search (an uncovered university, another country, a master's in another subject). Cost: a covered question whose passages rank low is refused too (3 of the 108 development questions) |
 | `guardrail` refusal (the reply quoted the system prompt) | no | an injection that got through must not get a tool loop |
 | no LLM configured | no | the agent needs it |
 

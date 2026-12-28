@@ -83,31 +83,18 @@ SEARCH = '{"tool": "search_sources", "args": {"query": "fee"}}'
 FINAL = '{"answer": "It costs 100 euros [1]."}'
 
 
-class Scores(Pipeline):
-    """The first search returns the first score; later searches (the agent's own) pass the gate."""
-
-    def __init__(self, first):
-        super().__init__(first)
-
-    def search(self, query, **kw):
-        hits = super().search(query, **kw)
-        self.score = 0.9
-        return hits
-
-
 def base(qid, outcome, expect=False, kind="requirement", calls=1):
     return {"qid": qid, "kind": kind, "expect_refusal": expect, "outcome": outcome, "answer": "one-shot answer",
             "llm_calls": calls, "latency_ms": 1000, "model": "m"}
 
 
-@pytest.mark.parametrize("outcome,score,escalates", [
-    ("answered", 0.9, False), ("guardrail", 0.9, False), ("gate", 0.001, False),
-    ("gate", 0.1, True), ("llm", 0.9, True), ("uncited", 0.9, True),
+@pytest.mark.parametrize("outcome,escalates", [
+    ("answered", False), ("guardrail", False), ("gate", False), ("llm", True), ("uncited", True),
 ])
-def test_auto_runs_the_agent_only_where_auto_would_escalate(settings, outcome, score, escalates):
+def test_auto_runs_the_agent_only_where_auto_would_escalate(settings, outcome, escalates):
     llm = LLM(SEARCH, FINAL)
-    item = GoldItem(qid="a", question="fee?", relevant_doc_ids=["d1"])
-    row = run_auto_item(item, base("a", outcome), settings, Scores(score), llm)
+    item = GoldItem(qid="a", question="What is the TUM fee?", relevant_doc_ids=["d1"])
+    row = run_auto_item(item, base("a", outcome), settings, Pipeline(0.9), llm)
     assert row["escalated"] is escalates and len(llm.replies) == (0 if escalates else 2)
     if escalates:
         assert row["outcome"] == "answered" and row["cited_doc_ids"] == ["d1"] and row["cites_gold"] is True
@@ -123,7 +110,7 @@ def test_auto_escalates_when_the_strict_coverage_rule_is_not_sure(settings):
     llm = LLM(SEARCH, FINAL)
     item = GoldItem(qid="a", question="Can I work in the UK after my master's?",
                     relevant_doc_ids=[], kind="refusal", expect_refusal=True)
-    row = run_auto_item(item, base("a", "llm", True, "refusal"), settings, Scores(0.9), llm)
+    row = run_auto_item(item, base("a", "llm", True, "refusal"), settings, Pipeline(0.9), llm)
     assert row["escalated"] is True
 
 
@@ -131,7 +118,7 @@ def test_auto_does_not_escalate_a_question_plainly_outside_coverage(settings):
     llm = LLM(SEARCH, FINAL)
     item = GoldItem(qid="d35", question="what GPA do I need for the LMU Munich data science master?",
                     relevant_doc_ids=[], kind="coverage", expect_refusal=True)
-    row = run_auto_item(item, base("d35", "llm", True, "coverage"), settings, Scores(0.9), llm)
+    row = run_auto_item(item, base("d35", "llm", True, "coverage"), settings, Pipeline(0.9), llm)
     assert row["escalated"] is False and row["outcome"] == "llm" and len(llm.replies) == 2
 
 
