@@ -1,5 +1,5 @@
 """The CI eval gate: a number under its floor, a missing number, a rule that checks nothing and numbers computed
-on other inputs all fail."""
+on other inputs or with other code all fail; a paid result measured with other code is shown as stale."""
 
 import hashlib
 import json
@@ -7,6 +7,7 @@ import json
 import pytest
 
 from core.config import load_settings
+from evaluation.fingerprint import stamp
 from scripts import check_gate
 
 DOC = {"recall": {"@5": 0.8}, "refused": 13, "ok": True, "none": None, "ci": [0.4, 0.8],
@@ -58,6 +59,56 @@ def test_a_result_computed_on_other_inputs_fails(tmp_path):
     assert len(check_gate.failures(doc, {"hash": {"sha256_of": str(tmp_path / "gone")}}, "f.json", settings)) == 1
 
 
+def old_stamp(*parts) -> dict:
+    return {**stamp(load_settings()), "measured_on": "2026-11-20", **{p: "other" for p in parts}}
+
+
+def test_a_free_score_measured_with_other_code_fails_and_says_what_to_run():
+    rules = {"code": {"same_code": ["search", "answers"]}}
+    assert check_gate.failures({"code": stamp(load_settings())}, rules, "f.json", load_settings()) == []
+    assert check_gate.failures({"code": old_stamp("model")}, rules, "f.json", load_settings()) == []  # not its part
+    [line] = check_gate.failures({"code": old_stamp("answers")}, rules, "f.json", load_settings())
+    assert line == "f.json: code: measured on 2026-11-20, answers changed since; run `make scores`"
+    assert len(check_gate.failures({}, rules, "f.json", load_settings())) == 1  # no stamp
+
+
+def test_a_changed_setting_makes_a_free_score_old():
+    doc, settings = {"code": stamp(load_settings())}, load_settings()
+    settings.retrieval.rerank_n += 1
+    assert len(check_gate.failures(doc, {"code": {"same_code": ["search"]}}, "f.json", settings)) == 1
+
+
+def test_a_paid_score_measured_with_other_code_passes_but_is_listed_as_stale(tmp_path):
+    result = tmp_path / "paid.json"
+    result.write_text(json.dumps({"keyed": {"code": old_stamp("search", "model")}, "code": stamp(load_settings())}))
+    parts = ["search", "answers", "model"]
+    path = floors(tmp_path, {str(result): {"keyed.code": {"may_be_stale": parts}, "code": {"may_be_stale": parts}}})
+    assert check_gate.run(load_settings(), path) == ([], 2)
+    table = check_gate.stale_table(load_settings(), path)
+    assert "(keyed) | 2026-11-20 | **stale**: search, model |" in table
+    assert "| unchanged |" in table
+
+
+def test_a_paid_score_without_a_stamp_fails():
+    rules = {"code": {"may_be_stale": ["search", "answers"]}}
+    assert len(check_gate.failures({"code": {"search": "x"}}, rules, "f.json", load_settings())) == 1
+
+
+def test_a_readme_that_hides_a_stale_score_fails_until_it_is_rewritten(tmp_path, monkeypatch, capsys):
+    result, readme = tmp_path / "paid.json", tmp_path / "README.md"
+    result.write_text(json.dumps({"code": old_stamp("search")}))
+    readme.write_text(f"before\n{check_gate.START}\n{check_gate.END}\nafter\n")
+    settings = load_settings()
+    settings.evaluation.readme_path = str(readme)
+    monkeypatch.setattr(check_gate, "get_settings", lambda: settings)
+    args = ["--floors", str(floors(tmp_path, {str(result): {"code": {"may_be_stale": ["search"]}}}))]
+    assert check_gate.main(args) == 1 and "--readme" in capsys.readouterr().out
+    assert check_gate.main([*args, "--readme"]) == 0
+    assert "**stale**: search" in readme.read_text() and readme.read_text().endswith("after\n")
+    assert check_gate.main(args) == 0
+    assert "STALE" in capsys.readouterr().out
+
+
 def floors(tmp_path, content):
     path = tmp_path / "floors.json"
     path.write_text(json.dumps(content))
@@ -95,13 +146,23 @@ def test_the_committed_floors_keep_every_source_and_a_perfect_eligibility_bar():
         check_gate.LIVE, "frontend/public/benchmark.json", "evaluation/results/refusal_calibration.json",
         "evaluation/results/agent_comparison.json", "evaluation/results/llm_refusal.json",
         "evaluation/results/auto_refusal.json", "evaluation/results/coverage_probe.json",
-        "evaluation/results/answer_usefulness.json", "evaluation/results/retrieval_funnel.json"}
+        "evaluation/results/answer_usefulness.json", "evaluation/results/retrieval_funnel.json",
+        "evaluation/results/ablation.json", "evaluation/results/injection_probe.json",
+        "evaluation/results/model_comparison.json"}
+    for free, path, parts in (
+            ("frontend/public/benchmark.json", "code", ["search", "answers", "scoring", "benchmark"]),
+            ("evaluation/results/refusal_calibration.json", "code", ["search", "answers", "scoring", "benchmark"]),
+            ("evaluation/results/answer_usefulness.json", "keyless.code", ["search", "answers", "scoring", "usefulness"]),
+            ("evaluation/results/ablation.json", "code", ["search", "scoring", "ablation"]),
+            ("evaluation/results/retrieval_funnel.json", "code", ["search", "scoring", "funnel"])):
+        assert committed[free][path] == {"same_code": parts}
     assert committed["evaluation/results/retrieval_funnel.json"]["gold.items"] == {"min": 108}
     usefulness = committed["evaluation/results/answer_usefulness.json"]
     behaviours = ("answer", "clarify", "injection", "out_of_scope", "redirect_check", "refuse", "small_talk")
     assert {f"keyless.walk.by_expected.{s}.{b}.rate" for s in ("dev", "test") for b in behaviours} <= set(usefulness)
     assert {"keyless.gold.fact_up_front", "keyless.gold.fact_in_answer"} <= set(usefulness)
-    assert not any(k.startswith("keyed.") for k in usefulness)  # CI has no key: keyed numbers are recorded only
+    # CI has no key: keyed numbers are recorded, and only their age is checked
+    assert {k for k in usefulness if k.startswith("keyed.")} == {"keyed.code"}
     live = committed[check_gate.LIVE]
     assert live["metrics.headline_agreement.rate"] == live["metrics.criterion_agreement.rate"] == {"min": 1.0}
     assert live["metrics.false_positive_headlines"] == {"max": 0}

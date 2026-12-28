@@ -18,6 +18,7 @@ sys.path.insert(0, str(REPO))
 
 from core.config import load_settings  # noqa: E402
 from evaluation.answer_usefulness import has_all, wilson  # noqa: E402
+from evaluation.fingerprint import stamp  # noqa: E402
 from evaluation.retrieval_eval import load_gold  # noqa: E402
 from retrieval.pipeline import build_pipeline  # noqa: E402
 from scripts.answer_usefulness import GOLD, WALK, gold_facts, load_jsonl, resolve_walk  # noqa: E402
@@ -90,7 +91,8 @@ def main(argv: list[str] | None = None) -> int:
     refusals = [g for g in gold if g.expect_refusal]
     kept = sum(not gate(g.question)[1] for g in refusals)
 
-    summary = {"settings": {"dense_top_k": cfg.dense_top_k, "bm25_top_k": cfg.bm25_top_k, "rrf_k": cfg.rrf_k, "rerank_n": cfg.rerank_n,
+    summary = {"code": stamp(settings),
+               "settings": {"dense_top_k": cfg.dense_top_k, "bm25_top_k": cfg.bm25_top_k, "rrf_k": cfg.rrf_k, "rerank_n": cfg.rerank_n,
                             "max_evidence_chunks": gen.max_evidence_chunks},
                "gold": summarize([r for r in rows if r["set"] == "gold"]),
                "walk": summarize([r for r in rows if r["set"] == "walk"]),

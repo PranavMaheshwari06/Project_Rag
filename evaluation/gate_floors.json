@@ -1,5 +1,5 @@
 {
-  "_note": "Bounds checked by scripts/check_gate.py in CI. Eligibility and the expected refusals are exact product rules. Retrieval and rate bounds sit inside the measured intervals, so noise passes and a real drop fails. Raise a bound when its number improves; loosen one only with the reason in the same change.",
+  "_note": "Bounds checked by scripts/check_gate.py in CI. Eligibility and the expected refusals are exact product rules. Retrieval and rate bounds sit inside the measured intervals, so noise passes and a real drop fails. Raise a bound when its number improves; loosen one only with the reason in the same change. `code` names the code a score was measured with: a free score must match the code of today (same_code), a paid one is listed as stale (may_be_stale).",
   "live:eligibility": {
     "metrics.cases": {"min": 40},
     "metrics.headline_agreement.rate": {"min": 1.0},
@@ -8,6 +8,7 @@
     "metrics.false_positive_headlines": {"max": 0}
   },
   "frontend/public/benchmark.json": {
+    "code": {"same_code": ["search", "answers", "scoring", "benchmark"]},
     "input_hashes.gold": {"sha256_of": "evaluation/datasets/gold_qa.jsonl"},
     "input_hashes.registry": {"sha256_of": "sources/registry.yaml"},
     "input_hashes.manifest": {"sha256_of": "sources/manifest.json"},
@@ -25,6 +26,7 @@
     "answers.refusal_confusion.refusal_recall": {"min": 0.78}
   },
   "evaluation/results/refusal_calibration.json": {
+    "code": {"same_code": ["search", "answers", "scoring", "benchmark"]},
     "input_hashes.gold": {"sha256_of": "evaluation/datasets/gold_qa.jsonl"},
     "input_hashes.registry": {"sha256_of": "sources/registry.yaml"},
     "input_hashes.manifest": {"sha256_of": "sources/manifest.json"},
@@ -33,12 +35,14 @@
     "selected_threshold": {"equals_setting": "generation.refusal_threshold"}
   },
   "evaluation/results/agent_comparison.json": {
+    "code": {"may_be_stale": ["search", "answers", "model"]},
     "items_paired": {"min": 28},
     "metrics.doc_recall.agent": {"min": 0.7},
     "metrics.doc_recall.diff_ci.0": {"min": 0.01},
     "metrics.fact_recall.agent": {"min": 0.7}
   },
   "evaluation/results/answer_usefulness.json": {
+    "keyless.code": {"same_code": ["search", "answers", "scoring", "usefulness"]},
     "keyless.gold.items": {"min": 108},
     "keyless.gold.fact_up_front": {"min": 0.26},
     "keyless.gold.fact_in_answer": {"min": 0.48},
@@ -56,26 +60,40 @@
     "keyless.walk.by_expected.test.out_of_scope.rate": {"min": 0.66},
     "keyless.walk.by_expected.test.redirect_check.rate": {"min": 0.85},
     "keyless.walk.by_expected.test.refuse.rate": {"min": 0.2},
-    "keyless.walk.by_expected.test.small_talk.rate": {"min": 0.83}
+    "keyless.walk.by_expected.test.small_talk.rate": {"min": 0.83},
+    "keyed.code": {"may_be_stale": ["search", "answers", "model"]}
   },
   "evaluation/results/auto_refusal.json": {
+    "code": {"may_be_stale": ["search", "answers", "model"]},
     "answerable.refusal_rate": {"max": 0.05},
     "expected_refusals.answered_anyway": {"max": 1}
   },
   "evaluation/results/coverage_probe.json": {
+    "code": {"may_be_stale": ["search", "answers", "model"]},
     "items": {"min": 14},
     "scope_matches": {"min": 9},
     "scope_false_positives": {"max": 0},
     "answered": {"max": 1}
   },
   "evaluation/results/llm_refusal.json": {
+    "code": {"may_be_stale": ["search", "answers", "model"]},
     "answerable.n": {"min": 80},
     "answerable.refusal_rate": {"max": 0.22},
     "expected_refusals.n": {"min": 14},
     "expected_refusals.answered_anyway": {"max": 1}
   },
   "evaluation/results/retrieval_funnel.json": {
+    "code": {"same_code": ["search", "scoring", "funnel"]},
     "gold.items": {"min": 108},
     "gold.facts_in_evidence": {"min": 82}
+  },
+  "evaluation/results/ablation.json": {
+    "code": {"same_code": ["search", "scoring", "ablation"]}
+  },
+  "evaluation/results/injection_probe.json": {
+    "code": {"may_be_stale": ["answers", "model"]}
+  },
+  "evaluation/results/model_comparison.json": {
+    "code": {"may_be_stale": ["answers"]}
   }
 }

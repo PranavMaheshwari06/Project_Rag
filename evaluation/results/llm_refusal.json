@@ -1,4 +1,15 @@
 {
+  "code": {
+    "measured_on": "2026-11-23",
+    "search": "9e955a10a54e530a",
+    "answers": "4ff2811b44e8753d",
+    "model": "1d87769ca1486956",
+    "scoring": "0cc2be1e90315974",
+    "benchmark": "d3276722629b2ed6",
+    "ablation": "cf11392c1fbfc48e",
+    "funnel": "3595c982fa8abbb6",
+    "usefulness": "3595c982fa8abbb6"
+  },
   "items": 94,
   "method": "refusal outcome of the real one-shot path with the LLM on; answer correctness is not judged",
   "by_kind": {

@@ -1,4 +1,15 @@
 {
+  "code": {
+    "measured_on": "2026-11-23",
+    "search": "9e955a10a54e530a",
+    "answers": "4ff2811b44e8753d",
+    "model": "1d87769ca1486956",
+    "scoring": "0cc2be1e90315974",
+    "benchmark": "d3276722629b2ed6",
+    "ablation": "cf11392c1fbfc48e",
+    "funnel": "3595c982fa8abbb6",
+    "usefulness": "3595c982fa8abbb6"
+  },
   "items": 94,
   "method": "`auto` on top of the stored one-shot rows (llm_refusal.jsonl): the one-shot outcome stands unless `auto` escalates it, then the agent's outcome counts. A refusal that names an uncovered university or another country gets the coverage pointer and is not escalated (generation/coverage.py). By construction `auto` can only lower the refusal count, so no significance test is given: read the recovered answers and any newly answered probe. The gate cut (agent.escalate_min_score) was chosen on these gold items, so gate-path results are optimistic. Answer correctness is not judged.",
   "by_kind": {

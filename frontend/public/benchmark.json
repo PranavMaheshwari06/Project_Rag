@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T11:39:52+00:00",
+  "generated_at": "2026-12-28T13:10:11+00:00",
   "gold_size": 108,
   "chunk_count": 680,
   "settings_snapshot": {
@@ -25,8 +25,8 @@
         "@5": 0.724,
         "@10": 0.759
       },
-      "latency_p50_ms": 24.0,
-      "latency_p95_ms": 31.8,
+      "latency_p50_ms": 20.0,
+      "latency_p95_ms": 27.1,
       "query_count": 108,
       "recall_ci": {
         "@5": [
@@ -54,8 +54,8 @@
         "@5": 0.753,
         "@10": 0.778
       },
-      "latency_p50_ms": 1.0,
-      "latency_p95_ms": 2.1,
+      "latency_p50_ms": 1.1,
+      "latency_p95_ms": 2.0,
       "query_count": 108,
       "recall_ci": {
         "@5": [
@@ -83,8 +83,8 @@
         "@5": 0.777,
         "@10": 0.811
       },
-      "latency_p50_ms": 25.4,
-      "latency_p95_ms": 31.6,
+      "latency_p50_ms": 19.2,
+      "latency_p95_ms": 23.8,
       "query_count": 108,
       "recall_ci": {
         "@5": [
@@ -112,8 +112,8 @@
         "@5": 0.852,
         "@10": 0.874
       },
-      "latency_p50_ms": 7660.7,
-      "latency_p95_ms": 8119.9,
+      "latency_p50_ms": 3866.0,
+      "latency_p95_ms": 4255.2,
       "query_count": 108,
       "recall_ci": {
         "@5": [
@@ -174,8 +174,8 @@
           "@5": 0.773,
           "@10": 0.803
         },
-        "latency_p50_ms": 21.7,
-        "latency_p95_ms": 25.3,
+        "latency_p50_ms": 18.4,
+        "latency_p95_ms": 21.1,
         "query_count": 11,
         "recall_ci": {
           "@5": [
@@ -203,7 +203,7 @@
           "@5": 0.751,
           "@10": 0.751
         },
-        "latency_p50_ms": 0.8,
+        "latency_p50_ms": 0.9,
         "latency_p95_ms": 1.2,
         "query_count": 11,
         "recall_ci": {
@@ -232,8 +232,8 @@
           "@5": 0.718,
           "@10": 0.718
         },
-        "latency_p50_ms": 24.1,
-        "latency_p95_ms": 28.2,
+        "latency_p50_ms": 17.6,
+        "latency_p95_ms": 19.9,
         "query_count": 11,
         "recall_ci": {
           "@5": [
@@ -261,8 +261,8 @@
           "@5": 0.876,
           "@10": 0.876
         },
-        "latency_p50_ms": 7533.8,
-        "latency_p95_ms": 7909.4,
+        "latency_p50_ms": 3819.3,
+        "latency_p95_ms": 4147.6,
         "query_count": 11,
         "recall_ci": {
           "@5": [
@@ -292,8 +292,8 @@
           "@5": 0.823,
           "@10": 0.838
         },
-        "latency_p50_ms": 24.2,
-        "latency_p95_ms": 31.8,
+        "latency_p50_ms": 20.9,
+        "latency_p95_ms": 27.7,
         "query_count": 24,
         "recall_ci": {
           "@5": [
@@ -321,8 +321,8 @@
           "@5": 0.899,
           "@10": 0.899
         },
-        "latency_p50_ms": 1.0,
-        "latency_p95_ms": 1.3,
+        "latency_p50_ms": 1.1,
+        "latency_p95_ms": 1.7,
         "query_count": 24,
         "recall_ci": {
           "@5": [
@@ -350,8 +350,8 @@
           "@5": 0.903,
           "@10": 0.903
         },
-        "latency_p50_ms": 23.7,
-        "latency_p95_ms": 27.5,
+        "latency_p50_ms": 19.6,
+        "latency_p95_ms": 26.2,
         "query_count": 24,
         "recall_ci": {
           "@5": [
@@ -379,8 +379,8 @@
           "@5": 0.942,
           "@10": 0.957
         },
-        "latency_p50_ms": 7651.9,
-        "latency_p95_ms": 7810.9,
+        "latency_p50_ms": 3828.7,
+        "latency_p95_ms": 4077.5,
         "query_count": 24,
         "recall_ci": {
           "@5": [
@@ -410,8 +410,8 @@
           "@5": 0.523,
           "@10": 0.597
         },
-        "latency_p50_ms": 27.4,
-        "latency_p95_ms": 34.0,
+        "latency_p50_ms": 20.5,
+        "latency_p95_ms": 23.2,
         "query_count": 28,
         "recall_ci": {
           "@5": [
@@ -439,8 +439,8 @@
           "@5": 0.622,
           "@10": 0.671
         },
-        "latency_p50_ms": 1.6,
-        "latency_p95_ms": 2.4,
+        "latency_p50_ms": 1.8,
+        "latency_p95_ms": 3.1,
         "query_count": 28,
         "recall_ci": {
           "@5": [
@@ -468,8 +468,8 @@
           "@5": 0.645,
           "@10": 0.718
         },
-        "latency_p50_ms": 29.0,
-        "latency_p95_ms": 34.9,
+        "latency_p50_ms": 20.6,
+        "latency_p95_ms": 25.6,
         "query_count": 28,
         "recall_ci": {
           "@5": [
@@ -497,8 +497,8 @@
           "@5": 0.683,
           "@10": 0.733
         },
-        "latency_p50_ms": 7669.8,
-        "latency_p95_ms": 8103.4,
+        "latency_p50_ms": 3857.2,
+        "latency_p95_ms": 4138.6,
         "query_count": 28,
         "recall_ci": {
           "@5": [
@@ -528,8 +528,8 @@
           "@5": 0.785,
           "@10": 0.806
         },
-        "latency_p50_ms": 23.8,
-        "latency_p95_ms": 29.1,
+        "latency_p50_ms": 20.0,
+        "latency_p95_ms": 27.1,
         "query_count": 45,
         "recall_ci": {
           "@5": [
@@ -557,8 +557,8 @@
           "@5": 0.758,
           "@10": 0.787
         },
-        "latency_p50_ms": 0.9,
-        "latency_p95_ms": 1.6,
+        "latency_p50_ms": 1.0,
+        "latency_p95_ms": 1.7,
         "query_count": 45,
         "recall_ci": {
           "@5": [
@@ -586,8 +586,8 @@
           "@5": 0.807,
           "@10": 0.842
         },
-        "latency_p50_ms": 24.0,
-        "latency_p95_ms": 29.0,
+        "latency_p50_ms": 17.7,
+        "latency_p95_ms": 22.3,
         "query_count": 45,
         "recall_ci": {
           "@5": [
@@ -615,8 +615,8 @@
           "@5": 0.903,
           "@10": 0.918
         },
-        "latency_p50_ms": 7675.5,
-        "latency_p95_ms": 8196.8,
+        "latency_p50_ms": 3923.1,
+        "latency_p95_ms": 4341.7,
         "query_count": 45,
         "recall_ci": {
           "@5": [
@@ -822,5 +822,12 @@
     "chunks": "a3970ededda66fb5610fb986b170dd3738e3f111f9aff301b679aa03e7f9af6c",
     "registry": "849bebb62d56d0c243f214dff821b8cb01f7c4d5a5256d43ab35c067fdaf8a50",
     "manifest": "b091f232f2cc9f929feb5cf77f8e06dfda0ca734f3d4a95ee27389052b98d22e"
+  },
+  "code": {
+    "measured_on": "2026-12-28",
+    "search": "f96f2699619b1732",
+    "answers": "155a859160f3a77a",
+    "scoring": "6dda58feea48fb50",
+    "benchmark": "4b8d5bacda9fa933"
   }
 }
