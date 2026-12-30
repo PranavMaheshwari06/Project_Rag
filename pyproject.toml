@@ -30,7 +30,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["api*", "core*", "schemas*", "ingestion*", "retrieval*", "generation*", "evaluation*", "extraction*", "eligibility*", "agent*"]
+include = ["api*", "core*", "schemas*", "ingestion*", "retrieval*", "generation*", "evaluation*", "extraction*", "eligibility*", "agent*", "mcp_server*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

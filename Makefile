@@ -19,6 +19,9 @@ install: $(PY)
 	uv pip sync --python $(PY) --torch-backend cpu requirements.lock
 	uv pip install --python $(PY) --no-deps -e .
 
+install-mcp:  # adds the MCP SDK; `make install` removes it again
+	uv pip install --python $(PY) -r requirements-mcp.lock
+
 crawl:
 	$(PY) scripts/crawl.py $(ARGS)
 
