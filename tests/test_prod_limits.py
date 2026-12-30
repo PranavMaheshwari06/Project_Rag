@@ -112,6 +112,13 @@ def test_llm_routes_have_a_stricter_limit_of_their_own(make):
     assert client.post("/search", json=SEARCH).status_code == 200  # the cheap route is not affected
 
 
+def test_search_has_its_own_limit_and_returns_at_most_what_the_reranker_reads(make):
+    _, client = make(search_per_minute=3)
+    assert client.post("/search", json={**SEARCH, "top_k": 50}).status_code == 422  # counted too
+    assert [client.post("/search", json=SEARCH).status_code for _ in range(3)] == [200, 200, 429]
+    assert client.post("/profile/parse", json=PARSE).status_code == 200  # only /search is used up
+
+
 def test_health_and_ready_are_never_limited(make):
     _, client = make(rate_per_minute=1, rate_per_day=1)
     assert all(client.get("/health").status_code == 200 for _ in range(5))

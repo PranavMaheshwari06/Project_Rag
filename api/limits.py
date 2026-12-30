@@ -144,6 +144,7 @@ class Limits:
     def __init__(self, cfg: ServeCfg):
         self.any = Window(cfg.rate_per_minute, cfg.rate_per_day)
         self.llm = Window(cfg.llm_per_minute, cfg.llm_per_day)
+        self.search = Window(cfg.search_per_minute, cfg.search_per_day)
         self.written = Window(cfg.written_per_minute, cfg.written_per_day)
         self.feedback = Window(cfg.feedback_per_day, cfg.feedback_per_day)
         self.cap = DailyCap(cfg.daily_llm_calls)
@@ -198,6 +199,13 @@ def client_key(request: Request) -> str:
 def limit_any(request: Request) -> None:
     """Dependency for the public routes that do not call the LLM."""
     request.app.state.limits.any.hit(client_key(request))
+
+
+def limit_search(request: Request) -> None:
+    """Dependency for /search: every client's search time comes out of the same processor."""
+    limits, key = request.app.state.limits, client_key(request)
+    limits.any.hit(key)
+    limits.search.hit(key)
 
 
 def spend_feedback(request: Request) -> None:

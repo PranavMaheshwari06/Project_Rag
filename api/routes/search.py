@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, Request
 
 from api.dependencies import get_retrieval_pipeline, search_place
-from api.limits import limit_any
+from api.limits import limit_search
 from api.middleware.logging_mw import trace
 from core.metrics import StageTimer
 from schemas.search import SearchRequest, SearchResponse
 
-router = APIRouter(dependencies=[Depends(limit_any)])
+router = APIRouter(dependencies=[Depends(limit_search)])
 
 
 @router.post("/search", response_model=SearchResponse)

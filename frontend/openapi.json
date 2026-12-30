@@ -1564,9 +1564,11 @@
               "items": {
                 "type": "string"
               },
+              "maxItems": 100,
               "type": "array"
             },
             "default": {},
+            "maxProperties": 50,
             "title": "Gaps",
             "type": "object"
           },
@@ -1583,6 +1585,7 @@
               "maxLength": 100,
               "type": "string"
             },
+            "maxItems": 50,
             "minItems": 1,
             "title": "Slugs",
             "type": "array"
@@ -1699,6 +1702,7 @@
                 "items": {
                   "type": "string"
                 },
+                "maxItems": 50,
                 "type": "array"
               },
               {
@@ -1761,6 +1765,7 @@
                 "items": {
                   "type": "string"
                 },
+                "maxItems": 50,
                 "type": "array"
               },
               {
@@ -1792,6 +1797,7 @@
                 "items": {
                   "$ref": "#/components/schemas/FundsProof-Input"
                 },
+                "maxItems": 50,
                 "type": "array"
               },
               {
@@ -1892,6 +1898,7 @@
                 "items": {
                   "$ref": "#/components/schemas/LanguageEvidence-Input"
                 },
+                "maxItems": 50,
                 "type": "array"
               },
               {
@@ -1937,6 +1944,7 @@
                     }
                   ]
                 },
+                "maxProperties": 50,
                 "type": "object"
               },
               {
@@ -1970,6 +1978,7 @@
                   ],
                   "type": "string"
                 },
+                "maxProperties": 50,
                 "type": "object"
               },
               {
@@ -2002,6 +2011,7 @@
                 "items": {
                   "type": "string"
                 },
+                "maxItems": 50,
                 "type": "array"
               },
               {
@@ -2064,6 +2074,7 @@
                 "items": {
                   "type": "string"
                 },
+                "maxItems": 50,
                 "type": "array"
               },
               {
@@ -2090,6 +2101,7 @@
                 "items": {
                   "$ref": "#/components/schemas/FundsProof-Output"
                 },
+                "maxItems": 50,
                 "type": "array"
               },
               {
@@ -2186,6 +2198,7 @@
                 "items": {
                   "$ref": "#/components/schemas/LanguageEvidence-Output"
                 },
+                "maxItems": 50,
                 "type": "array"
               },
               {
@@ -2224,6 +2237,7 @@
                   "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                   "type": "string"
                 },
+                "maxProperties": 50,
                 "type": "object"
               },
               {
@@ -2254,6 +2268,7 @@
                   ],
                   "type": "string"
                 },
+                "maxProperties": 50,
                 "type": "object"
               },
               {
@@ -2737,7 +2752,7 @@
           "top_k": {
             "anyOf": [
               {
-                "maximum": 50.0,
+                "maximum": 15.0,
                 "minimum": 1.0,
                 "type": "integer"
               },

@@ -143,6 +143,9 @@ class ServeCfg(BaseModel):
     rate_per_day: int = 500
     llm_per_minute: int = 6
     llm_per_day: int = 60
+    # /search: no model writes, but one call keeps the search models busy for seconds and returns whole passages
+    search_per_minute: int = 6
+    search_per_day: int = 60
     # answers written by the model, per client; above them a question gets quoted passages, not an error
     written_per_minute: int = 1
     written_per_day: int = 3
