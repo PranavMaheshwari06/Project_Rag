@@ -7,12 +7,14 @@ import asyncio
 import json
 import logging
 import time
+from contextlib import ExitStack
 
 import pytest
 from fastapi.testclient import TestClient
 
 from agent.loop import agent_events, should_escalate
 from agent.tools import Toolbox, ToolResult
+from api.dependencies import search_place
 from api.main import create_app
 from core.config import load_settings
 from core.exceptions import DeadlineError, UpstreamError
@@ -185,6 +187,20 @@ def test_an_unexpected_failure_is_an_error_event_without_its_message(make, logs)
     assert message not in json.dumps(logs)
     end = [line for line in logs if line["msg"] == "stream"][-1]
     assert end["error"] == "RuntimeError" and end["at"][-1].endswith(" boom")  # where, never what
+
+
+def test_a_full_search_queue_answers_busy_at_once(make):
+    _, client, pipeline, llm = make(FINAL)
+    with ExitStack() as places:
+        for _ in range(load_settings().serve.search_queue):
+            places.enter_context(search_place())
+        busy = client.post("/answer", json={"query": ASK["query"]})
+        assert busy.status_code == 503 and busy.headers["Retry-After"] == "10" and "please try again in a few" in busy.json()["detail"]
+        assert events(client.post("/chat/stream", json=ASK)) == [("error", {"detail": busy.json()["detail"]})]
+        assert pipeline.calls == 0 and llm.sent == []
+        # a fixed reply needs no search, so it needs no place
+        assert events(client.post("/chat/stream", json={**ASK, "query": "hello"}))[-1][0] == "answer"
+    assert [name for name, _ in events(client.post("/chat/stream", json=ASK))] == ["sources", "answer"]  # places are back
 
 
 def test_sources_are_sent_before_the_model_is_asked(make):

@@ -3,7 +3,7 @@ from collections.abc import Iterator
 from fastapi import APIRouter, Depends, Request
 
 from api.cache import TTLCache, answer_key
-from api.dependencies import get_llm_client, get_retrieval_pipeline
+from api.dependencies import get_llm_client, get_retrieval_pipeline, search_place
 from api.limits import count_written, limit_llm
 from api.middleware.logging_mw import trace
 from core.config import get_settings
@@ -39,8 +39,10 @@ def answer_steps(query: str, filters: dict | None, request_id: str, cache: TTLCa
     settings = get_settings()
     timer = StageTimer()
     # a fixed reply uses no passage, so it does not wait seconds for a search
-    retrieved = [] if pasted is None and fixed_reply(query) else get_retrieval_pipeline().search(
-        query, mode="hybrid_rerank", timer=timer, filters=filters)
+    retrieved = []
+    if pasted is not None or not fixed_reply(query):
+        with search_place():
+            retrieved = get_retrieval_pipeline().search(query, mode="hybrid_rerank", timer=timer, filters=filters)
     yield retrieved
     with timer.track("generation"):
         draft = generate_answer(query, retrieved, settings, get_llm_client(),
