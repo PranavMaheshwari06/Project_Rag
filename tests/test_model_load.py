@@ -2,6 +2,7 @@
 the models in parallel and transformers' process-wide meta-device init left broken models ("Cannot copy out of meta
 tensor"), so every later search failed. No real model is loaded here: the constructors are fakes."""
 
+import math
 import threading
 import time
 
@@ -81,3 +82,16 @@ def test_the_configured_models_load_at_a_pinned_commit(monkeypatch):
     Reranker(m.rerank_model)._load()
     assert asked == {name: MODEL_REVISIONS[name] for name in (m.embed_model, m.rerank_model)}
     assert all(len(sha) == 40 for sha in asked.values())
+
+
+def test_the_reranker_returns_scores_in_the_callers_order():
+    """Texts are scored shortest first; a score must still belong to the text at its place."""
+    class ByLength:
+        def predict(self, pairs, **_):
+            assert [len(t) for _, t in pairs] == sorted(len(t) for _, t in pairs)
+            return [len(t) for _, t in pairs]
+
+    reranker = Reranker("rerank")
+    reranker._model = ByLength()
+    texts = ["four", "a", "eight ch", "to"]
+    assert [round(math.log(s / (1 - s))) for s in reranker.score("q", texts)] == [len(t) for t in texts]
