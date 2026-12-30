@@ -154,7 +154,7 @@ def test_the_committed_floors_keep_every_source_and_a_perfect_eligibility_bar():
             ("evaluation/results/refusal_calibration.json", "code", ["search", "answers", "scoring", "benchmark"]),
             ("evaluation/results/answer_usefulness.json", "keyless.code", ["search", "answers", "scoring", "usefulness"]),
             ("evaluation/results/ablation.json", "code", ["search", "scoring", "ablation"]),
-            ("evaluation/results/retrieval_funnel.json", "code", ["search", "scoring", "funnel"])):
+            ("evaluation/results/retrieval_funnel.json", "code", ["search", "answers", "scoring", "funnel"])):
         assert committed[free][path] == {"same_code": parts}
     assert committed["evaluation/results/retrieval_funnel.json"]["gold.items"] == {"min": 108}
     usefulness = committed["evaluation/results/answer_usefulness.json"]

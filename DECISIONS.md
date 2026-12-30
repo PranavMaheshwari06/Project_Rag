@@ -393,6 +393,8 @@ Four evaluation rounds with the model kept landing on the same answer: the model
 
 Not done: query rewriting and per-part splitting (+1 when measured in PR C), a multilingual embedder for German-only pages (a deploy-size decision).
 
+Updated 2026-12-30: eight passages instead of six, and search returns eight (the app asks for no number, so both settings must move together; a test holds them). Gold facts in the evidence went from 89 to 93 of 108 and walk facts from 43 to 44 of 57, none lost, ranking and refusals unchanged. It costs about a third more text per question. Seven passages would have given 91. Whether the written answers improve is not measured yet.
+
 ## 2026-12-26 — DRAFT: the 3D becomes a stage behind the page, driven by scrolling
 
 The first 3D home page showed one detailed model town in a box, and scrolling did nothing to it. It is replaced, one pull request at a time, by a fixed stage of plain blocks that rebuilds for each section, with one long scene that checks a stored example application requirement by requirement. The results shown are calculated beforehand by the rules engine; the browser never decides anything. The page stays complete without 3D.
