@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Request
 
-from api.dependencies import get_retrieval_pipeline
+from api.dependencies import get_retrieval_pipeline, search_place
 from api.limits import limit_any
 from api.middleware.logging_mw import trace
 from core.metrics import StageTimer
@@ -13,8 +13,9 @@ router = APIRouter(dependencies=[Depends(limit_any)])
 def search(body: SearchRequest, request: Request) -> SearchResponse:
     pipeline = get_retrieval_pipeline()
     timer = StageTimer()
-    results = pipeline.search(body.query, mode=body.mode, top_k=body.top_k, timer=timer,
-                              filters=body.filters)
+    with search_place():
+        results = pipeline.search(body.query, mode=body.mode, top_k=body.top_k, timer=timer,
+                                  filters=body.filters)
     trace(request, mode=body.mode, stages=timer.as_dict(), query_len=len(body.query))
     return SearchResponse(
         request_id=request.state.request_id,

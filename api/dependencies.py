@@ -5,11 +5,13 @@ indexes."""
 import hmac
 import os
 import threading
+from contextlib import contextmanager
 from functools import lru_cache
 
 from fastapi import Header, HTTPException
 
 from core.config import get_settings
+from core.exceptions import BusyError
 from generation.llm_client import LLMClient
 from retrieval.pipeline import RetrievalPipeline, build_pipeline
 
@@ -28,6 +30,23 @@ def get_retrieval_pipeline() -> RetrievalPipeline:
     with _BUILD_LOCK:
         return _pipeline()
 
+
+@lru_cache
+def _search_places() -> threading.BoundedSemaphore:
+    return threading.BoundedSemaphore(get_settings().serve.search_queue)
+
+
+@contextmanager
+def search_place():
+    """Hold one of the `serve.search_queue` places during a search, or raise BusyError at once. The agent's own
+    searches wait instead: it has already spent model calls on the question."""
+    places = _search_places()
+    if not places.acquire(blocking=False):
+        raise BusyError("many people are asking right now; please try again in a few seconds")
+    try:
+        yield
+    finally:
+        places.release()
 
 
 @lru_cache

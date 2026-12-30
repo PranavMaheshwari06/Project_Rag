@@ -151,6 +151,9 @@ class ServeCfg(BaseModel):
     # an agent question can make 8 calls, so the answer count alone does not bound what one client spends
     llm_calls_per_client: int = 16
     max_body_bytes: int = 102_400  # a pasted text is at most eligibility.parse_max_chars (16,000)
+    # searches running or waiting at once; the models serve one at a time, so each place is a few seconds of waiting.
+    # Above it a question gets "busy, try again" at once. Checks, quota and cached answers do not search
+    search_queue: int = Field(default=4, ge=1)
     request_deadline_s: float = 120.0  # no LLM attempt starts after this, per request
     # name of the header the trusted edge sets with the client address (CF-Connecting-IP, X-Forwarded-For);
     # unset = the socket address. Env CLIENT_IP_HEADER. Never trust a forwarded header you do not control.
