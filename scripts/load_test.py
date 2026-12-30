@@ -6,7 +6,8 @@ client has its own address and its own limits. Each client cycles through /healt
 and /chat/stream (one-shot, extractive) at a pace under its per-minute limits, so any 429 is a finding; one extra
 client bursts on /eligibility/check (no model, so it is not held up by the queue) and must get 429 with
 Retry-After; one hangs up in the middle of every stream it opens.
-Pass: no 5xx, no transport error, no 429 for a paced client, the burst limited, memory not growing.
+Pass: no 5xx (a full queue's 503 with Retry-After is counted as busy, not as an error), no transport error, no 429 for a
+paced client, the burst limited, memory not growing.
 Writes evaluation/results/load_test.json."""
 
 import argparse
@@ -50,9 +51,11 @@ async def client(http: httpx.AsyncClient, ip: str, until: float, log: list, pace
                 r = await http.get(path, headers=headers)
             else:
                 r = await http.post(path, json=body, headers=headers)
-            ok_stream = name != "stream" or r.status_code != 200 or "event: answer" in r.text
+            # the queue is full: a 503 with Retry-After, or in a stream an `error` event that says so
+            busy = r.status_code == 503 and "retry-after" in r.headers or name == "stream" and "please try again in a few" in r.text
+            ok_stream = name != "stream" or r.status_code != 200 or busy or "event: answer" in r.text
             log.append({"client": ip, "name": name, "status": r.status_code, "ms": (time.perf_counter() - t0) * 1000,
-                        "complete": ok_stream, "retry_after": r.headers.get("retry-after")})
+                        "complete": ok_stream, "busy": busy, "retry_after": r.headers.get("retry-after")})
         except httpx.HTTPError as e:
             log.append({"client": ip, "name": name, "status": f"error:{type(e).__name__}", "ms": None})
         if pace:
@@ -106,8 +109,10 @@ async def run(base: str, clients: int, seconds: float, container: str | None) ->
     by_name = {}
     for name in ("health", "search", "eligibility", "stream"):
         rows = [r for r in paced if r["name"] == name]
-        ms = [r["ms"] for r in rows if r["status"] == 200]
-        by_name[name] = {"requests": len(rows), "ok": len(ms), "p50_ms": round(percentile(ms, 50) or 0),
+        ms = [r["ms"] for r in rows if r["status"] == 200 and not r.get("busy")]
+        waits = [r["ms"] for r in rows if r.get("busy")]
+        by_name[name] = {"requests": len(rows), "ok": len(ms), "busy": len(waits),
+                         "busy_p95_ms": round(percentile(waits, 95) or 0), "p50_ms": round(percentile(ms, 50) or 0),
                          "p95_ms": round(percentile(ms, 95) or 0)}
     return {
         "method": f"{clients} paced clients (one request per {PACE_S:g} s, own address via X-Forwarded-For) for "
@@ -117,7 +122,8 @@ async def run(base: str, clients: int, seconds: float, container: str | None) ->
                   "streams are mostly response-cache hits: the model load is carried by /search, which is never cached",
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "requests": len(paced),
-        "server_errors": sum(isinstance(r["status"], int) and r["status"] >= 500 for r in log + burst),
+        "server_errors": sum(isinstance(r["status"], int) and r["status"] >= 500 and not r.get("busy")
+                             for r in log + burst),
         "transport_errors": sum(isinstance(r["status"], str) for r in log + burst),
         "paced_429": sum(r["status"] == 429 for r in paced),
         "incomplete_streams": sum(not r.get("complete", True) for r in paced),

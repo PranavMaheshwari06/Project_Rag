@@ -19,6 +19,12 @@ class ServiceUnavailableError(AppError):
     status_code = 503
 
 
+class BusyError(ServiceUnavailableError):
+    """The queue for the search models is full: better a clear "try again" now than an answer after a minute."""
+
+    headers = {"Retry-After": "10"}
+
+
 class UpstreamError(AppError):
     status_code = 502
 
