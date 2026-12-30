@@ -39,7 +39,7 @@
           0.719,
           0.852
         ],
-        "latency_p50_ms": 18.0,
+        "latency_p50_ms": 19.3,
         "query_count": 108
       },
       {
@@ -59,7 +59,7 @@
           0.773,
           0.889
         ],
-        "latency_p50_ms": 22.5,
+        "latency_p50_ms": 20.2,
         "query_count": 108
       },
       {
@@ -69,7 +69,7 @@
           0.833,
           0.932
         ],
-        "latency_p50_ms": 3952.4,
+        "latency_p50_ms": 3308.3,
         "query_count": 108
       }
     ]
