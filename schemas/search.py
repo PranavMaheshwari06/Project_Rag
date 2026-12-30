@@ -28,7 +28,7 @@ class SearchRequest(BaseModel):
 
     query: str = Field(min_length=1, max_length=1000)
     mode: SearchMode = "hybrid_rerank"
-    top_k: int | None = Field(default=None, ge=1, le=50)
+    top_k: int | None = Field(default=None, ge=1, le=15)  # what the reranker reads
     filters: Filters | None = None
 
 

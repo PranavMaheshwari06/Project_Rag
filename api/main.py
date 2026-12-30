@@ -26,6 +26,9 @@ async def lifespan(app: FastAPI):
     yield
 
 
+MAX_ERRORS = 20  # a body of 50,000 wrong values must not become a 4 MB reply
+
+
 def create_app() -> FastAPI:
     setup_logging()
     # no /docs, /redoc or /openapi.json on a public demo: the schema would list the admin routes, which are meant
@@ -77,7 +80,7 @@ def create_app() -> FastAPI:
         # loc stops at the field, and keeps only our own field names: any other key (an extra field, a
         # subject_credits area, a slug used as a dict key) was typed by the client and becomes "*"
         errors = [{"loc": [p if isinstance(p, int) or p in app.state.field_names else "*" for p in e["loc"][:3]],
-                   "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
+                   "msg": e["msg"], "type": e["type"]} for e in exc.errors()[:MAX_ERRORS]]
         return JSONResponse(
             status_code=422,
             content={"detail": errors, "request_id": getattr(request.state, "request_id", "-")},

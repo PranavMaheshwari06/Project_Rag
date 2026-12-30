@@ -27,10 +27,10 @@ SLUG_MAX = 100  # longest programme slug is 65 characters; an unknown one is ech
 class NextStepsRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")  # no profile field is accepted, so none can be echoed or logged
 
-    slugs: list[Annotated[str, Field(max_length=SLUG_MAX)]] = Field(min_length=1)
+    slugs: list[Annotated[str, Field(max_length=SLUG_MAX)]] = Field(min_length=1, max_length=50)
     intake: Literal["winter", "summer"]
     starting_year: int = Field(ge=2000, le=2100)
-    gaps: dict[str, list[str]] = {}  # slug -> rule ids the report marked does_not_meet or unknown
+    gaps: dict[str, Annotated[list[str], Field(max_length=100)]] = Field(default={}, max_length=50)  # slug -> rule ids the report marked does_not_meet or unknown
 
 
 class Source(BaseModel):

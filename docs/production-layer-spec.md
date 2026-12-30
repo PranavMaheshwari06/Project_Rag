@@ -33,7 +33,8 @@ chat UI calls. `POST /answer` stays as the plain JSON version of one-shot.
 | status | when |
 |---|---|
 | 422 | invalid request (including a profile without `profile_confirmed: true`, blank `user_source`, or `user_source` with a profile or `mode: "agent"`) |
-| 429 | the per-client limit on requests (6 questions a minute, 60 a day; a used-up count of written answers is **not** an error, see below); body `{"detail", "request_id"}`, header `Retry-After` (readable by a page on an allowed origin, like `x-request-id`) |
+| 429 | the per-client limit on requests (6 questions a minute, 60 a day; the same again for `/search`; a used-up count of written answers is **not** an error, see below); body `{"detail", "request_id"}`, header `Retry-After` (readable by a page on an allowed origin, like `x-request-id`) |
+| 503 | `/search` and `/answer` only: 4 searches are already running or waiting (`serve.search_queue`); header `Retry-After: 10`. In a stream the same case is an `error` event. A cached or fixed answer, the eligibility check and the agent's own searches never get it |
 | 400 / 411 / 413 | pasted text over its limit, a malformed `Content-Length`, a missing one, or a body over the size cap |
 
 ## Written answers and `GET /quota`
