@@ -2,7 +2,8 @@
 
 import pytest
 
-from scripts.compare_models import passages, questions, summarize
+from generation.prompt_builder import REFUSAL_TEXT
+from scripts.compare_models import from_memory, paired, passages, questions, summarize
 from schemas.common import Chunk
 
 
@@ -41,3 +42,28 @@ def test_the_counts():
     assert (m["cited_first_try"]["count"], m["cited"]["count"], m["cited"]["of"]) == (2, 3, 4)
     assert (m["traps_answered"]["count"], m["traps_answered"]["of"], m["calls"]) == (1, 2, 8)
     assert out["quoted"]["seconds_p50"] is None and out["quoted"]["calls"] == 0
+
+
+class Says:
+    def __init__(self, text):
+        self.text, self.seen = text, None
+
+    def complete(self, messages, json_mode=False):
+        self.seen = messages
+        return self.text
+
+
+def test_the_model_alone_gets_no_passage_and_is_graded_on_the_same_facts():
+    llm = Says("The deadline is 31 May.")
+    assert from_memory("When?", ["31 May"], llm)["bucket"] == "ok"
+    assert [m["role"] for m in llm.seen] == ["system", "user"] and llm.seen[1]["content"] == "When?"
+    assert from_memory("When?", ["15 July"], llm)["bucket"] == "missing"
+    assert from_memory("When?", ["31 May"], Says(REFUSAL_TEXT + " Ask them."))["refused"]
+
+
+def test_the_difference_is_paired_by_question():
+    rows = [row(qid="a", has_fact=True), row(qid="b", has_fact=True), row(qid="c"),
+            row(arm="m, 0 passages", qid="a"), row(arm="m, 0 passages", qid="b", has_fact=True),
+            row(arm="m, 0 passages", qid="only here", has_fact=True), row(arm="m, 0 passages", set_="walk", qid="c")]
+    assert {k: v for k, v in paired(rows, "m")["m, 0 passages"].items() if k != "interval"} == {
+        "n": 2, "won": 0, "lost": 1, "diff": -0.5}
