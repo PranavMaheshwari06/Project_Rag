@@ -1,8 +1,6 @@
 # Privacy notice
 
-This project is not deployed yet. This notice says what the software does with what you send it. Before a public
-instance goes online it will also state where that instance is hosted, what the host logs, and which tier of the
-language-model provider it uses.
+This notice says what the software does with what you send it, where the public server runs, and what its host logs.
 
 **Do not type personal details** (your name, passport or application numbers, contact details) into a question, a
 pasted text or a feedback note. Nothing here needs them. The service is for adults (18 or older), which is also a
@@ -18,6 +16,15 @@ you ask it. On the Ask screen you can tick "Use the details I checked": the deta
 your questions, as described below. The tick is never remembered: it is off again after a reload, a new conversation
 or leaving the screen. A page you paste there is kept in memory only, never in your browser's storage. An answer
 that repeats words from your page, or states your results, is kept with the conversation like any other answer.
+
+## Where the server runs
+
+The server runs on Google Cloud Run in Belgium (region europe-west1). Google Cloud writes its own log line for each
+request: the time, your network address, your browser's name and version, the address of the page asked for, the
+status, and the size and duration of the request. It does not hold what you typed. These lines are deleted after 30
+days. They are used only to find faults and abuse.
+
+Written answers on the public server use the paid tier of the Gemini API (see below).
 
 ## What leaves the server
 
@@ -47,7 +54,7 @@ What the provider does with it depends on the tier of its API
 - **Logs:** one line per request with the time, a request id, the page asked for, the status, how long it took, how
   many model calls and tokens it used, and the length of what you sent. These lines hold no question, pasted text,
   profile, feedback note or network address. An unexpected crash writes an error report that could quote part of an
-  input. A hosting company can keep logs of its own.
+  input. The host's own log lines do hold your network address: see "Where the server runs".
 - **Request limits:** a scrambled (salted hash) form of your network address, in memory only, to stop abuse and
   to count the written answers you have used today. It is never written down, and a restart erases it.
 - **Answer cache:** an answer to a question without a profile or pasted text can be reused for the same question for
