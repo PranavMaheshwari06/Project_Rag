@@ -1,9 +1,9 @@
 {
   "keyless": {
     "code": {
-      "measured_on": "2026-12-28",
-      "search": "c05c4632ffd6d06d",
-      "answers": "155a859160f3a77a",
+      "measured_on": "2026-12-30",
+      "search": "d5445616dde025ab",
+      "answers": "3fc28768b73aaab7",
       "model": "d64cbf5b2b0097e4",
       "scoring": "6dda58feea48fb50",
       "benchmark": "4b8d5bacda9fa933",
@@ -15,19 +15,19 @@
       "items": 108,
       "graded_facts": 108,
       "buckets": {
-        "composition_miss": 30,
+        "buried": 28,
         "ok": 34,
-        "buried": 25,
+        "composition_miss": 31,
         "retrieval_miss": 8,
         "refused": 3,
-        "selection_miss": 8
+        "selection_miss": 4
       },
       "fact_up_front": 0.3148148148148148,
-      "fact_in_answer": 0.5462962962962963,
+      "fact_in_answer": 0.5740740740740741,
       "shape_failures": {
-        "low_evidence": 60,
+        "low_evidence": 76,
         "too_long": 105,
-        "question_line": 25
+        "question_line": 30
       },
       "shape_clean": 0.027777777777777776
     },
@@ -38,15 +38,15 @@
         "refused": 6,
         "retrieval_miss": 6,
         "ok": 17,
-        "buried": 15,
-        "composition_miss": 11,
-        "selection_miss": 2
+        "buried": 17,
+        "composition_miss": 10,
+        "selection_miss": 1
       },
       "fact_up_front": 0.2982456140350877,
-      "fact_in_answer": 0.5614035087719298,
+      "fact_in_answer": 0.5964912280701754,
       "shape_failures": {
-        "low_evidence": 41,
-        "question_line": 27,
+        "low_evidence": 49,
+        "question_line": 32,
         "too_long": 54
       },
       "shape_clean": 0.5,

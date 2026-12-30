@@ -49,5 +49,10 @@ def test_the_score_is_also_given_without_the_questions_that_changed_the_corpus()
     assert counts == {"all": (5, 6), "without_new_pages": (1, 2), "without_new_pages_and_parser_fix": (0, 1)}
 
 
+def test_the_committed_set_is_ready_to_run():
+    """Every label reviewed, every answerable question with its facts and a quote."""
+    assert why_not(load_jsonl(BLIND), [], STAMP, finished=False, dirty=False) is None
+
+
 def test_the_excluded_questions_are_in_the_blind_set():
     assert {*NEW_PAGES, *PARSER_FIX} <= {i["qid"] for i in load_jsonl(BLIND)}
