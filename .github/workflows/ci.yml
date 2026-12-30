@@ -29,6 +29,7 @@ jobs:
           --ignore-vuln PYSEC-2025-217 --ignore-vuln PYSEC-2026-2288 --ignore-vuln PYSEC-2026-2289
           --ignore-vuln PYSEC-2026-2290 --ignore-vuln PYSEC-2026-3929 --ignore-vuln PYSEC-2026-4174
           --ignore-vuln CVE-2026-137940 --ignore-vuln CVE-2026-145808
+      - run: uvx pip-audit==2.10.1 -r requirements-mcp.lock --disable-pip --no-deps
   backend:
     runs-on: ubuntu-latest
     steps:
@@ -39,6 +40,7 @@ jobs:
         with: { version: "0.9.21", enable-cache: true, cache-dependency-glob: requirements.lock }
       - run: uv pip install --system --torch-backend cpu -r requirements.lock
       - run: uv pip install --system --no-deps -e .
+      - run: uv pip install --system -r requirements-mcp.lock
       # ruff, the pure-logic pytest list, rule inventory, eligibility validate and the eval gate (scripts/check.sh)
       - run: bash scripts/check.sh
   # search with the real models on the 7 test documents, and the API tests that need them

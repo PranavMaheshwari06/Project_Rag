@@ -362,6 +362,27 @@ In `auto`, a refused one-shot answer may be followed by `escalated` and the agen
 
 </details>
 
+## MCP server
+
+The agent's four read-only tools also work from any [MCP](https://modelcontextprotocol.io) client, such as VS Code: `search_sources`, `get_requirements`, `check_eligibility` and `convert_grade`.
+
+```bash
+make install-mcp    # once, after make install; search also needs make crawl ingest index
+```
+
+The entry in the client's MCP settings (most clients use this form; replace `/path/to/repo`):
+
+```json
+{"mcpServers": {"germany-masters": {
+  "command": "/path/to/repo/.venv/bin/python",
+  "args": ["-m", "mcp_server", "--profile", "/path/to/repo/data/eligibility/examples/synthetic_kit_cs.json"]
+}}}
+```
+
+- It runs on your machine over stdio: no open port, no key, and no model call of its own.
+- `--profile` is optional. The profile comes from a file you name, never from a tool argument, so the client's model cannot invent facts about you. It reads the engine's verdicts, not your numbers. Tests check both.
+- `check_eligibility` returns the rules engine's headline. The client's model can still word it badly: this server does not control what another program writes.
+
 ## Configuration
 
 All retrieval, generation and evaluation settings live in [config/settings.yaml](config/settings.yaml); serving limits are code defaults in `core/config.py`. Environment overrides: `GEMINI_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_REASONING_EFFORT`, `CORS_ORIGINS`, `DAILY_LLM_CALL_CAP`, `CLIENT_IP_HEADER` (set only behind a trusted edge), `ADMIN_TOKEN`, `EMBED_MODEL`, `RERANK_MODEL`, `VECTOR_BACKEND`, `QDRANT_URL`; `make run` also sets `WARM_UP_MODELS=1` and `LOCAL_LIMITS=1` (one visitor may use the whole daily cap; the server refuses to start with it on Cloud Run, or when `CLIENT_IP_HEADER` or a non-local `CORS_ORIGINS` is set). The default model is `gemini-3.8-flash`, with two fallback models on a 429.
@@ -411,6 +432,7 @@ Known limit: the real corpus is other people's pages and is not committed, so CI
 | `extraction/` | requirement schema, LLM extraction, quote check, review app |
 | `eligibility/` | profile, rules, engine, grade conversion, finance, paste-to-fill |
 | `agent/` | tool loop and read-only tools |
+| `mcp_server/` | the same tools for an MCP client, over stdio |
 | `api/` | FastAPI app, routes, limits, cache, streaming, logging |
 | `evaluation/` | benchmark, gold set, refusal, agent, eligibility and ablation harnesses; committed results |
 | `data/verified/`, `data/eligibility/` | verified requirement records, rule files, finance rules, coverage inventory |
