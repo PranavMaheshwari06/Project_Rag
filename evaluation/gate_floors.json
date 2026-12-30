@@ -83,9 +83,9 @@
     "expected_refusals.answered_anyway": {"max": 1}
   },
   "evaluation/results/retrieval_funnel.json": {
-    "code": {"same_code": ["search", "scoring", "funnel"]},
+    "code": {"same_code": ["search", "answers", "scoring", "funnel"]},
     "gold.items": {"min": 108},
-    "gold.facts_in_evidence": {"min": 82}
+    "gold.facts_in_evidence": {"min": 86}
   },
   "evaluation/results/ablation.json": {
     "code": {"same_code": ["search", "scoring", "ablation"]}
