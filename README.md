@@ -121,12 +121,12 @@ The full event contract is in [docs/production-layer-spec.md](docs/production-la
 <!-- BENCHMARK:START -->
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 108 | 0.789 [0.719, 0.852] | 0.852 [0.792, 0.907] | 0.712 [0.643, 0.783] | 0.698 | 0.720 | 18 | 24 |
-| bm25 | 108 | 0.810 [0.750, 0.875] | 0.880 [0.824, 0.931] | 0.767 [0.700, 0.829] | 0.740 | 0.764 | 2 | 3 |
-| hybrid | 108 | 0.833 [0.773, 0.889] | 0.898 [0.847, 0.944] | 0.774 [0.710, 0.840] | 0.759 | 0.782 | 22 | 29 |
-| hybrid_rerank | 108 | 0.886 [0.833, 0.932] | 0.944 [0.903, 0.977] | 0.846 [0.787, 0.899] | 0.831 | 0.853 | 3952 | 4242 |
+| vector | 108 | 0.789 [0.719, 0.852] | 0.852 [0.792, 0.907] | 0.712 [0.643, 0.783] | 0.698 | 0.720 | 19 | 25 |
+| bm25 | 108 | 0.810 [0.750, 0.875] | 0.880 [0.824, 0.931] | 0.767 [0.700, 0.829] | 0.740 | 0.764 | 2 | 4 |
+| hybrid | 108 | 0.833 [0.773, 0.889] | 0.898 [0.847, 0.944] | 0.774 [0.710, 0.840] | 0.759 | 0.782 | 20 | 27 |
+| hybrid_rerank | 108 | 0.886 [0.833, 0.932] | 0.944 [0.903, 0.977] | 0.846 [0.787, 0.899] | 0.831 | 0.853 | 3308 | 3798 |
 
-_108 answerable development questions; 122 total items; 742 chunks. Generated 2026-12-30T15:58:42+00:00._
+_108 answerable development questions; 122 total items; 742 chunks. Generated 2026-12-30T16:17:12+00:00._
 
 _Brackets: 95% percentile bootstrap interval over queries (2000 resamples, seed 0). Small kinds have wide intervals; read them before comparing configs._
 
@@ -134,37 +134,37 @@ _Brackets: 95% percentile bootstrap interval over queries (2000 resamples, seed 
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 11 | 0.818 [0.545, 1.000] | 0.909 [0.727, 1.000] | 0.655 [0.427, 0.879] | 0.683 | 0.716 | 15 | 19 |
-| bm25 | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.727 [0.500, 0.955] | 0.751 | 0.751 | 2 | 3 |
-| hybrid | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.727 [0.500, 0.955] | 0.751 | 0.751 | 25 | 27 |
-| hybrid_rerank | 11 | 0.909 [0.727, 1.000] | 0.909 [0.727, 1.000] | 0.909 [0.727, 1.000] | 0.909 | 0.909 | 3851 | 4034 |
+| vector | 11 | 0.818 [0.545, 1.000] | 0.909 [0.727, 1.000] | 0.655 [0.427, 0.879] | 0.683 | 0.716 | 17 | 18 |
+| bm25 | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.727 [0.500, 0.955] | 0.751 | 0.751 | 2 | 2 |
+| hybrid | 11 | 0.818 [0.545, 1.000] | 0.818 [0.545, 1.000] | 0.727 [0.500, 0.955] | 0.751 | 0.751 | 19 | 24 |
+| hybrid_rerank | 11 | 0.909 [0.727, 1.000] | 0.909 [0.727, 1.000] | 0.909 [0.727, 1.000] | 0.909 | 0.909 | 3347 | 3915 |
 
 **country_rules**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 24 | 0.896 [0.771, 1.000] | 0.938 [0.833, 1.000] | 0.695 [0.560, 0.835] | 0.737 | 0.750 | 17 | 27 |
+| vector | 24 | 0.896 [0.771, 1.000] | 0.938 [0.833, 1.000] | 0.695 [0.560, 0.835] | 0.737 | 0.750 | 20 | 25 |
 | bm25 | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.847 [0.722, 0.958] | 0.868 | 0.868 | 2 | 2 |
-| hybrid | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.875 [0.750, 0.979] | 0.879 | 0.879 | 20 | 25 |
-| hybrid_rerank | 24 | 0.896 [0.771, 1.000] | 0.938 [0.833, 1.000] | 0.902 [0.783, 1.000] | 0.885 | 0.899 | 3919 | 4202 |
+| hybrid | 24 | 0.938 [0.833, 1.000] | 0.938 [0.833, 1.000] | 0.875 [0.750, 0.979] | 0.879 | 0.879 | 20 | 23 |
+| hybrid_rerank | 24 | 0.896 [0.771, 1.000] | 0.938 [0.833, 1.000] | 0.902 [0.783, 1.000] | 0.885 | 0.899 | 3272 | 3575 |
 
 **multi_hop**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 28 | 0.560 [0.440, 0.685] | 0.661 [0.536, 0.786] | 0.663 [0.510, 0.803] | 0.526 | 0.565 | 21 | 24 |
-| bm25 | 28 | 0.643 [0.536, 0.750] | 0.768 [0.661, 0.875] | 0.754 [0.622, 0.876] | 0.598 | 0.649 | 3 | 4 |
-| hybrid | 28 | 0.661 [0.536, 0.786] | 0.804 [0.696, 0.893] | 0.698 [0.567, 0.829] | 0.592 | 0.649 | 23 | 27 |
-| hybrid_rerank | 28 | 0.756 [0.649, 0.857] | 0.875 [0.786, 0.964] | 0.713 [0.592, 0.830] | 0.646 | 0.696 | 3948 | 4242 |
+| vector | 28 | 0.560 [0.440, 0.685] | 0.661 [0.536, 0.786] | 0.663 [0.510, 0.803] | 0.526 | 0.565 | 22 | 24 |
+| bm25 | 28 | 0.643 [0.536, 0.750] | 0.768 [0.661, 0.875] | 0.754 [0.622, 0.876] | 0.598 | 0.649 | 2 | 4 |
+| hybrid | 28 | 0.661 [0.536, 0.786] | 0.804 [0.696, 0.893] | 0.698 [0.567, 0.829] | 0.592 | 0.649 | 22 | 29 |
+| hybrid_rerank | 28 | 0.756 [0.649, 0.857] | 0.875 [0.786, 0.964] | 0.713 [0.592, 0.830] | 0.646 | 0.696 | 3406 | 3819 |
 
 **requirement**
 
 | config | queries | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
-| vector | 45 | 0.867 [0.756, 0.956] | 0.911 [0.822, 0.978] | 0.766 [0.658, 0.862] | 0.787 | 0.802 | 17 | 21 |
+| vector | 45 | 0.867 [0.756, 0.956] | 0.911 [0.822, 0.978] | 0.766 [0.658, 0.862] | 0.787 | 0.802 | 19 | 24 |
 | bm25 | 45 | 0.844 [0.733, 0.933] | 0.933 [0.844, 1.000] | 0.741 [0.625, 0.848] | 0.757 | 0.784 | 2 | 3 |
-| hybrid | 45 | 0.889 [0.800, 0.978] | 0.956 [0.889, 1.000] | 0.780 [0.670, 0.876] | 0.801 | 0.820 | 23 | 29 |
-| hybrid_rerank | 45 | 0.956 [0.889, 1.000] | 1.000 [1.000, 1.000] | 0.884 [0.805, 0.956] | 0.898 | 0.912 | 3985 | 4269 |
+| hybrid | 45 | 0.889 [0.800, 0.978] | 0.956 [0.889, 1.000] | 0.780 [0.670, 0.876] | 0.801 | 0.820 | 19 | 26 |
+| hybrid_rerank | 45 | 0.956 [0.889, 1.000] | 1.000 [1.000, 1.000] | 0.884 [0.805, 0.956] | 0.898 | 0.912 | 3306 | 3776 |
 
 | extraction records | programmes | fields | draft unchanged | checker precision | checker recall |
 |---|---|---|---|---|---|
@@ -193,21 +193,21 @@ _Answer quality (hybrid+rerank, extractive): groundedness 1.000, unsupported-cla
 <!-- ABLATION:START -->
 | questions | arm | n | MRR [95% CI] | MRR gain vs baseline [95% CI] | Recall@5 | p50 ms |
 |---|---|---|---|---|---|---|
-| all | baseline | 108 | 0.846 [0.787, 0.899] | — | 0.886 | 3960 |
-| all | oracle_filter | 108 | 0.861 [0.804, 0.910] | +0.015 [+0.002, +0.034] **win** | 0.886 | 3940 |
-| all | detected_filter | 108 | 0.861 [0.804, 0.910] | +0.015 [+0.002, +0.034] **win** | 0.890 | 3930 |
-| confusable | baseline | 11 | 0.909 [0.727, 1.000] | — | 0.909 | 3940 |
-| confusable | oracle_filter | 11 | 0.909 [0.727, 1.000] | +0.000 [+0.000, +0.000] | 0.909 | 3955 |
-| confusable | detected_filter | 11 | 0.909 [0.727, 1.000] | +0.000 [+0.000, +0.000] | 0.909 | 3945 |
-| country_rules | baseline | 24 | 0.902 [0.783, 1.000] | — | 0.896 | 3965 |
-| country_rules | oracle_filter | 24 | 0.902 [0.783, 1.000] | +0.000 [+0.000, +0.000] | 0.896 | 3894 |
-| country_rules | detected_filter | 24 | 0.902 [0.783, 1.000] | +0.000 [+0.000, +0.000] | 0.896 | 3923 |
-| multi_hop | baseline | 28 | 0.713 [0.592, 0.830] | — | 0.756 | 3952 |
-| multi_hop | oracle_filter | 28 | 0.729 [0.619, 0.839] | +0.017 [-0.017, +0.061] | 0.756 | 3944 |
-| multi_hop | detected_filter | 28 | 0.729 [0.619, 0.839] | +0.017 [-0.017, +0.061] | 0.774 | 3917 |
-| requirement | baseline | 45 | 0.884 [0.805, 0.956] | — | 0.956 | 3982 |
-| requirement | oracle_filter | 45 | 0.911 [0.833, 0.974] | +0.027 [+0.001, +0.061] **win** | 0.956 | 3968 |
-| requirement | detected_filter | 45 | 0.911 [0.833, 0.974] | +0.027 [+0.001, +0.061] **win** | 0.956 | 3946 |
+| all | baseline | 108 | 0.846 [0.787, 0.899] | — | 0.886 | 3284 |
+| all | oracle_filter | 108 | 0.861 [0.804, 0.910] | +0.015 [+0.002, +0.034] **win** | 0.886 | 3249 |
+| all | detected_filter | 108 | 0.861 [0.804, 0.910] | +0.015 [+0.002, +0.034] **win** | 0.890 | 3219 |
+| confusable | baseline | 11 | 0.909 [0.727, 1.000] | — | 0.909 | 3244 |
+| confusable | oracle_filter | 11 | 0.909 [0.727, 1.000] | +0.000 [+0.000, +0.000] | 0.909 | 3280 |
+| confusable | detected_filter | 11 | 0.909 [0.727, 1.000] | +0.000 [+0.000, +0.000] | 0.909 | 3244 |
+| country_rules | baseline | 24 | 0.902 [0.783, 1.000] | — | 0.896 | 3227 |
+| country_rules | oracle_filter | 24 | 0.902 [0.783, 1.000] | +0.000 [+0.000, +0.000] | 0.896 | 3230 |
+| country_rules | detected_filter | 24 | 0.902 [0.783, 1.000] | +0.000 [+0.000, +0.000] | 0.896 | 3219 |
+| multi_hop | baseline | 28 | 0.713 [0.592, 0.830] | — | 0.756 | 3385 |
+| multi_hop | oracle_filter | 28 | 0.729 [0.619, 0.839] | +0.017 [-0.017, +0.061] | 0.756 | 3418 |
+| multi_hop | detected_filter | 28 | 0.729 [0.619, 0.839] | +0.017 [-0.017, +0.061] | 0.774 | 3406 |
+| requirement | baseline | 45 | 0.884 [0.805, 0.956] | — | 0.956 | 3278 |
+| requirement | oracle_filter | 45 | 0.911 [0.833, 0.974] | +0.027 [+0.001, +0.061] **win** | 0.956 | 3210 |
+| requirement | detected_filter | 45 | 0.911 [0.833, 0.974] | +0.027 [+0.001, +0.061] **win** | 0.956 | 3167 |
 
 | arm | refusal probes refused | answerable questions refused |
 |---|---|---|
@@ -445,7 +445,7 @@ Known limit: the real corpus is other people's pages and is not committed, so CI
 - **Score-only refusal is weak.** The calibrated gate alone refuses 7 of 14 probes; the model and the coverage pointer do the rest.
 - **Small, assisted gold set.** 122 model-drafted items accepted by the maintainer, not blinded, with known source overlap.
 - **Seven of 13 records are `second_pass`, not hand-verified.** A 35-field sample was audited and corrected; unsampled fields are unscored.
-- **CPU capacity.** Model calls run one at a time; around 5 concurrent users keep `/search` under 9 s on the test machine, 25 queue for a minute or more.
+- **CPU capacity.** Model calls run one at a time; around 5 concurrent users keep `/search` under 9 s on the test machine, 25 queue for a minute or more. On Cloud Run (4 CPU, 2026-12-30, 5 to 14 searches per setting) a search takes 7 to 9 s on a usual machine and 14 s or more on a slow one; more CPUs did not help. That was measured before passages of similar length were scored together, which saves 16% on the test machine. Three smaller rerankers were tried and rejected: the fact reached the first eight passages for 119 to 123 of 165 questions instead of 141.
 - **Free-tier LLM quota.** About 20 requests a day per model; the daily call cap and the cache bound use.
 - **Official pages change.** Every answer shows its crawl date; a scheduled re-crawl comes with deployment.
 

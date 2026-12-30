@@ -11,7 +11,7 @@ from retrieval.embeddings import MODEL_LOCK
 
 
 class Reranker:
-    def __init__(self, model_name: str, batch_size: int = 8):
+    def __init__(self, model_name: str, batch_size: int = 4):
         self.model_name = model_name
         self.batch_size = batch_size
         self._model = None
@@ -30,13 +30,16 @@ class Reranker:
         if not texts:
             return []
         model = self._load()
+        # a batch is padded to its longest text, so texts of similar length go together
+        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
         with MODEL_LOCK:
             logits = model.predict(
-                [(query, t) for t in texts],
+                [(query, texts[i]) for i in order],
                 batch_size=self.batch_size,
                 activation_fct=Identity(),  # raw logits; sigmoid applied once, below
                 convert_to_numpy=True,
                 show_progress_bar=False,
             )
-        logits = np.asarray(logits, dtype=np.float64).reshape(-1)
-        return [float(p) for p in 1.0 / (1.0 + np.exp(-logits))]
+        scores = np.empty(len(texts), dtype=np.float64)
+        scores[order] = np.asarray(logits, dtype=np.float64).reshape(-1)  # back in the caller's order
+        return [float(p) for p in 1.0 / (1.0 + np.exp(-scores))]
