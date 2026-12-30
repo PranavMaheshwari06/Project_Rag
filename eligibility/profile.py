@@ -85,10 +85,13 @@ class FundsProof(Strict):
     amount_eur: Decimal = Field(ge=0)
 
 
+MAX_ITEMS = 50  # per list: far above any student, far below what makes one check expensive
+
+
 class Profile(Strict):
     schema_version: ProfileVersion = SCHEMA_VERSION
     # countries as English short names, as the university pages publish them ("India")
-    citizenships: list[str] | None = None
+    citizenships: list[str] | None = Field(default=None, max_length=MAX_ITEMS)
     degree_country: str | None = None
     school_country: str | None = None
     degree_title: str | None = None
@@ -99,20 +102,20 @@ class Profile(Strict):
     credit_unit: Literal["ECTS", "other"] | None = None
     # student-confirmed credits per area, keyed in snake_case as the rules name them
     # (theoretical_cs, practical_cs, computer_engineering, mathematics, ...)
-    subject_credits: dict[str, Decimal] | None = None
+    subject_credits: dict[str, Decimal] | None = Field(default=None, max_length=MAX_ITEMS)
     grade: Grade | None = None
-    language: list[LanguageEvidence] | None = None  # [] = student has no test
+    language: list[LanguageEvidence] | None = Field(default=None, max_length=MAX_ITEMS)  # [] = student has no test
     english_instruction_share: Decimal | None = Field(default=None, ge=0, le=100)  # % of prior programme taught in English
     interview_passed: bool | None = None  # the target's aptitude interview, once taken (invited != passed)
     gre: Gre | NoTest | None = None  # None or Gre() = not supplied; "none" = has no GRE
     gate: Gate | NoTest | None = None
     german_level: Literal["A1", "A2", "B1", "B2", "C1", "C2"] | None = None  # CEFR, as certified
-    documents: list[str] | None = None  # document keys the student already has, e.g. "aps_certificate"
+    documents: list[str] | None = Field(default=None, max_length=MAX_ITEMS)  # document keys the student already has, e.g. "aps_certificate"
     funds_eur: Decimal | None = Field(default=None, ge=0)  # a total with no route; the visa rule reads `funds`
     # the university's written assessment of the degree (equivalence and subject allocation)
     # as the student reports it, per programme slug; only a reported "positive" can meet
-    university_assessments: dict[str, Literal["positive", "negative"]] | None = None
-    funds: list[FundsProof] | None = None  # [] = the student has no proof of funds yet
+    university_assessments: dict[str, Literal["positive", "negative"]] | None = Field(default=None, max_length=MAX_ITEMS)
+    funds: list[FundsProof] | None = Field(default=None, max_length=MAX_ITEMS)  # [] = the student has no proof of funds yet
     visa_country: str | None = None  # where the student applies for the visa (the mission's country)
 
     @model_validator(mode="after")

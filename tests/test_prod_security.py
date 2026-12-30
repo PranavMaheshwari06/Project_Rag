@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from api.dependencies import ADMIN_PATHS
 from api.main import create_app
 from core.config import load_settings
+from eligibility.profile import Profile
 
 ROOT = Path(__file__).resolve().parent.parent
 S = "SENTINEL-sec-5521"
@@ -17,6 +18,7 @@ HEADERS = {
     "x-content-type-options": "nosniff",
     "referrer-policy": "no-referrer",
     "x-frame-options": "DENY",
+    "strict-transport-security": "max-age=31536000",
 }
 
 
@@ -157,3 +159,12 @@ def test_the_server_banner_is_off_wherever_uvicorn_starts():
     assert "--no-server-header" in (ROOT / "docker/api.Dockerfile").read_text(encoding="utf-8")
     run = (ROOT / "Makefile").read_text(encoding="utf-8").split("\nrun:\n", 1)[1].split("\n\n", 1)[0]
     assert "--no-server-header" in run
+
+
+# --- one request may not cost much more than another ------------------------------------------
+def test_long_lists_are_refused_and_the_error_list_stays_short(make):
+    _, client = make()
+    r = client.post("/profile/parse", json={"text": "x", **{f"k{i}": 1 for i in range(500)}})
+    assert r.status_code == 422 and len(r.json()["detail"]) == 20
+    with pytest.raises(ValueError, match="at most 50"):
+        Profile(citizenships=["India"] * 51)
