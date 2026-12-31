@@ -2,12 +2,15 @@
 rows and the summary, with a fake pipeline and a fake LLM (no network, no key)."""
 
 import json
+from typing import get_args
 
 import pytest
 
+from agent.loop import StopReason
 from core.config import load_settings
+from core.exceptions import UpstreamError
 from evaluation.agent_eval import load_rows
-from evaluation.llm_refusal_eval import run_auto_item, run_items, summarize, summarize_auto
+from evaluation.llm_refusal_eval import AGENT_OUTCOME, run_auto_item, run_items, summarize, summarize_auto
 from evaluation.retrieval_eval import GoldItem, load_gold
 from generation.prompt_builder import REFUSAL_TEXT
 from schemas.common import Chunk, RetrievedChunk
@@ -189,3 +192,28 @@ def test_auto_summary_only_writes_the_auto_file_and_leaves_one_shot_alone(tmp_pa
     (tmp_path / "llm_refusal_rows_out").write_text("\n".join(rows) + "\n")
     assert llm_refusal.main(["--mode", "auto", "--summary-only"]) == 0
     assert sorted(p.name for p in tmp_path.iterdir()) == ["auto_refusal_out", "llm_refusal_rows_out"]
+
+
+class DownLLM(LLM):
+    """What LLMClient raises when no model answers; generate_answer then quotes the passages."""
+
+    def complete(self, messages, json_mode=False):
+        raise UpstreamError("the language model is unavailable right now, try again later")
+
+
+def test_a_quoted_fallback_is_a_stop_and_never_an_answer(settings, tmp_path):
+    out = tmp_path / "rows.jsonl"
+    written, stopped = run_items([gold("a")], settings, Pipeline(), DownLLM(), out)
+    assert written == 0 and stopped.startswith("a: ") and load_rows(out) == []
+
+
+def test_every_refusal_reason_of_the_app_has_an_outcome(settings, tmp_path):
+    chance = GoldItem(qid="d25", question="what are my chances of getting into TUM informatics?", kind="refusal",
+                      relevant_doc_ids=[], expect_refusal=True)
+    out = tmp_path / "rows.jsonl"
+    assert run_items([chance], settings, Pipeline(), LLM(), out) == (1, None)
+    row = load_rows(out)[0]
+    assert row["outcome"] == "redirect" and row["llm_calls"] == 0
+    assert run_auto_item(chance, row, settings, Pipeline(), LLM())["outcome"] == "redirect"
+    assert summarize([row])["expected_refusals"]["refused"] == 1
+    assert set(get_args(StopReason)) <= set(AGENT_OUTCOME)
