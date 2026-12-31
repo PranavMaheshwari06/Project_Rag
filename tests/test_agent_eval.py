@@ -6,6 +6,7 @@ import json
 import pytest
 
 from core.config import load_settings
+from core.exceptions import UpstreamError
 from evaluation.agent_eval import load_rows, numbers, run_comparison, score, summarize
 from evaluation.retrieval_eval import GoldItem
 from schemas.common import Chunk, RetrievedChunk
@@ -152,3 +153,13 @@ def test_script_summary_only_needs_no_key(tmp_path, monkeypatch, capsys):
     assert script.main([]) == 1  # tests blank the key: nothing runs
     with pytest.raises(SystemExit):
         script.main(["--limit", "-1"])
+
+
+def test_a_quoted_fallback_in_the_oneshot_arm_stops_the_run(settings, tmp_path):
+    class Down(ScriptedLLM):
+        def complete(self, messages, json_mode=False):
+            raise UpstreamError("the language model is unavailable right now, try again later")
+
+    out = tmp_path / "rows.jsonl"
+    written, stopped, _ = run_comparison([item()], settings, FakePipeline(), Down("", []), out)
+    assert written == 0 and stopped.startswith("c12/oneshot") and load_rows(out) == []

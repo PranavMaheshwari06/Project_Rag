@@ -41,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("base")
     ap.add_argument("--max-calls", type=int, default=30)
-    ap.add_argument("--delay", type=float, default=8.0, help="seconds between questions")
+    ap.add_argument("--delay", type=float, default=11.0, help="seconds between questions: 6 a minute are allowed")
     args = ap.parse_args(argv)
     probes = [json.loads(line) for line in GOLD.read_text().splitlines() if line.strip()]
     probes = [p for p in probes if p.get("expect_refusal")]
@@ -64,10 +64,10 @@ def main(argv: list[str] | None = None) -> int:
                      "llm_calls": used, "cached": end["cached"], "model": end.get("usage", {}).get("model")})
         print(rows[-1])
     summary = {
-        "method": "the 14 expect_refusal gold questions sent to POST /chat/stream (auto) on the Docker image with a "
+        "method": "the 14 expect_refusal gold questions sent to POST /chat/stream (auto) of a running server with a "
                   "model key; `scope` is the coverage pointer the answer carried (generation/coverage.py). "
-                  "`llm_calls` counts this run; a `cached` row was answered by an earlier run on the same container",
-        "code": stamp(get_settings()),  # the image must be built from this code
+                  "`llm_calls` counts this run; a `cached` row was answered by an earlier run on the same server",
+        "code": stamp(get_settings()),  # the server must run this code
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "items": len(rows),
         "refused": sum(r["refused"] for r in rows),

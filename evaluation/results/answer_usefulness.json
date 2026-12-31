@@ -1,15 +1,15 @@
 {
   "keyless": {
     "code": {
-      "measured_on": "2026-12-30",
+      "measured_on": "2026-12-31",
       "search": "805c7b869faa042c",
       "answers": "3fc28768b73aaab7",
-      "model": "d64cbf5b2b0097e4",
+      "model": "b076e3b0f7524f99",
       "scoring": "6dda58feea48fb50",
       "benchmark": "4b8d5bacda9fa933",
       "ablation": "e877601c63cfc051",
-      "funnel": "4a59c55c5cea86e4",
-      "usefulness": "84d953e938a3ce33"
+      "funnel": "d5da9a64271df964",
+      "usefulness": "b93e3b0e15ba9be9"
     },
     "gold": {
       "items": 108,

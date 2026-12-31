@@ -23,9 +23,10 @@ from pathlib import Path
 from agent.loop import run_agent
 from agent.tools import Toolbox
 from core.config import Settings
+from core.exceptions import UpstreamError
 from evaluation.bootstrap import bootstrap_ci
 from evaluation.retrieval_eval import GoldItem
-from generation.answer_generator import generate_answer
+from generation.answer_generator import AnswerDraft, generate_answer
 from generation.citation_mapper import CITE_RE, map_citations
 from generation.llm_client import is_provider_error
 
@@ -58,9 +59,16 @@ def score(item: GoldItem, answer: str, cited_doc_ids: list[str], refused: bool) 
     }
 
 
+def by_model(draft: AnswerDraft) -> AnswerDraft:
+    """The draft, unless the model failed and the passages were quoted instead: that is no result of the model."""
+    if "extractive" in (draft.mode, draft.refusal_reason):
+        raise UpstreamError("the model gave no answer")
+    return draft
+
+
 def run_oneshot(item: GoldItem, settings: Settings, pipeline, llm) -> dict:
     retrieved = pipeline.search(item.question, mode="hybrid_rerank", top_k=settings.retrieval.final_top_k)
-    draft = generate_answer(item.question, retrieved, settings, llm)
+    draft = by_model(generate_answer(item.question, retrieved, settings, llm))
     text, citations = map_citations(draft.text, draft.evidence)
     # an uncited answer counts as a refusal, as it does in the agent arm
     return {"answer": text, "refused": draft.refused or not citations, "stop": draft.mode,

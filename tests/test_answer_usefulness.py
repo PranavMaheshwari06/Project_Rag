@@ -1,8 +1,13 @@
 """Answer-usefulness graders: does the shown answer carry the reviewed fact, where in the pipeline it was lost,
 and whether the answer's shape fails a plain reader. Pure functions, no model, no index."""
 
+import json
+
+import pytest
+
 from evaluation.answer_usefulness import bucket, has_all, shape_failures, summarize, walk_verdict
 from generation.prompt_builder import REFUSAL_TEXT
+from scripts.answer_usefulness import ask_route
 
 THRESHOLD = 0.2
 
@@ -194,7 +199,6 @@ def test_date_fact_matches_any_way_the_date_is_written():
 
 
 def test_reviewed_fact_list_replaces_the_answer_hint_numbers(monkeypatch, tmp_path):
-    import json
 
     import scripts.answer_usefulness as au
 
@@ -212,7 +216,6 @@ def test_reviewed_fact_list_replaces_the_answer_hint_numbers(monkeypatch, tmp_pa
 
 
 def test_stored_keyed_rows_are_graded_on_the_current_reviewed_facts(monkeypatch, tmp_path):
-    import json
 
     import scripts.answer_usefulness as au
 
@@ -239,3 +242,31 @@ def test_stored_keyed_rows_are_graded_on_the_current_reviewed_facts(monkeypatch,
     rows = au.grade_stored(threshold=0.5)
     assert [(r["qid"], r["facts"], r["bucket"]) for r in rows] == [("b13", ["EHEA"], "ok"), ("w9", ["EHEA"], "ok")]
     assert rows[1]["pass"]
+
+
+@pytest.mark.parametrize("events, stored", [
+    ([("answer", {"answered_by": "oneshot", "quoted": False})], True),
+    ([("answer", {"answered_by": "oneshot", "quoted": True})], False),  # no model answer: the passages were quoted
+    ([("escalated", {}), ("answer", {"answered_by": "agent", "quoted": False})], True),
+    ([("escalated", {}), ("answer", {"answered_by": "oneshot", "quoted": False})], False),  # the agent was cut off
+])
+def test_only_what_the_model_wrote_counts_as_a_keyed_answer(events, stored):
+    class Reply:
+        status_code = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def iter_lines(self):
+            for name, data in events:
+                yield f"event: {name}"
+                yield "data: " + json.dumps(data)
+
+    class Client:
+        def stream(self, *_, **__):
+            return Reply()
+
+    assert ("error" not in ask_route(Client(), "q")) == stored

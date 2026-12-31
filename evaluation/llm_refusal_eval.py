@@ -8,6 +8,7 @@ except the multi-hop ones and splits each outcome by who refused:
 - llm: the gate passed and the model answered with the refusal text
 - uncited: no valid [n] marker even after the one repair call (the answer contract refuses it)
 - guardrail: the answer repeated the system prompt
+- redirect: a question about chances or eligibility, sent to the eligibility check
 - answered: a cited answer
 
 Rows are appended as they finish, so a run stopped by quota resumes. Scoring is the
@@ -28,26 +29,27 @@ from agent.loop import run_agent, should_escalate
 from agent.tools import Toolbox
 from core.config import Settings
 from core.metrics import percentile
-from evaluation.agent_eval import Metered, load_rows
+from evaluation.agent_eval import Metered, by_model, load_rows
 from evaluation.bootstrap import bootstrap_ci
 from evaluation.retrieval_eval import GoldItem
 from generation.answer_generator import fixed_reply, generate_answer
 from generation.llm_client import is_provider_error
 
 log = logging.getLogger(__name__)
-OUTCOMES = ("gate", "llm", "uncited", "guardrail", "answered")
+OUTCOMES = ("gate", "llm", "uncited", "guardrail", "redirect", "answered")
 AUTO_OUTCOMES = (*OUTCOMES, "budget", "bad_output")  # the agent's two extra ways to give up
 
 
 # the draft's refusal_reason, under the labels the committed results already use
-OUTCOME = {None: "answered", "gate": "gate", "model": "llm", "uncited": "uncited", "guardrail": "guardrail"}
+OUTCOME = {None: "answered", "gate": "gate", "model": "llm", "uncited": "uncited", "guardrail": "guardrail",
+           "redirect": "redirect"}
 REASON = {label: reason for reason, label in OUTCOME.items()}
 AGENT_OUTCOME = {**{label: label for label in AUTO_OUTCOMES}, "refused": "llm"}  # the agent's stop reasons
 
 
 def run_item(item: GoldItem, settings: Settings, pipeline, llm) -> dict:
     retrieved = pipeline.search(item.question, mode="hybrid_rerank", top_k=settings.retrieval.final_top_k)
-    draft = generate_answer(item.question, retrieved, settings, llm)
+    draft = by_model(generate_answer(item.question, retrieved, settings, llm))
     return {"outcome": OUTCOME[draft.refusal_reason], "answer": draft.text[:400]}
 
 

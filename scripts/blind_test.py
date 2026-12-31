@@ -95,8 +95,8 @@ def main(argv: list[str] | None = None) -> int:
             if item["qid"] in done:
                 continue
             raw = ask_route(client, item["question"])
-            if "error" in raw or raw.get("quoted"):  # quoted: the model failed or the cap was reached
-                print(f"stopped at {item['qid']}: {raw.get('error', 'the model gave no answer')}; run again to continue")
+            if "error" in raw:  # also when the model failed or the cap was reached
+                print(f"stopped at {item['qid']}: {raw['error']}; run again to continue")
                 return 1
             row = {"qid": item["qid"], **stamp, "run_on": date.today().isoformat(), **raw}
             with ROWS.open("a", encoding="utf-8") as fh:

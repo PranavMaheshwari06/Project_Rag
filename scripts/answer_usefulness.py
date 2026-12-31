@@ -141,7 +141,10 @@ def ask_route(client, question: str) -> dict:
     if "answer" not in events:
         return {"error": (events.get("error") or [{"detail": "no answer event"}])[-1]["detail"]}
     ans = events["answer"][-1]
-    return {"escalated": "escalated" in events, "quoted": bool(ans.get("quoted")), "steps": len(events.get("step", [])),
+    # the app falls back to quoted passages, or to one-shot's refusal, when the provider fails or the call cap is reached
+    if ans.get("quoted") or ("escalated" in events and ans["answered_by"] != "agent"):
+        return {"error": "the model gave no answer"}
+    return {"escalated": "escalated" in events, "steps": len(events.get("step", [])),
             **{k: ans.get(k) for k in ("answered_by", "text", "refused", "refusal_reason", "citations", "coverage",
                                        "usage")}}
 
